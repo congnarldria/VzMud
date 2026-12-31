@@ -135,7 +135,8 @@ namespace Game.Tests
             var skeleton = units.First(u => u.TemplateId == "skeleton");
             battle.FindUnit(_admin.Name)!.TargetId = skeleton.Id;
 
-            // A small hit remains below the threshold.
+            // A small hit from a high-level player remains below the threshold.
+            _admin.Level = 70;
             skeleton.Def = 0;
             Round(battle, true);
             Assert.Null(_world.GetTownRift(TownRoom.Tavern));
@@ -232,6 +233,8 @@ namespace Game.Tests
             var battle = Fight();
             Assert.False(Run("spawn goblin").Ok);
             var target = battle.Units.Single(u => u.IsMonster);
+            _admin.Level = 90;
+            _admin.BaseAtk = 200;
             target.Hp = 1;
             target.Def = 0;
             var result = Round(battle, true);

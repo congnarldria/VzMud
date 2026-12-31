@@ -113,6 +113,16 @@ namespace Game.Core
                     return;
                 }
 
+                RefreshCombatLevels(battle);
+                var casterStats = player.Character;
+                var status = EffectCatalog.Enchantments.FindStatus(spell.StatusId);
+                if (status != null && status.Negative &&
+                    OutmatchedRules.IsOutmatched(Outmatched, casterStats.Level, casterStats.Level, casterStats.TotalAtk,
+                        foe.Level, foe.Power, foe.Def))
+                {
+                    result.Add(player.Name, Loc.F(Lang(player), "battle.outmatched.self", player.Name, BattleEngine.Display(foe, Lang(player))));
+                    return;
+                }
                 if (foe.Statuses == null) foe.Statuses = new List<ActiveStatus>();
                 EffectRuntime.ApplyStatus(foe.Statuses, spell.StatusId, _state.Clock.NowMs);
                 result.Add(player.Name, Loc.F(Lang(player), "ok.cast", spell.En, foe.DisplayName));

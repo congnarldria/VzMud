@@ -317,7 +317,7 @@ namespace Game.Core
         public int MoveRange { get; set; } = 2;
         public int AttackRange { get; set; } = 1;
         public int Depth { get; set; } = 1;
-        /// <summary>Level chosen by an administrator when spawning; zero for naturally placed monsters.</summary>
+        /// <summary>Creature level; zero falls back to the template or dungeon depth.</summary>
         public int Level { get; set; } = 0;
         /// <summary>When the server aggro switch is on, this monster starts a fight on sight.</summary>
         public bool Aggressive { get; set; } = true;
@@ -452,6 +452,8 @@ namespace Game.Core
         public bool HasMoved { get; set; }
         public bool HasActed { get; set; }
         public bool IsMonster { get; set; }
+        public int Level { get; set; }
+        public int Power { get; set; }
         public bool ConcealedNpc { get; set; }
         public string ConcealedZhName { get; set; } = "";
         public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
@@ -482,6 +484,7 @@ namespace Game.Core
         public List<BattleUnit> Units { get; set; } = new List<BattleUnit>();
         public BattlePhase Phase { get; set; } = BattlePhase.Fighting;
         public bool IsArena { get; set; }
+        public OutmatchedConfig? Outmatched { get; set; }
         /// <summary>Town room containing this monster battle; null for dungeon battles.</summary>
         public TownRoom? TownLocation { get; set; }
         public string ProvokedNpcPlacementId { get; set; } = "";

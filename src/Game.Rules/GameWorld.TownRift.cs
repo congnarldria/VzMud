@@ -65,6 +65,8 @@ namespace Game.Core
                 sample.Zh = ColorMarkup.Strip(BattleEngine.Display(source, "zh-TW"));
             }
 
+            RefreshCombatLevels(battle);
+            sample.Power = Math.Max(1, source.Power > 0 ? source.Power : source.Level);
             RecordTownDamage(result, battle.TownLocation.Value, damage, sample);
         }
 
@@ -85,13 +87,15 @@ namespace Game.Core
             var town = TownState(room);
             town.Contributors.RemoveAll(s => s.AtMs < cutoff);
             town.Contributors.Add(sample);
-            town.Damage.Add(new TileDamageSample { AtMs = now, Amount = damage });
+            town.Damage.Add(new TileDamageSample { AtMs = now, Amount = damage, SourcePower = sample.Power });
             town.Damage.RemoveAll(s => s.AtMs < cutoff);
             if (town.Damage.Sum(s => (long)s.Amount) < TownRiftThreshold(cfg)) return;
 
+            var sourcePower = town.Damage.Max(s => s.SourcePower);
             town.Damage.Clear();
             if (town.Rift != null && town.Rift.ExpiresAtMs > now && town.Rift.Size > 0)
             {
+                town.Rift.SourcePower = Math.Max(town.Rift.SourcePower, sourcePower);
                 town.Rift.Size = Math.Min(6, town.Rift.Size + 1);
                 town.Rift.ExpiresAtMs = Math.Max(town.Rift.ExpiresAtMs, now + cfg.BaseDurationMs);
                 town.Rift.LastOverloadMs = now;
@@ -100,6 +104,7 @@ namespace Game.Core
 
             town.Rift = new SpatialRiftState
             {
+                SourcePower = sourcePower,
                 CenterX = -1,
                 CenterY = -1,
                 Size = 1,
@@ -156,7 +161,12 @@ namespace Game.Core
                         var wardMul = 1.0 - Math.Min(0.70, wardLv * 0.12);
                         if (town.ShieldUntilMs > now) wardMul *= 0.50;
                         var dmg = Math.Max(1, (int)Math.Round(p.Character.MaxHp * factor * wardMul));
-                        if (HasQuirkyStatus(p.Character, "rift-touched"))
+                        if (!HasQuirkyStatus(p.Character, "rift-touched") &&
+                            RiftOutmatched(rift, p.Character.Level, p.Character.Level))
+                        {
+                            dmg = 0;
+                        }
+                        else if (HasQuirkyStatus(p.Character, "rift-touched"))
                         {
                             p.Character.Hp = Math.Min(p.Character.MaxHp, p.Character.Hp + dmg);
                         }
@@ -167,6 +177,9 @@ namespace Game.Core
                         }
 
                         var zh = Loc.IsChinese(Lang(p));
+                        if (dmg == 0)
+                            result.Add(p.Name, RiftNoDamageMessage(p));
+                        else
                         result.Add(p.Name, ColorMarkup.Wrap("map.rift", zh
                             ? $"空間裂縫的撕裂力量對你造成 {dmg} 點傷害！(HP {p.Character.Hp}/{p.Character.MaxHp})"
                             : $"The Spatial Rift tears at you for {dmg} damage! (HP {p.Character.Hp}/{p.Character.MaxHp})"));
@@ -176,6 +189,7 @@ namespace Game.Core
                     foreach (var companion in p.Companions.Where(c => c.Area == AreaKind.Town && c.Hp > 0))
                     {
                         if (!AllowRiftTargetDamage(companion, now, interval)) continue;
+                        if (RiftOutmatched(rift, p.Character.Level, p.Character.Level)) continue;
                         companion.Hp = Math.Max(0, companion.Hp -
                             Math.Max(1, (int)Math.Round(companion.MaxHp * factor)));
                     }
@@ -186,6 +200,7 @@ namespace Game.Core
                 foreach (var m in town.Tile.Monsters)
                 {
                     if (!AllowRiftTargetDamage(m, now, interval)) continue;
+                    if (RiftOutmatched(rift, SpawnLevel(m), SpawnPower(m))) continue;
                     m.Hp = Math.Max(1, m.Hp - Math.Max(1, (int)Math.Round(m.MaxHp * factor)));
                 }
 
@@ -194,7 +209,8 @@ namespace Game.Core
                 {
                     foreach (var npc in NpcsHere(viewer))
                     {
-                        if (AllowRiftTargetDamage(npc, now, interval))
+                        if (AllowRiftTargetDamage(npc, now, interval) &&
+                            !RiftOutmatched(rift, SpawnLevel(npc), SpawnPower(npc)))
                             npc.Hp = Math.Max(1, npc.Hp - Math.Max(1, (int)Math.Round(npc.MaxHp * factor)));
                     }
                 }

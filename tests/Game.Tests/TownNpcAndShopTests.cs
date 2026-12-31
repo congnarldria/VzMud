@@ -142,6 +142,8 @@ public sealed class TownNpcAndShopTests : IDisposable
         Assert.True(id != null, Text(started));
         var battle = _world.State.Battles[id!];
         var npc = battle.Units.Single(u => u.IsMonster);
+        _admin.Level = 90;
+        _admin.BaseAtk = 200;
         npc.Hp = 1;
         npc.Def = 0;
         _clock.Advance(1000);

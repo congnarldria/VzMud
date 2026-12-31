@@ -147,7 +147,7 @@ namespace Game.Core
                 samples = new List<TileDamageSample>();
                 _tileDamageLog[key] = samples;
             }
-            samples.Add(new TileDamageSample { AtMs = now, Amount = damageAmount });
+            samples.Add(new TileDamageSample { AtMs = now, Amount = damageAmount, SourcePower = _attributedRiftPower });
             var cutoff = now - cfg.RollingWindowMs;
             samples.RemoveAll(s => s.AtMs < cutoff);
 
@@ -155,8 +155,10 @@ namespace Game.Core
             var threshold = GetRiftThreshold(x, y, cfg);
             if (rollingTotal < threshold) return;
 
+            var sourcePower = samples.Max(s => s.SourcePower);
             if (_rifts.TryGetValue(key, out var existing))
             {
+                existing.SourcePower = Math.Max(existing.SourcePower, sourcePower);
                 existing.Size = Math.Min(6, existing.Size + 1);
                 existing.ExpiresAtMs = Math.Max(existing.ExpiresAtMs, now + cfg.BaseDurationMs);
                 existing.LastOverloadMs = now;
@@ -166,6 +168,7 @@ namespace Game.Core
             {
                 var rift = new SpatialRiftState
                 {
+                    SourcePower = sourcePower,
                     CenterX = x,
                     CenterY = y,
                     Size = 1,
@@ -226,7 +229,7 @@ namespace Game.Core
             return GetRiftDamageFactor(x, y, out strongestRift, null);
         }
 
-        private double GetRiftDamageFactor(int x, int y, out SpatialRiftState? strongestRift, HashSet<SpatialRiftState>? due)
+        private double GetRiftDamageFactor(int x, int y, out SpatialRiftState? strongestRift, HashSet<SpatialRiftState>? due, Func<SpatialRiftState, bool>? allowed = null)
         {
             strongestRift = null;
             var best = 0.0;
@@ -237,6 +240,7 @@ namespace Game.Core
             {
                 if (rift.ExpiresAtMs <= now) continue;
                 if (due != null && !due.Contains(rift)) continue;
+                if (allowed != null && !allowed(rift)) continue;
                 var dist = Math.Abs(rift.CenterX - x) + Math.Abs(rift.CenterY - y);
                 var rad = rift.Radius(cfg);
                 if (dist > rad) continue; // Edge walls do NOT block rift damage!
@@ -312,7 +316,27 @@ namespace Game.Core
                     }
 
                     var dmg = Math.Max(1, (int)Math.Round(p.Character.MaxHp * factor * wardMul));
-                    if (HasQuirkyStatus(p.Character, "rift-touched"))
+                    var resisted = false;
+                    if (!HasQuirkyStatus(p.Character, "rift-touched") &&
+                        RiftOutmatched(rift, p.Character.Level, p.Character.Level))
+                    {
+                        var effective = GetRiftDamageFactor(p.Character.X, p.Character.Y, out _, due,
+                            r => !RiftOutmatched(r, p.Character.Level, p.Character.Level));
+                        if (effective <= 0)
+                        {
+                            resisted = true;
+                            dmg = 0;
+                        }
+                        else
+                        {
+                            dmg = Math.Max(1, (int)Math.Round(p.Character.MaxHp * effective * wardMul));
+                        }
+                    }
+                    if (resisted)
+                    {
+                        // The rift is too weak to harm this player.
+                    }
+                    else if (HasQuirkyStatus(p.Character, "rift-touched"))
                     {
                         p.Character.Hp = Math.Min(p.Character.MaxHp, p.Character.Hp + dmg);
                     }
@@ -323,6 +347,9 @@ namespace Game.Core
                         RestoreGod(p);
                     }
                     var zh = Loc.IsChinese(Lang(p));
+                    if (resisted)
+                        result.Add(p.Name, RiftNoDamageMessage(p));
+                    else
                     result.Add(p.Name, ColorMarkup.Wrap("map.rift", zh
                         ? $"空間裂縫的撕裂力量對你造成 {dmg} 點傷害！(HP {p.Character.Hp}/{p.Character.MaxHp})"
                         : $"The Spatial Rift tears at you for {dmg} damage! (HP {p.Character.Hp}/{p.Character.MaxHp})"));
@@ -333,7 +360,8 @@ namespace Game.Core
                 {
                     if (c.Area == AreaKind.Dungeon && c.Hp > 0)
                     {
-                        var cf = GetRiftDamageFactor(c.X, c.Y, out _, due);
+                        var cf = GetRiftDamageFactor(c.X, c.Y, out _, due,
+                            r => !RiftOutmatched(r, p.Character.Level, p.Character.Level));
                         if (cf > 0 && AllowRiftTargetDamage(c, now, interval)) c.Hp = Math.Max(0, c.Hp - Math.Max(1, (int)Math.Round(c.MaxHp * cf)));
                     }
                 }
@@ -347,17 +375,18 @@ namespace Game.Core
                 {
                     var dt = Map[x, y];
                     if (dt.Monsters.Count == 0 && dt.Npcs.Count == 0) continue;
-                    var factor = GetRiftDamageFactor(x, y, out _, due);
+                    var factor = GetRiftDamageFactor(x, y, out var strongest, due);
                     if (factor <= 0) continue;
-                    foreach (var m in dt.Monsters)
+                    foreach (var m in dt.Monsters.Concat(dt.Npcs))
                     {
-                        if (AllowRiftTargetDamage(m, now, interval))
-                            m.Hp = Math.Max(1, m.Hp - Math.Max(1, (int)Math.Round(m.MaxHp * factor)));
-                    }
-                    foreach (var n in dt.Npcs)
-                    {
-                        if (AllowRiftTargetDamage(n, now, interval))
-                            n.Hp = Math.Max(1, n.Hp - Math.Max(1, (int)Math.Round(n.MaxHp * factor)));
+                        var targetFactor = factor;
+                        if (RiftOutmatched(strongest, SpawnLevel(m), SpawnPower(m)))
+                        {
+                            targetFactor = GetRiftDamageFactor(x, y, out _, due,
+                                r => !RiftOutmatched(r, SpawnLevel(m), SpawnPower(m)));
+                        }
+                        if (targetFactor > 0 && AllowRiftTargetDamage(m, now, interval))
+                            m.Hp = Math.Max(1, m.Hp - Math.Max(1, (int)Math.Round(m.MaxHp * targetFactor)));
                     }
                 }
             }

@@ -957,6 +957,13 @@
     "reinforcementCooldownMs": 60000,
     "aggregateMinCount": 3
   },
+  "outmatched": {
+    "enabled": true,
+    "levelDifference": 30,
+    "defenseRatio": 2.0,
+    "powerRatio": 0,
+    "applyToRifts": true
+  },
   "spatialRift": {
     "rollingWindowMs": 6000,
     "baseOverloadThreshold": 2000,

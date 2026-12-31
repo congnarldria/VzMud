@@ -265,6 +265,8 @@ namespace Game.Core
                 Glyph = side == BattleSide.Party ? "A" : "W",
                 Side = side,
                 OwnerPlayerName = c.Name,
+                Level = c.Level,
+                Power = c.Level,
                 Hp = Math.Max(1, c.Hp),
                 MaxHp = c.MaxHp + c.GearHpBonus,
                 Atk = c.TotalAtk,
@@ -537,7 +539,8 @@ namespace Game.Core
             RestoreGodUnit(attacker);
             RestoreGodUnit(defender);
 
-            var dodgeCtx = SkillContextFor(defender, defenderPlayer, attacker);
+            var dodgeCtx = CombatSkillContext(battle, defender, defenderPlayer, attacker);
+            var outmatched = OutmatchedRules.IsOutmatched(battle, attacker, defender);
             if (SkillEngine.RunTrigger(defender.Skills, "onHurt", dodgeCtx) > 0 && dodgeCtx.Dodged)
             {
                 var dodgeDefenderHp = defender.Hp;
@@ -567,7 +570,7 @@ namespace Game.Core
 
             var defenderBeforeExtra = defender.Hp;
             var attackerBeforeExtra = attacker.Hp;
-            var extra = EffectRuntime.ApplyOnHit(attacker, defender, attackerPlayer != null ? attackerPlayer.Character : null, ref dmg);
+            var extra = outmatched ? "" : EffectRuntime.ApplyOnHit(attacker, defender, attackerPlayer != null ? attackerPlayer.Character : null, ref dmg);
             RecordBattleDamage(result, battle, Math.Max(0, defenderBeforeExtra - defender.Hp), attacker);
             if (!ReferenceEquals(attacker, defender))
             {
@@ -583,6 +586,7 @@ namespace Game.Core
             }
 
             var crit = _state.Rng.Next(100) < 8 + (attackerPlayer != null ? attackerPlayer.Character.Luk / 4 : 0) + critBonus;
+            if (outmatched) crit = false;
             var shownDamage = defenderGod ? dealt : dmg;
             if (crit && defender.Alive)
             {
@@ -614,7 +618,9 @@ namespace Game.Core
             {
                 var viewer = Find(name);
                 var lang = viewer != null ? Lang(viewer) : "en";
-                var text = Loc.F(lang, "battle.hit", BattleEngine.Display(attacker, lang), BattleEngine.Display(defender, lang), shownDamage);
+                var text = outmatched
+                    ? OutmatchedMessage(lang, viewer, attacker, defender)
+                    : Loc.F(lang, "battle.hit", BattleEngine.Display(attacker, lang), BattleEngine.Display(defender, lang), shownDamage);
                 if (!string.IsNullOrWhiteSpace(extra))
                 {
                     text += extra;
@@ -640,7 +646,7 @@ namespace Game.Core
 
         private void PulseCombatSkills(CommandResult result, BattleState battle, BattleUnit unit, PlayerState? player, BattleUnit other, string trigger)
         {
-            var ctx = SkillContextFor(unit, player, other);
+            var ctx = CombatSkillContext(battle, unit, player, other);
             if (SkillEngine.RunTrigger(unit.Skills, trigger, ctx) <= 0)
             {
                 return;

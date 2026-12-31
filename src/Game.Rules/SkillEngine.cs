@@ -27,6 +27,7 @@ namespace Game.Core
         public List<ActiveStatus> Statuses { get; set; } = new List<ActiveStatus>();
         public Dictionary<string, long> Cooldowns { get; set; } = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         public StringBuilder Log { get; set; } = new StringBuilder();
+        public bool CannotDamageTarget { get; set; }
 
         public static SkillContext Smoke()
         {
@@ -64,12 +65,13 @@ namespace Game.Core
                 case "chain":
                 case "area":
                 case "extraAttack":
-                    ctx.TargetHp = Math.Max(0, ctx.TargetHp - amount);
+                    if (!ctx.CannotDamageTarget) ctx.TargetHp = Math.Max(0, ctx.TargetHp - amount);
                     if (skill.Effect == "summon") ctx.Summons++;
                     if (skill.Effect == "extraAttack") ctx.ExtraAttacks++;
                     break;
                 case "heal":
                 case "lifesteal":
+                    if (ctx.CannotDamageTarget && skill.Effect == "lifesteal") break;
                     ctx.Hp = Math.Min(ctx.MaxHp, ctx.Hp + amount);
                     if (skill.Effect == "lifesteal")
                     {
@@ -101,6 +103,7 @@ namespace Game.Core
                     ctx.Teleported = true;
                     break;
                 case "reflect":
+                    if (ctx.CannotDamageTarget) break;
                     ctx.Reflect += amount;
                     ctx.TargetHp = Math.Max(0, ctx.TargetHp - Math.Max(1, amount / 2));
                     break;

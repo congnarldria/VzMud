@@ -33,6 +33,8 @@ namespace Game.Core
     {
         public string SkillId { get; set; } = "";
         public string Caster { get; set; } = "";
+        public int CasterLevel { get; set; }
+        public int CasterAttack { get; set; }
         public long CreatedAtMs { get; set; }
         public long ExpiresAtMs { get; set; }
         public long LastTickMs { get; set; }

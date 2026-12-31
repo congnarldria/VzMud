@@ -8,6 +8,10 @@ namespace Game.Core
         public string Id { get; set; } = "";
         public string Name { get; set; } = "";
         public string Kind { get; set; } = "monster";
+        /// <summary>Fixed creature level. Zero uses the dungeon depth.</summary>
+        public int Level { get; set; }
+        /// <summary>Power on the same scale as levels. Zero uses the creature's level.</summary>
+        public int Power { get; set; }
         public int Hp { get; set; } = 12;
         public int HpPerDepth { get; set; }
         public int Atk { get; set; } = 5;
@@ -110,6 +114,7 @@ namespace Game.Core
         public CrowdingConfig Crowding { get; set; } = new CrowdingConfig();
         public AntiCrowdConfig AntiCrowd { get; set; } = new AntiCrowdConfig();
         public SpatialRiftConfig SpatialRift { get; set; } = new SpatialRiftConfig();
+        public OutmatchedConfig Outmatched { get; set; } = new OutmatchedConfig();
         public CastOutcomeConfig CastOutcome { get; set; } = new CastOutcomeConfig();
         public List<WallFeatureDef> WallFeatures { get; set; } = new List<WallFeatureDef>();
         public Dictionary<string, List<BilingualText>> DungeonTileDescriptions { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
@@ -797,6 +802,7 @@ namespace Game.Core
                 MoveRange = template.MoveRange,
                 AttackRange = template.AttackRange,
                 Depth = level,
+                Level = template.Level > 0 ? template.Level : 0,
                 Aggressive = template.Aggressive && template.IsMonster,
                 Aliases = template.Aliases ?? new List<string>(),
                 ZhName = template.Zh ?? ""

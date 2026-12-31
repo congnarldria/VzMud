@@ -16,6 +16,7 @@ namespace Game.Core
             public string Zh = "";
             public bool Environment;
             public int Damage;
+            public int Power;
         }
 
         private readonly Dictionary<string, List<RiftContributorSample>> _riftContributors =
@@ -55,11 +56,21 @@ namespace Game.Core
             }
 
             list.RemoveAll(s => s.AtMs < now - cfg.RollingWindowMs);
+            var power = ContributorPower(id);
             list.Add(new RiftContributorSample
             {
-                AtMs = now, Id = id, En = en, Zh = zh, Environment = environment, Damage = damage
+                AtMs = now, Id = id, En = en, Zh = zh, Environment = environment, Damage = damage,
+                Power = power
             });
-            RecordTileDamage(result, x, y, damage);
+            _attributedRiftPower = power;
+            try
+            {
+                RecordTileDamage(result, x, y, damage);
+            }
+            finally
+            {
+                _attributedRiftPower = 0;
+            }
         }
 
         private void AppendRiftContributors(StringBuilder sb, int x, int y, long cutoff, string lang)

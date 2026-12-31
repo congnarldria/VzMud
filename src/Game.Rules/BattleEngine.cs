@@ -91,7 +91,9 @@ namespace Game.Core
                 return Loc.T(lang, "battle.ally");
             }
 
-            var dmg = Math.Max(1, attacker.Atk - defender.Def);
+            var dmg = OutmatchedRules.IsOutmatched(battle, attacker, defender)
+                ? 0
+                : Math.Max(1, attacker.Atk - defender.Def);
             var hpBefore = defender.Hp;
             defender.Hp -= dmg;
             if (defender.Hp < 0)
@@ -107,7 +109,9 @@ namespace Game.Core
                 defender.Hp = Math.Max(1, defender.MaxHp);
             }
 
-            var text = Loc.F(lang, "battle.hit", Display(attacker, lang), Display(defender, lang), dmg);
+            var text = dmg == 0
+                ? Loc.F(lang, "battle.outmatched.other", Display(attacker, lang), Display(defender, lang))
+                : Loc.F(lang, "battle.hit", Display(attacker, lang), Display(defender, lang), dmg);
             if (!defender.Alive)
             {
                 text += Loc.F(lang, "battle.kill", Display(defender, lang));
@@ -374,6 +378,8 @@ namespace Game.Core
                     Glyph = glyphs[i],
                     Side = side,
                     OwnerPlayerName = c.Name,
+                    Level = c.Level,
+                    Power = c.Level,
                     X = teamIndex,
                     Y = i,
                     Hp = Math.Max(1, c.Hp),
@@ -420,6 +426,8 @@ namespace Game.Core
                     MoveRange = m.MoveRange,
                     AttackRange = m.AttackRange,
                     IsMonster = true,
+                    Level = m.Level > 0 ? m.Level : m.Depth,
+                    Power = m.Level > 0 ? m.Level : m.Depth,
                     Modifiers = m.Modifiers ?? new List<AppliedModifier>(),
                     Statuses = m.Statuses ?? new List<ActiveStatus>()
                 };

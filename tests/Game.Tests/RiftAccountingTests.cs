@@ -127,6 +127,8 @@ public sealed class RiftAccountingTests : IDisposable
     public void Both_sides_of_a_god_mode_fight_are_recorded_once_at_the_displayed_damage()
     {
         Config.BaseOverloadThreshold = 100000;
+        _cc.Level = 90;
+        _cc.BaseAtk = 200;
         var battle = StartBarkeep();
         var attacks = 0;
         for (var i = 0; i < 24; i++)

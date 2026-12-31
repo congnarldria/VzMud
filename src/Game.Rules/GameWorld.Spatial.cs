@@ -137,6 +137,8 @@ namespace Game.Core
             {
                 SkillId = skill.Id,
                 Caster = player.Name,
+                CasterLevel = Math.Max(1, player.Character.Level),
+                CasterAttack = Math.Max(1, player.Character.TotalAtk),
                 CreatedAtMs = now,
                 ExpiresAtMs = now + Math.Max(1000, skill.DurationMs),
                 LastTickMs = now
@@ -234,6 +236,17 @@ namespace Game.Core
                                 var dmg = def.Effect == "consecrate" && m.TemplateId.Contains("skeleton", StringComparison.OrdinalIgnoreCase)
                                     ? baseDmg * 2 : baseDmg;
                                 var monsterBefore = m.Hp;
+                                if (SpatialOutmatchedBySpawn(eff, m))
+                                {
+                                    var caster = Find(eff.Caster);
+                                    if (caster != null && caster.Online && caster.Character.Area == AreaKind.Dungeon &&
+                                        Math.Abs(caster.Character.X - x) <= 2 && Math.Abs(caster.Character.Y - y) <= 2)
+                                    {
+                                        var lang = Lang(caster);
+                                        result.Add(caster.Name, Loc.F(lang, "battle.outmatched.self", caster.Name, SpawnLabel(m, lang)));
+                                    }
+                                    continue;
+                                }
                                 m.Hp = Math.Max(0, m.Hp - dmg);
                                 RecordEnvironmentDamage(result, x, y, Math.Max(0, monsterBefore - m.Hp), eff.Caster);
                             }
@@ -241,6 +254,14 @@ namespace Game.Core
                             {
                                 foreach (var p in _state.Players.Values.Where(p => p.Online && p.Character.Area == AreaKind.Dungeon && p.Character.X == x && p.Character.Y == y))
                                 {
+                                    if (SpatialOutmatchedByPlayer(eff, p))
+                                    {
+                                        var lang = Lang(p);
+                                        var caster = Find(eff.Caster);
+                                        var casterName = caster != null ? EntityLabel.Player(caster.Name) : eff.Caster;
+                                        result.Add(p.Name, Loc.F(lang, "battle.outmatched.target", casterName));
+                                        continue;
+                                    }
                                     p.Character.Hp = Math.Max(1, p.Character.Hp - baseDmg);
                                     AfterPlayerDamage(result, p, baseDmg, caster: eff.Caster);
                                 }
@@ -301,6 +322,13 @@ namespace Game.Core
             {
                 var def = EffectCatalog.SpatialSkills.Find(trap.SkillId);
                 var dmg = def != null ? Math.Max(1, (int)Math.Round(def.Magnitude)) : 10;
+                if (SpatialOutmatchedByPlayer(trap, player))
+                {
+                    tile.TileEffects.Remove(trap);
+                    var viewerLang = Lang(player);
+                    result.Add(player.Name, Loc.F(viewerLang, "battle.outmatched.target", EntityLabel.Player(trap.Caster)));
+                    return;
+                }
                 player.Character.Hp = Math.Max(1, player.Character.Hp - dmg);
                 AfterPlayerDamage(result, player, dmg, caster: trap.Caster);
                 tile.TileEffects.Remove(trap);

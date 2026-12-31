@@ -36,10 +36,24 @@ namespace Game.Core
         public double SpreadChanceAtExtreme { get; set; } = 0.15;
     }
 
+    public sealed class OutmatchedConfig
+    {
+        public bool Enabled { get; set; } = true;
+        /// <summary>Zero damage when the defender's level exceeds the attacker's by at least this many levels. Zero disables.</summary>
+        public int LevelDifference { get; set; } = 30;
+        /// <summary>Zero damage when attack is below defense and defense is at least this multiple of attack. One means any attack below defense.</summary>
+        public double DefenseRatio { get; set; } = 2.0;
+        /// <summary>Zero damage when defender power is at least this multiple of attacker power. Zero disables.</summary>
+        public double PowerRatio { get; set; } = 0;
+        /// <summary>Apply the rule to spatial rifts based on the strongest contributor that opened or strengthened the rift.</summary>
+        public bool ApplyToRifts { get; set; } = true;
+    }
+
     public sealed class TileDamageSample
     {
         public long AtMs { get; set; }
         public int Amount { get; set; }
+        public int SourcePower { get; set; }
     }
 
     public sealed class SpatialRiftState
@@ -51,6 +65,8 @@ namespace Game.Core
         public long ExpiresAtMs { get; set; }
         public long LastOverloadMs { get; set; }
         public long? LastDamageMs { get; set; }
+        /// <summary>Level-scale power of the strongest known contributor. Zero means unknown environmental source.</summary>
+        public int SourcePower { get; set; }
 
         public int Radius(SpatialRiftConfig cfg)
         {
