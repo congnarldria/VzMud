@@ -595,5 +595,289 @@
     "town|2,2",
     "town|2,3",
     "town|2,4"
+  ],
+  "traceDecaySeconds": 600,
+  "mapRevealMaps": [
+    "town",
+    "arena"
+  ],
+  "factions": [
+    {
+      "id": "dawn-watch",
+      "kind": "faction",
+      "en": "Dawn Watch",
+      "zh": "黎明守望",
+      "npcId": "faction-envoy",
+      "descEn": "Guardians of the border roads and delvers of light.",
+      "descZh": "守護邊境道路與光明的探索者組織。"
+    },
+    {
+      "id": "iron-compact",
+      "kind": "faction",
+      "en": "Iron Compact",
+      "zh": "鐵誓同盟",
+      "npcId": "faction-envoy",
+      "descEn": "Pragmatic artisans and mercenaries bound by steel.",
+      "descZh": "以鋼鐵與契約連結的工匠與傭兵同盟。"
+    },
+    {
+      "id": "veiled-archive",
+      "kind": "faction",
+      "en": "Veiled Archive",
+      "zh": "幽幕秘庫",
+      "npcId": "faction-envoy",
+      "descEn": "Scholars chasing forgotten runes beneath the earth.",
+      "descZh": "追尋地底失落符文的神秘學者會。"
+    }
+  ],
+  "nations": [
+    {
+      "id": "valen",
+      "kind": "nation",
+      "en": "Freehold of Valen",
+      "zh": "瓦倫自由領",
+      "npcId": "nation-herald",
+      "descEn": "A trade-rich coastal confederation.",
+      "descZh": "商業繁盛的沿岸自由聯邦。"
+    },
+    {
+      "id": "kaldor",
+      "kind": "nation",
+      "en": "Highlands of Kaldor",
+      "zh": "卡多爾高地",
+      "npcId": "nation-herald",
+      "descEn": "Stoic mountain clans forged by stone.",
+      "descZh": "在岩峰與寒風中鍛鍊出的堅毅山嶺氏族。"
+    },
+    {
+      "id": "sable-coast",
+      "kind": "nation",
+      "en": "Sable Coast",
+      "zh": "玄沙海岸",
+      "npcId": "nation-herald",
+      "descEn": "Seafaring navigators and star-readers.",
+      "descZh": "擅長航海與觀星的海濱諸港。"
+    }
+  ],
+  "sensingSkills": [
+    {
+      "id": "read-tracks",
+      "en": "Read Tracks",
+      "zh": "追蹤痕跡",
+      "descEn": "Inspect footprints and disturbed dust to judge who passed by recently. Higher mastery reveals finer details and nearby tiles.",
+      "descZh": "檢視足跡與擾動的塵土，判斷近期是否有人或怪物經過。熟練度越高，能判讀的細節越多且範圍更廣。",
+      "passive": false,
+      "manaCost": 0,
+      "cooldownMs": 0,
+      "durationMs": 0,
+      "baseRadius": 0,
+      "resistChance": 0,
+      "notifyTargetWatched": false,
+      "tiers": [
+        {
+          "minLevel": 1,
+          "reveals": [
+            "presence"
+          ]
+        },
+        {
+          "minLevel": 2,
+          "reveals": [
+            "presence",
+            "time",
+            "direction"
+          ]
+        },
+        {
+          "minLevel": 3,
+          "reveals": [
+            "presence",
+            "time",
+            "direction",
+            "count",
+            "actorKind"
+          ]
+        },
+        {
+          "minLevel": 4,
+          "reveals": [
+            "presence",
+            "time",
+            "direction",
+            "count",
+            "actorKind",
+            "species",
+            "wounded"
+          ]
+        },
+        {
+          "minLevel": 5,
+          "reveals": [
+            "presence",
+            "time",
+            "direction",
+            "count",
+            "actorKind",
+            "species",
+            "wounded",
+            "levelBand",
+            "faction",
+            "adjacent"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "far-sense",
+      "en": "Far Sense",
+      "zh": "遠距感知",
+      "descEn": "Passively sense nearby adventurers and same-faction allies across dungeon passages.",
+      "descZh": "被動感知地城鄰近區域的冒險者與同陣營盟友。",
+      "passive": true,
+      "manaCost": 0,
+      "cooldownMs": 0,
+      "durationMs": 0,
+      "baseRadius": 2,
+      "resistChance": 0,
+      "notifyTargetWatched": false,
+      "tiers": [
+        {
+          "minLevel": 1,
+          "reveals": [
+            "presence"
+          ]
+        },
+        {
+          "minLevel": 3,
+          "reveals": [
+            "presence",
+            "hpBand"
+          ]
+        },
+        {
+          "minLevel": 5,
+          "reveals": [
+            "presence",
+            "hpBand",
+            "statuses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beast-sense",
+      "en": "Beast Sense",
+      "zh": "野獸直覺",
+      "descEn": "Passively detect lurking monsters on nearby dungeon tiles.",
+      "descZh": "被動察覺鄰近地城格中潛伏的怪物。",
+      "passive": true,
+      "manaCost": 0,
+      "cooldownMs": 0,
+      "durationMs": 0,
+      "baseRadius": 2,
+      "resistChance": 0,
+      "notifyTargetWatched": false,
+      "tiers": [
+        {
+          "minLevel": 1,
+          "reveals": [
+            "presence"
+          ]
+        },
+        {
+          "minLevel": 3,
+          "reveals": [
+            "presence",
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "treasure-nose",
+      "en": "Treasure Nose",
+      "zh": "尋寶嗅覺",
+      "descEn": "Passively catch the faint glint of unopened chests nearby.",
+      "descZh": "被動察覺附近尚未開啟的寶箱氣息。",
+      "passive": true,
+      "manaCost": 0,
+      "cooldownMs": 0,
+      "durationMs": 0,
+      "baseRadius": 2,
+      "resistChance": 0,
+      "notifyTargetWatched": false,
+      "tiers": [
+        {
+          "minLevel": 1,
+          "reveals": [
+            "presence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scry",
+      "en": "Scry",
+      "zh": "遠視占卜",
+      "descEn": "Channel mana to glimpse a distant adventurer's condition and surroundings for a short while. Targets may resist or feel watched.",
+      "descZh": "消耗魔力短暫窺視遠方冒險者的狀態與周遭環境。目標可能會抵抗或察覺被窺視。",
+      "passive": false,
+      "manaCost": 10,
+      "cooldownMs": 30000,
+      "durationMs": 30000,
+      "baseRadius": 99,
+      "resistChance": 0.25,
+      "notifyTargetWatched": true,
+      "tiers": [
+        {
+          "minLevel": 1,
+          "reveals": [
+            "area",
+            "hpBand"
+          ]
+        },
+        {
+          "minLevel": 3,
+          "reveals": [
+            "area",
+            "hpBand",
+            "statuses",
+            "depth"
+          ]
+        },
+        {
+          "minLevel": 5,
+          "reveals": [
+            "area",
+            "hpBand",
+            "statuses",
+            "depth",
+            "roomGlance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reveal-map",
+      "en": "Reveal Map",
+      "zh": "顯現全圖",
+      "descEn": "Briefly illuminate the static layout of the current dungeon floor.",
+      "descZh": "短暫顯現目前地城樓層的靜態地形結構。",
+      "passive": false,
+      "manaCost": 12,
+      "cooldownMs": 45000,
+      "durationMs": 30000,
+      "baseRadius": 99,
+      "resistChance": 0,
+      "notifyTargetWatched": false,
+      "tiers": [
+        {
+          "minLevel": 1,
+          "reveals": [
+            "layout"
+          ]
+        }
+      ]
+    }
   ]
 }

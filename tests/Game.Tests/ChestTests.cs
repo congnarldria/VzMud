@@ -116,6 +116,7 @@ public class ChestTests
         PlaceOnChest(world);
 
         var player = world.GetPlayer("Ann")!;
+        player.Character.SkillLevels["treasure-nose"] = 2;
         player.Character.X = 13;
         player.Character.Y = 1;
         world.ExecuteText("Ann", "look");

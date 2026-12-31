@@ -95,6 +95,7 @@ public class ChatMapWallTests
 
         var rogue = Character.CreateNew("Scout");
         rogue.ClassId = "nightblade";
+        rogue.SkillLevels["beast-sense"] = 2;
         rogue.Mana = 30;
         rogue.MaxMana = 30;
         world.Join(rogue);

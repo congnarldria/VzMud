@@ -95,6 +95,11 @@ namespace Game.Core
         public int PassingThroughSeconds { get; set; } = 10;
         public int TownReturnCastMs { get; set; } = 3000;
         public List<string> UnlimitedOccupancyTiles { get; set; } = new List<string> { "town|1,3", "town|1,2", "town|2,2", "town|2,3", "town|2,4" };
+        public List<AffiliationDef> Factions { get; set; } = new List<AffiliationDef>();
+        public List<AffiliationDef> Nations { get; set; } = new List<AffiliationDef>();
+        public int TraceDecaySeconds { get; set; } = 600;
+        public List<SensingSkillDef> SensingSkills { get; set; } = new List<SensingSkillDef>();
+        public List<string> MapRevealMaps { get; set; } = new List<string> { "town", "arena" };
         public List<WallFeatureDef> WallFeatures { get; set; } = new List<WallFeatureDef>();
         public Dictionary<string, List<BilingualText>> DungeonTileDescriptions { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
         public int ChestGoldMin { get; set; } = 6;

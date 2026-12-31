@@ -234,6 +234,14 @@ namespace Game.Core
         public string Lang { get; set; } = "en";
         public bool ColorEnabled { get; set; } = true;
         public HashSet<string> DiscoveredSecrets { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public string FactionId { get; set; } = "";
+        public string NationId { get; set; } = "";
+        public string GuildId { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Bio { get; set; } = "";
+        public long LastSeenMs { get; set; }
+        public bool PermanentClass { get; set; }
+        public Dictionary<string, int> SkillLevels { get; set; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         public string PromptFormat { get; set; } = "<HP %h/%H MP %m/%M EXP %x>";
         public Dictionary<string, string> Aliases { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -322,6 +330,7 @@ namespace Game.Core
         public List<Chest> Chests { get; set; } = new List<Chest>();
         public List<ActiveTileEffect> TileEffects { get; set; } = new List<ActiveTileEffect>();
         public List<TileStateInstance> States { get; set; } = new List<TileStateInstance>();
+        public List<TileTrace> Traces { get; set; } = new List<TileTrace>();
         public List<MonsterSpawn> Monsters { get; set; } = new List<MonsterSpawn>();
         public List<Item> GroundItems { get; set; } = new List<Item>();
         public int GroundGold { get; set; }
@@ -533,6 +542,11 @@ namespace Game.Core
         public int PassingThroughFromY { get; set; }
         public long ReturnCastCompletesAtMs { get; set; }
         public bool ReturnCastIncludeParty { get; set; }
+        public List<ActiveSenseBuff> ActiveSenses { get; set; } = new List<ActiveSenseBuff>();
+        public Dictionary<string, long> SenseCooldowns { get; set; } = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        public long SteadyRitualExpiresAtMs { get; set; }
+        public int SteadyRitualLevel { get; set; }
+        public long SteadyRitualCooldownUntilMs { get; set; }
 
         public string Name
         {

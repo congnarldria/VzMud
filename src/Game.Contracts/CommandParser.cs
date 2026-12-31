@@ -350,6 +350,70 @@ namespace Game.Core
             }
 
 
+
+            if (v == "profile" || v == "finger")
+            {
+                cmd.Type = ActionType.Profile;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "describe" || v == "bio")
+            {
+                cmd.Type = ActionType.Describe;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "guild")
+            {
+                cmd.Type = ActionType.Guild;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "faction" || v == "nation")
+            {
+                cmd.Type = ActionType.Affiliation;
+                cmd.Argument = v + (string.IsNullOrEmpty(rest) ? "" : " " + rest);
+                return cmd;
+            }
+
+            if (v == "tracks" || (v == "examine" && rest.StartsWith("track", StringComparison.OrdinalIgnoreCase)))
+            {
+                cmd.Type = ActionType.Tracks;
+                cmd.Argument = v == "tracks" ? rest : "";
+                return cmd;
+            }
+
+            if (v == "scry" || v == "clairvoyance" || v == "reveal")
+            {
+                cmd.Type = ActionType.Scry;
+                cmd.Argument = v + (string.IsNullOrEmpty(rest) ? "" : " " + rest);
+                return cmd;
+            }
+
+            if (v == "skillinfo")
+            {
+                cmd.Type = ActionType.SkillInfo;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "skills")
+            {
+                cmd.Type = ActionType.Skills;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "learn")
+            {
+                cmd.Type = ActionType.Learn;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
             if (v == "afk")
             {
                 cmd.Type = ActionType.Afk;

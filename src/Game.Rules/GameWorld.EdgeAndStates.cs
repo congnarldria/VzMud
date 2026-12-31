@@ -666,8 +666,11 @@ namespace Game.Core
 
                 CountPlayersOnTile(player, x, y, out var pCount, out var partyCount);
                 var totalPlayers = pCount + partyCount;
-                var mCount = isDungeon && !foggy ? Map[x, y].Monsters.Count(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)) : 0;
-                var nCount = isDungeon && !foggy ? Map[x, y].Npcs.Count : 0;
+                var canMon = !isDungeon || IsMapRevealEnabled(mapId) || CanSenseDynamicOnTile(player, x, y, "monster", out _);
+                var canPl = !isDungeon || IsMapRevealEnabled(mapId) || CanSenseDynamicOnTile(player, x, y, "player", out _);
+                var mCount = isDungeon && !foggy && canMon ? Map[x, y].Monsters.Count(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)) : 0;
+                var nCount = isDungeon && !foggy && IsMapRevealEnabled(mapId) ? Map[x, y].Npcs.Count : 0;
+                if (!canPl) totalPlayers = partyCount;
                 if (!isDungeon && TryTownRoomAt(x, y, out var tRoom) &&
                     (tRoom == TownRoom.Tavern || tRoom == TownRoom.Hall || tRoom == TownRoom.Tower || tRoom == TownRoom.Alley || tRoom == TownRoom.Temple || tRoom == TownRoom.Lodge || tRoom == TownRoom.Stage))
                 {
@@ -710,7 +713,8 @@ namespace Game.Core
                 if (isDungeon)
                 {
                     var dt = Map[x, y];
-                    if (dt.HasUnopenedChest) return " " + ColorMarkup.Wrap("map.chest", "C") + " ";
+                    var canChest = IsMapRevealEnabled(mapId) || CanSenseDynamicOnTile(player, x, y, "chest", out _);
+                    if (canChest && dt.HasUnopenedChest) return " " + ColorMarkup.Wrap("map.chest", "C") + " ";
                     if (dt.Kind == TileKind.Exit || dt.Kind == TileKind.Start) return " " + ColorMarkup.Wrap("map.stairs", "S") + " ";
                     var eff = dt.TileEffects.FirstOrDefault(e => e != null && e.ExpiresAtMs > nowMs);
                     if (eff != null)

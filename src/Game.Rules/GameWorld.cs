@@ -569,6 +569,27 @@ namespace Game.Core
                 case ActionType.Shutdown:
                     HandleShutdown(result, player, command.Argument);
                     break;
+                case ActionType.Profile:
+                    HandleProfile(result, player, command.Argument);
+                    break;
+                case ActionType.Describe:
+                    HandleDescribe(result, player, command.Argument);
+                    break;
+                case ActionType.Guild:
+                    HandleGuild(result, player, command.Argument);
+                    break;
+                case ActionType.Affiliation:
+                    HandleAffiliation(result, player, command.Argument);
+                    break;
+                case ActionType.Tracks:
+                    HandleTracks(result, player, command.Argument);
+                    break;
+                case ActionType.Scry:
+                    HandleScry(result, player, command.Argument);
+                    break;
+                case ActionType.SkillInfo:
+                    HandleSkillInfo(result, player, command.Argument);
+                    break;
                 case ActionType.Say:
                     HandleSay(result, player, command.Argument);
                     break;
@@ -1055,9 +1076,21 @@ namespace Game.Core
             {
                 var dungeon = Map[x, y];
                 tile.Kind = KindName(dungeon);
-                tile.HasMonster = visible && dungeon.HasMonsters;
-                tile.HasChest = visible && dungeon.HasUnopenedChest;
-                tile.HasLoot = visible && (dungeon.GroundItems.Count > 0 || dungeon.GroundGold > 0 ||
+                var isCurrentTile = (x == player.Character.X && y == player.Character.Y);
+                var mapReveal = IsMapRevealEnabled(MapIds.Dungeon(1));
+                var canSeeMonsters = isCurrentTile || mapReveal || CanSenseDynamicOnTile(player, x, y, "monster", out var monSense);
+                var canSeeChests = isCurrentTile || mapReveal || CanSenseDynamicOnTile(player, x, y, "chest", out var chestSense);
+                var canSeeOthers = isCurrentTile || mapReveal || CanSenseDynamicOnTile(player, x, y, "player", out var plSense);
+                if (!isCurrentTile && !mapReveal)
+                {
+                    if (CanSenseDynamicOnTile(player, x, y, "monster", out var ms) && dungeon.HasMonsters) tile.SensedBy = ms;
+                    else if (CanSenseDynamicOnTile(player, x, y, "chest", out var cs) && dungeon.HasUnopenedChest) tile.SensedBy = cs;
+                    else if (CanSenseDynamicOnTile(player, x, y, "player", out var ps)) tile.SensedBy = ps;
+                }
+
+                tile.HasMonster = visible && canSeeMonsters && dungeon.HasMonsters;
+                tile.HasChest = visible && canSeeChests && dungeon.HasUnopenedChest;
+                tile.HasLoot = visible && (isCurrentTile || mapReveal) && (dungeon.GroundItems.Count > 0 || dungeon.GroundGold > 0 ||
                     dungeon.Corpses.Any(c => c.Items.Count > 0 || c.Gold > 0) ||
                     dungeon.Chests.Any(c => c.Opened && !c.IsEmpty));
                 tile.Depth = dungeon.Depth;
@@ -1066,10 +1099,17 @@ namespace Game.Core
                 var eS = Map.GetEdge(x, y, Direction.South);
                 var eE = Map.GetEdge(x, y, Direction.East);
                 var eW = Map.GetEdge(x, y, Direction.West);
-                tile.EdgeN = eN.SnapshotCode(IsSecretEdgeDiscovered(player, eN), nowEdgeMs);
-                tile.EdgeS = eS.SnapshotCode(IsSecretEdgeDiscovered(player, eS), nowEdgeMs);
-                tile.EdgeE = eE.SnapshotCode(IsSecretEdgeDiscovered(player, eE), nowEdgeMs);
-                tile.EdgeW = eW.SnapshotCode(IsSecretEdgeDiscovered(player, eW), nowEdgeMs);
+                // Map memory rule: door open/closed/locked state is only shown if currently perceived (current tile); otherwise static "door"
+                string StaticAwareEdge(TileEdge ed)
+                {
+                    var code = ed.SnapshotCode(IsSecretEdgeDiscovered(player, ed), nowEdgeMs);
+                    if (!isCurrentTile && !mapReveal && code.StartsWith("door-", StringComparison.Ordinal)) return "door";
+                    return code;
+                }
+                tile.EdgeN = StaticAwareEdge(eN);
+                tile.EdgeS = StaticAwareEdge(eS);
+                tile.EdgeE = StaticAwareEdge(eE);
+                tile.EdgeW = StaticAwareEdge(eW);
                 tile.WallN = tile.EdgeN == "wall";
                 tile.WallS = tile.EdgeS == "wall";
                 tile.WallE = tile.EdgeE == "wall";
@@ -1080,7 +1120,7 @@ namespace Game.Core
                 }
 
                 var nowMs = _state.Clock.NowMs;
-                var activeEff = dungeon.TileEffects.FirstOrDefault(e => e != null && e.ExpiresAtMs > nowMs);
+                var activeEff = (isCurrentTile || mapReveal) ? dungeon.TileEffects.FirstOrDefault(e => e != null && e.ExpiresAtMs > nowMs) : dungeon.TileEffects.FirstOrDefault(e => e != null && e.ExpiresAtMs > nowMs && string.Equals(e.Caster, player.Name, StringComparison.OrdinalIgnoreCase));
                 var foggy = dungeon.TileEffects.Any(e => e != null && e.ExpiresAtMs > nowMs && string.Equals(e.SkillId, "fog", StringComparison.OrdinalIgnoreCase));
                 if (activeEff != null)
                 {
@@ -1095,11 +1135,15 @@ namespace Game.Core
 
                 if (visible && !foggy)
                 {
-                    tile.MonsterCount = dungeon.Monsters.Count(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase));
-                    tile.NpcCount = dungeon.Npcs.Count;
+                    tile.MonsterCount = canSeeMonsters ? dungeon.Monsters.Count(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)) : 0;
+                    tile.NpcCount = (isCurrentTile || mapReveal) ? dungeon.Npcs.Count : 0;
                     CountPlayersOnTile(player, x, y, out var pCount, out var partyCount);
-                    tile.PlayerCount = pCount;
+                    tile.PlayerCount = canSeeOthers ? pCount : 0;
                     tile.PartyCount = partyCount;
+                    if (!isCurrentTile && !mapReveal && !canSeeMonsters && !canSeeOthers && partyCount == 0)
+                    {
+                        tile.OccupantCount = 0;
+                    }
                 }
                 else if (foggy)
                 {

@@ -56,6 +56,7 @@ namespace Game.Core
         public string EdgeE { get; set; } = "open";
         public string EdgeW { get; set; } = "open";
         public List<VisibleStateSnapshot> VisibleStates { get; set; } = new List<VisibleStateSnapshot>();
+        public string SensedBy { get; set; } = "";
     }
 
     public sealed class PartyMemberSnapshot

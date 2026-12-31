@@ -104,7 +104,16 @@ namespace Game.Core
         Disarm,
         Mark,
         Afk,
-        Shutdown
+        Shutdown,
+        Profile,
+        Describe,
+        Guild,
+        Affiliation,
+        Tracks,
+        Scry,
+        SkillInfo,
+        Skills,
+        Learn
     }
 
     public enum AreaKind
