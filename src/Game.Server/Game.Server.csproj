@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Game.Server</RootNamespace>
     <InvariantGlobalization>false</InvariantGlobalization>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
   </PropertyGroup>
 
   <ItemGroup>

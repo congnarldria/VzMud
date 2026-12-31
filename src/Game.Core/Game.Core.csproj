@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Game.Core</RootNamespace>
     <Description>伺服器與未來 Unity 客戶端共用的遊戲核心（資料模型、地圖、戰鬥、指令）。</Description>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
   </PropertyGroup>
 
 </Project>
