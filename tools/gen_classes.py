@@ -7,12 +7,12 @@ ATTRIBUTES = [
     {"id": "str", "en": "STR", "zh": "力量", "nameEn": "Strength",     "nameZh": "力量"},
     {"id": "dex", "en": "DEX", "zh": "敏捷", "nameEn": "Dexterity",    "nameZh": "敏捷"},
     {"id": "con", "en": "CON", "zh": "體質", "nameEn": "Constitution", "nameZh": "體質"},
-    {"id": "int", "en": "INT", "zh": "智力", "nameEn": "Intelligence", "nameZh": "智力"},
+    {"id": "intel", "en": "INT", "zh": "智力", "nameEn": "Intelligence", "nameZh": "智力"},
     {"id": "wis", "en": "WIS", "zh": "感知", "nameEn": "Wisdom",       "nameZh": "感知"},
     {"id": "luk", "en": "LUK", "zh": "幸運", "nameEn": "Luck",         "nameZh": "幸運"},
 ]
 
-ATTR_IDS = ["str", "dex", "con", "int", "wis", "luk"]
+ATTR_IDS = ["str", "dex", "con", "intel", "wis", "luk"]
 BASE_EXPECTED = 9.5  # expected total stat points per level for tier 1 (and Passerby)
 TIER_MUL = {1: 1.0, 30: 1.05, 60: 1.05 ** 2, 90: 1.05 ** 3}
 
@@ -68,7 +68,7 @@ TREE = [
     {
         "id": "warrior", "en": "Warrior", "zh": "戰士", "trainerId": "warrior-trainer", "room": "hall",
         "primary": "str", "secondary": "con", "hp": 6, "mp": 1, "atk": 2, "def": 1,
-        "start": {"str": 12, "dex": 8, "con": 11, "int": 6, "wis": 7, "luk": 8},
+        "start": {"str": 12, "dex": 8, "con": 11, "intel": 6, "wis": 7, "luk": 8},
         "t30": [
             ("berserker", "Berserker", "狂戰士", "specialist", "str", "dex", [
                 ("warlord", "Warlord", "戰神", "specialist", "str", "con", [
@@ -94,27 +94,27 @@ TREE = [
     },
     {
         "id": "mage", "en": "Mage", "zh": "法師", "trainerId": "mage-trainer", "room": "tower",
-        "primary": "int", "secondary": "wis", "hp": 3, "mp": 4, "atk": 1, "def": 1,
-        "start": {"str": 6, "dex": 8, "con": 7, "int": 13, "wis": 10, "luk": 8},
+        "primary": "intel", "secondary": "wis", "hp": 3, "mp": 4, "atk": 1, "def": 1,
+        "start": {"str": 6, "dex": 8, "con": 7, "intel": 13, "wis": 10, "luk": 8},
         "t30": [
-            ("archmage", "Archmage", "大法師", "specialist", "int", "wis", [
-                ("elementalist", "Elementalist", "元素使", "specialist", "int", "luk", [
-                    ("star-weaver", "Star Weaver", "織星者", "specialist", "int", "luk"),
-                    ("prismatic-sage", "Prismatic Sage", "稜鏡賢者", "balanced", "int", "wis"),
+            ("archmage", "Archmage", "大法師", "specialist", "intel", "wis", [
+                ("elementalist", "Elementalist", "元素使", "specialist", "intel", "luk", [
+                    ("star-weaver", "Star Weaver", "織星者", "specialist", "intel", "luk"),
+                    ("prismatic-sage", "Prismatic Sage", "稜鏡賢者", "balanced", "intel", "wis"),
                 ]),
-                ("chronomancer", "Chronomancer", "時空法師", "balanced", "int", "dex", [
-                    ("rift-walker", "Rift Walker", "裂隙行者", "specialist", "int", "dex"),
-                    ("astral-scholar", "Astral Scholar", "星界學者", "balanced", "int", "wis"),
+                ("chronomancer", "Chronomancer", "時空法師", "balanced", "intel", "dex", [
+                    ("rift-walker", "Rift Walker", "裂隙行者", "specialist", "intel", "dex"),
+                    ("astral-scholar", "Astral Scholar", "星界學者", "balanced", "intel", "wis"),
                 ]),
             ]),
-            ("battlemage", "Battlemage", "戰鬥法師", "balanced", "int", "con", [
-                ("runeblade", "Runeblade", "符文劍士", "specialist", "int", "str", [
-                    ("aether-knight", "Aether Knight", "乙太騎士", "specialist", "int", "str"),
-                    ("spellwarden", "Spellwarden", "魔導守衛", "balanced", "int", "con"),
+            ("battlemage", "Battlemage", "戰鬥法師", "balanced", "intel", "con", [
+                ("runeblade", "Runeblade", "符文劍士", "specialist", "intel", "str", [
+                    ("aether-knight", "Aether Knight", "乙太騎士", "specialist", "intel", "str"),
+                    ("spellwarden", "Spellwarden", "魔導守衛", "balanced", "intel", "con"),
                 ]),
-                ("alchemist", "Alchemist", "煉金術士", "balanced", "int", "luk", [
-                    ("transmuter", "Transmuter", "嬗變大師", "specialist", "int", "luk"),
-                    ("grand-artificer", "Grand Artificer", "大工匠師", "balanced", "int", "con"),
+                ("alchemist", "Alchemist", "煉金術士", "balanced", "intel", "luk", [
+                    ("transmuter", "Transmuter", "嬗變大師", "specialist", "intel", "luk"),
+                    ("grand-artificer", "Grand Artificer", "大工匠師", "balanced", "intel", "con"),
                 ]),
             ]),
         ],
@@ -122,15 +122,15 @@ TREE = [
     {
         "id": "rogue", "en": "Rogue", "zh": "盜賊", "trainerId": "rogue-trainer", "room": "alley",
         "primary": "dex", "secondary": "luk", "hp": 4, "mp": 2, "atk": 2, "def": 1,
-        "start": {"str": 8, "dex": 13, "con": 8, "int": 7, "wis": 6, "luk": 10},
+        "start": {"str": 8, "dex": 13, "con": 8, "intel": 7, "wis": 6, "luk": 10},
         "t30": [
             ("assassin", "Assassin", "刺客", "specialist", "dex", "luk", [
                 ("nightblade", "Nightblade", "夜刃", "specialist", "dex", "str", [
                     ("phantom-reaper", "Phantom Reaper", "幽影死神", "specialist", "dex", "luk"),
                     ("eclipse-stalker", "Eclipse Stalker", "蝕月潛行者", "balanced", "dex", "str"),
                 ]),
-                ("poisoner", "Poisoner", "用毒專家", "balanced", "dex", "int", [
-                    ("plague-fang", "Plague Fang", "瘟疫毒牙", "specialist", "dex", "int"),
+                ("poisoner", "Poisoner", "用毒專家", "balanced", "dex", "intel", [
+                    ("plague-fang", "Plague Fang", "瘟疫毒牙", "specialist", "dex", "intel"),
                     ("venom-broker", "Venom Broker", "毒霧仲介", "balanced", "dex", "luk"),
                 ]),
             ]),
@@ -149,11 +149,11 @@ TREE = [
     {
         "id": "cleric", "en": "Cleric", "zh": "牧師", "trainerId": "cleric-trainer", "room": "temple",
         "primary": "wis", "secondary": "con", "hp": 5, "mp": 3, "atk": 1, "def": 1,
-        "start": {"str": 8, "dex": 7, "con": 10, "int": 8, "wis": 12, "luk": 7},
+        "start": {"str": 8, "dex": 7, "con": 10, "intel": 8, "wis": 12, "luk": 7},
         "t30": [
-            ("priest", "Priest", "神官", "specialist", "wis", "int", [
-                ("oracle", "Oracle", "神諭者", "specialist", "wis", "int", [
-                    ("seraphic-voice", "Seraphic Voice", "熾天使之聲", "specialist", "wis", "int"),
+            ("priest", "Priest", "神官", "specialist", "wis", "intel", [
+                ("oracle", "Oracle", "神諭者", "specialist", "wis", "intel", [
+                    ("seraphic-voice", "Seraphic Voice", "熾天使之聲", "specialist", "wis", "intel"),
                     ("dawn-prophet", "Dawn Prophet", "黎明先知", "balanced", "wis", "luk"),
                 ]),
                 ("exorcist", "Exorcist", "驅魔師", "balanced", "wis", "str", [

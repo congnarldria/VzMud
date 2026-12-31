@@ -7,7 +7,76 @@ namespace Game.Core
     /// <summary>Attribute helpers, save migration, and equip-requirement checks.</summary>
     public static class CharacterStats
     {
-        public static readonly string[] AttrIds = { "str", "dex", "con", "intel", "wis", "luk" };
+        public const string IntelligenceId = "intel";
+        public const string LegacyIntelligenceId = "int";
+        public static readonly string[] AttrIds = { "str", "dex", "con", IntelligenceId, "wis", "luk" };
+
+        /// <summary>Returns the canonical attribute id. The legacy id "int" is read as "intel".</summary>
+        public static string NormalizeId(string? attr)
+        {
+            var id = (attr ?? "").Trim().ToLowerInvariant();
+            return id == LegacyIntelligenceId ? IntelligenceId : id;
+        }
+
+        /// <summary>Looks up an attribute value under either id. The canonical id wins if both are present.</summary>
+        public static bool TryGetValue<T>(Dictionary<string, T>? values, string? attr, out T value)
+        {
+            value = default!;
+            if (values == null || attr == null)
+            {
+                return false;
+            }
+
+            var id = NormalizeId(attr);
+            var found = false;
+            foreach (var pair in values)
+            {
+                if (NormalizeId(pair.Key) != id)
+                {
+                    continue;
+                }
+
+                if (string.Equals(pair.Key, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = pair.Value;
+                    return true;
+                }
+
+                if (!found)
+                {
+                    value = pair.Value;
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        public static Dictionary<string, T> NormalizeValues<T>(Dictionary<string, T> values)
+        {
+            var result = new Dictionary<string, T>(StringComparer.OrdinalIgnoreCase);
+            foreach (var pair in values)
+            {
+                var id = NormalizeId(pair.Key);
+                if (!result.ContainsKey(id) || string.Equals(pair.Key, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    result[id] = pair.Value;
+                }
+            }
+
+            return result;
+        }
+
+        public static Dictionary<string, int> Snapshot(Character c)
+        {
+            var snapshot = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var id in AttrIds)
+            {
+                snapshot[id] = Get(c, id);
+            }
+
+            return snapshot;
+        }
 
         public static void ApplyStart(Character c)
         {
@@ -99,13 +168,12 @@ namespace Game.Core
 
         public static int Get(Character c, string attr)
         {
-            switch ((attr ?? "").ToLowerInvariant())
+            switch (NormalizeId(attr))
             {
                 case "str": return c.Str;
                 case "dex": return c.Dex;
                 case "con": return c.Con;
-                case "intel":
-                case "int": return c.Intel;
+                case "intel": return c.Intel;
                 case "wis": return c.Wis;
                 case "luk": return c.Luk;
                 default: return 0;
@@ -119,13 +187,12 @@ namespace Game.Core
                 return;
             }
 
-            switch ((attr ?? "").ToLowerInvariant())
+            switch (NormalizeId(attr))
             {
                 case "str": c.Str += gain; break;
                 case "dex": c.Dex += gain; break;
                 case "con": c.Con += gain; break;
-                case "intel":
-                case "int": c.Intel += gain; break;
+                case "intel": c.Intel += gain; break;
                 case "wis": c.Wis += gain; break;
                 case "luk": c.Luk += gain; break;
             }
@@ -183,11 +250,18 @@ namespace Game.Core
             }
 
             var cls = catalog.FindClass(classId) ?? catalog.Default();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var attr in catalog.Attributes)
             {
-                var loss = catalog.RollGain(rng, cls, attr.Id);
-                var next = Math.Max(StartOf(c, attr.Id), Get(c, attr.Id) - loss);
-                Set(c, attr.Id, next);
+                var id = NormalizeId(attr.Id);
+                if (!seen.Add(id))
+                {
+                    continue;
+                }
+
+                var loss = catalog.RollGain(rng, cls, id);
+                var next = Math.Max(StartOf(c, id), Get(c, id) - loss);
+                Set(c, id, next);
             }
 
             c.MaxHp = Math.Max(36, c.MaxHp - Math.Max(1, cls.HpPerLevel));
@@ -198,13 +272,12 @@ namespace Game.Core
 
         public static void Set(Character c, string attr, int value)
         {
-            switch ((attr ?? "").ToLowerInvariant())
+            switch (NormalizeId(attr))
             {
                 case "str": c.Str = value; break;
                 case "dex": c.Dex = value; break;
                 case "con": c.Con = value; break;
-                case "intel":
-                case "int": c.Intel = value; break;
+                case "intel": c.Intel = value; break;
                 case "wis": c.Wis = value; break;
                 case "luk": c.Luk = value; break;
             }
@@ -231,13 +304,12 @@ namespace Game.Core
 
         public static int StartOf(Character c, string attr)
         {
-            switch ((attr ?? "").ToLowerInvariant())
+            switch (NormalizeId(attr))
             {
                 case "str": return c.StartStr;
                 case "dex": return c.StartDex;
                 case "con": return c.StartCon;
-                case "intel":
-                case "int": return c.StartIntel;
+                case "intel": return c.StartIntel;
                 case "wis": return c.StartWis;
                 case "luk": return c.StartLuk;
                 default: return 0;

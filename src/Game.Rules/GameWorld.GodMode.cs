@@ -88,6 +88,12 @@ namespace Game.Core
         {
             if (!battle.IsArena && damage > 0)
             {
+                if (battle.TownLocation.HasValue)
+                {
+                    RecordTownBattleDamage(result, battle, damage, source);
+                    return;
+                }
+
                 if (source.OwnerPlayerName != null && !source.IsMonster)
                 {
                     var p = Find(source.OwnerPlayerName);
@@ -192,6 +198,12 @@ namespace Game.Core
         {
             var lang = Lang(player);
             var c = player.Character;
+            if (c.Area == AreaKind.Town)
+            {
+                HandleTownRiftInfo(result, player);
+                return;
+            }
+
             if (c.Area != AreaKind.Dungeon || !Map.InBounds(c.X, c.Y))
             {
                 result.Add(player.Name, Loc.T(lang, "debug.riftinfo.town"));

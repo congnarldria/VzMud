@@ -540,9 +540,19 @@ namespace Game.Core
 
         private void StartOrRefuseCombat(CommandResult result, PlayerState player, string argument)
         {
+            var inTown = player.Character.Area == AreaKind.Town;
+            DungeonTile? tile = null;
             if (player.Character.Area == AreaKind.Dungeon)
             {
-                var tile = Map[player.Character.X, player.Character.Y];
+                tile = Map[player.Character.X, player.Character.Y];
+            }
+            else if (inTown && _townRiftRooms.TryGetValue(player.Character.TownRoom, out var town))
+            {
+                tile = town.Tile;
+            }
+
+            if (tile != null)
+            {
                 if (tile.HasMonsters)
                 {
                     if (!string.IsNullOrWhiteSpace(argument))
@@ -556,7 +566,27 @@ namespace Game.Core
                         }
                     }
 
-                    StartMonsterBattle(result, PartyMembers(player).Where(p => p.Online).ToList(), tile);
+                    if (inTown)
+                    {
+                        var existing = ActiveTownBattle(player.Character.TownRoom);
+                        if (existing != null)
+                        {
+                            JoinBattle(existing, player);
+                            result.Add(player.Name, Loc.T(Lang(player), "ok.encounter"));
+                            result.Add(player.Name, BattleEngine.Render(existing, Lang(player)));
+                        }
+                        else
+                        {
+                            var members = new List<PlayerState> { player };
+                            members.AddRange(PartyMembers(player).Where(p =>
+                                p.Online && p != player && SamePlace(p, player)));
+                            StartMonsterBattle(result, members, tile);
+                        }
+                    }
+                    else
+                    {
+                        StartMonsterBattle(result, PartyMembers(player).Where(p => p.Online).ToList(), tile);
+                    }
                     if (!string.IsNullOrWhiteSpace(argument) && player.BattleId != null && _state.Battles.ContainsKey(player.BattleId))
                     {
                         var battle = _state.Battles[player.BattleId];

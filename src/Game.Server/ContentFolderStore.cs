@@ -41,10 +41,93 @@ namespace Game.Server
             var privNode = JsonNode.Parse(File.ReadAllText(privPath, Utf8));
             if (pubNode is JsonObject pubObj && privNode is JsonObject privObj)
             {
+                // Normalize both sides first so a private override wins whichever alias it uses.
+                if (name == "classes.json")
+                {
+                    NormalizeClassAttributes(pubObj);
+                    NormalizeClassAttributes(privObj);
+                }
+
                 MergeJsonObject(pubObj, privObj);
                 return pubObj.ToJsonString(JsonOptions);
             }
             return File.ReadAllText(privPath, Utf8);
+        }
+
+        private static JsonNode? JsonField(JsonObject obj, string name)
+        {
+            JsonNode? result = null;
+            foreach (var pair in obj)
+            {
+                if (string.Equals(pair.Key, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    result = pair.Value;
+                }
+            }
+
+            return result;
+        }
+
+        private static void NormalizeClassAttributes(JsonObject catalog)
+        {
+            if (JsonField(catalog, "attributes") is JsonArray attributes)
+            {
+                foreach (var node in attributes)
+                {
+                    if (node is JsonObject attr && JsonField(attr, "id") is JsonValue id &&
+                        id.TryGetValue<string>(out var text) &&
+                        CharacterStats.NormalizeId(text) == CharacterStats.IntelligenceId)
+                    {
+                        foreach (var key in attr.Select(p => p.Key).ToList())
+                        {
+                            if (string.Equals(key, "id", StringComparison.OrdinalIgnoreCase))
+                            {
+                                attr[key] = CharacterStats.IntelligenceId;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (JsonField(catalog, "classes") is JsonArray classes)
+            {
+                foreach (var node in classes)
+                {
+                    if (node is JsonObject cls)
+                    {
+                        foreach (var pair in cls)
+                        {
+                            if ((string.Equals(pair.Key, "start", StringComparison.OrdinalIgnoreCase) ||
+                                 string.Equals(pair.Key, "growth", StringComparison.OrdinalIgnoreCase)) &&
+                                pair.Value is JsonObject values)
+                            {
+                                NormalizeAttributeFields(values);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private static void NormalizeAttributeFields(JsonObject values)
+        {
+            foreach (var key in values.Select(p => p.Key).ToList())
+            {
+                var id = CharacterStats.NormalizeId(key);
+                if (Array.IndexOf(CharacterStats.AttrIds, id) < 0 || key == id)
+                {
+                    continue;
+                }
+
+                var hasCanonical = values.Select(p => p.Key).Any(k =>
+                    k != key && string.Equals(k, id, StringComparison.OrdinalIgnoreCase));
+                var value = values[key];
+                values.Remove(key);
+                if (!hasCanonical)
+                {
+                    values[id] = value;
+                }
+            }
         }
 
         private static void MergeJsonObject(JsonObject target, JsonObject overlay)
@@ -84,6 +167,7 @@ namespace Game.Server
             pack.Upgrades = ReadCatalog("upgrades.json", UpgradeCatalog.CreateDefault);
             pack.Skills = ReadCatalog("skills.json", SkillCatalog.CreateDefault);
             pack.Classes = ReadCatalog("classes.json", ClassCatalog.CreateDefault);
+            pack.Classes?.Normalize();
             pack.Affinities = ReadCatalog("affinities.json", AffinityCatalog.CreateDefault);
             pack.Foods = ReadCatalog("foods.json", FoodCatalog.CreateDefault);
             pack.SpatialSkills = ReadCatalog("spatial_skills.json", SpatialSkillCatalog.CreateDefault);

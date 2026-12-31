@@ -215,6 +215,7 @@ namespace Game.Core
 
         private void TickSpatialRifts(CommandResult result)
         {
+            TickTownRifts(result);
             var cfg = _state.Content.World?.SpatialRift ?? new SpatialRiftConfig();
             var now = _state.Clock.NowMs;
             var expired = new List<string>();
@@ -335,6 +336,23 @@ namespace Game.Core
             _stabilizeShieldUntilMs[tileKey] = now + 12_000;
 
             var calmed = false;
+            if (player.Character.Area == AreaKind.Town)
+            {
+                var town = TownState(player.Character.TownRoom);
+                town.ShieldUntilMs = now + 12_000;
+                if (town.Rift != null)
+                {
+                    town.Rift.Size = Math.Max(0, town.Rift.Size - Math.Max(1, lv / 2));
+                    calmed = true;
+                    if (town.Rift.Size <= 0) town.Rift = null;
+                }
+
+                result.Add(player.Name, ColorMarkup.Wrap("positive", zh
+                    ? (calmed ? "你施展穩定空間，附近的空間裂縫明顯收縮並庇護了此格盟友！" : "你施展穩定空間，為此格盟友張開了抗裂護幕。")
+                    : (calmed ? "You cast Stabilize Space — nearby rifts shrink and allies on this tile are shielded!" : "You cast Stabilize Space, shielding allies on this tile.")));
+                return;
+            }
+
             foreach (var rift in _rifts.Values.ToList())
             {
                 var d = Math.Abs(rift.CenterX - player.Character.X) + Math.Abs(rift.CenterY - player.Character.Y);

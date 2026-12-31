@@ -91,7 +91,7 @@ namespace Game.Core
 
         public AttributeDef? FindAttribute(string id)
         {
-            return Find(Attributes, id, a => a.Id);
+            return Find(Attributes, CharacterStats.NormalizeId(id), a => CharacterStats.NormalizeId(a.Id));
         }
 
         public ClassDef? FindClass(string id)
@@ -123,7 +123,7 @@ namespace Game.Core
         public double GrowthChance(ClassDef cls, string attr)
         {
             double value;
-            if (cls != null && cls.Growth != null && cls.Growth.TryGetValue(attr, out value))
+            if (cls != null && CharacterStats.TryGetValue(cls.Growth, attr, out value))
             {
                 if (value < 0) return 0;
                 if (value > 1) return 1;
@@ -136,7 +136,7 @@ namespace Game.Core
         public int StartValue(ClassDef cls, string attr)
         {
             int value;
-            if (cls != null && cls.Start != null && cls.Start.TryGetValue(attr, out value) && value > 0)
+            if (cls != null && CharacterStats.TryGetValue(cls.Start, attr, out value) && value > 0)
             {
                 return value;
             }
@@ -235,8 +235,67 @@ namespace Game.Core
             }
         }
 
+        private void NormalizeAttributes()
+        {
+            if (Attributes != null)
+            {
+                var hasLegacy = false;
+                AttributeDef? canonical = null;
+                foreach (var attr in Attributes)
+                {
+                    if (attr == null)
+                    {
+                        continue;
+                    }
+
+                    var raw = (attr.Id ?? "").Trim();
+                    if (string.Equals(raw, CharacterStats.LegacyIntelligenceId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasLegacy = true;
+                    }
+                    else if (string.Equals(raw, CharacterStats.IntelligenceId, StringComparison.OrdinalIgnoreCase) && canonical == null)
+                    {
+                        canonical = attr;
+                    }
+                }
+
+                for (var i = 0; i < Attributes.Count; i++)
+                {
+                    var attr = Attributes[i];
+                    if (attr == null)
+                    {
+                        continue;
+                    }
+
+                    var raw = (attr.Id ?? "").Trim();
+                    var legacy = string.Equals(raw, CharacterStats.LegacyIntelligenceId, StringComparison.OrdinalIgnoreCase);
+                    if (hasLegacy && canonical != null && legacy)
+                    {
+                        Attributes.RemoveAt(i);
+                        i--;
+                        continue;
+                    }
+
+                    if (attr.Id != null && (legacy || Array.IndexOf(CharacterStats.AttrIds, CharacterStats.NormalizeId(attr.Id)) >= 0))
+                    {
+                        attr.Id = CharacterStats.NormalizeId(attr.Id);
+                    }
+                }
+            }
+
+            if (Classes != null)
+            {
+                foreach (var cls in Classes)
+                {
+                    if (cls.Start != null) cls.Start = CharacterStats.NormalizeValues(cls.Start);
+                    if (cls.Growth != null) cls.Growth = CharacterStats.NormalizeValues(cls.Growth);
+                }
+            }
+        }
+
         public void Normalize()
         {
+            NormalizeAttributes();
             if (Classes == null)
             {
                 return;

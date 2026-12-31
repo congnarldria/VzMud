@@ -102,7 +102,7 @@ namespace Game.Core
             }
 
             var c = player.Character;
-            if (c.Area != AreaKind.Dungeon || !Map.InBounds(c.X, c.Y))
+            if (c.Area != AreaKind.Town && (c.Area != AreaKind.Dungeon || !Map.InBounds(c.X, c.Y)))
             {
                 Fail("debug.spawn.town");
                 return;
@@ -116,7 +116,8 @@ namespace Game.Core
                 return;
             }
 
-            var tile = Map[c.X, c.Y];
+            var inTown = c.Area == AreaKind.Town;
+            var tile = inTown ? TownState(c.TownRoom).Tile : Map[c.X, c.Y];
             var level = Math.Max(1, Math.Min(99, tile.Depth));
             if (args.Length == 2 &&
                 (!int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out level) || level < 1 || level > 99))
@@ -126,7 +127,9 @@ namespace Game.Core
             }
 
             if (player.BattleId != null || _state.Battles.Values.Any(b =>
-                    !b.IsArena && b.Phase != BattlePhase.Ended && b.TileX == c.X && b.TileY == c.Y))
+                    !b.IsArena && b.Phase != BattlePhase.Ended &&
+                    (inTown ? b.TownLocation == c.TownRoom :
+                        b.TownLocation == null && b.TileX == c.X && b.TileY == c.Y)))
             {
                 Fail("debug.spawn.battle");
                 return;
@@ -142,9 +145,9 @@ namespace Game.Core
             var monster = _state.Content.Spawn(new NpcPlacement
             {
                 TemplateId = template.Id,
-                MapId = MapIds.Dungeon(1),
-                X = c.X,
-                Y = c.Y
+                MapId = inTown ? MapIds.Town : MapIds.Dungeon(1),
+                X = inTown ? 0 : c.X,
+                Y = inTown ? 0 : c.Y
             }, level);
 
             // Admin test monsters are not persistent placements and do not respawn.
@@ -159,11 +162,24 @@ namespace Game.Core
                 monster.Def += (level - 1) / 3;
             }
 
+            if (inTown)
+            {
+                // Separate town storage keeps these one-off monsters out of dungeon wandering and respawns.
+                monster.Aggressive = false;
+            }
+
             tile.Monsters.Add(monster);
             var localized = Loc.MonsterName(lang, template.Id);
             if (localized == template.Id)
             {
                 localized = Loc.IsChinese(lang) && !string.IsNullOrWhiteSpace(template.Zh) ? template.Zh : template.Name;
+            }
+
+            if (inTown)
+            {
+                result.Add(player.Name, ColorMarkup.Wrap("system", Loc.F(lang, "debug.spawn.townOk",
+                    localized, template.Id, level, TownName(player, c.TownRoom), monster.Hp, monster.Atk, monster.Def)));
+                return;
             }
 
             result.Add(player.Name, ColorMarkup.Wrap("system", Loc.F(lang, "debug.spawn.ok",

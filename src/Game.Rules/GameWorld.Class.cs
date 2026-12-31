@@ -328,13 +328,14 @@ namespace Game.Core
             var gains = new List<string>();
             foreach (var attr in catalog.Attributes)
             {
-                var gain = catalog.RollGain(_state.Rng, cls, attr.Id);
+                var id = CharacterStats.NormalizeId(attr.Id);
+                var gain = catalog.RollGain(_state.Rng, cls, id);
                 if (gain <= 0)
                 {
                     continue;
                 }
 
-                CharacterStats.Add(player.Character, attr.Id, gain);
+                CharacterStats.Add(player.Character, id, gain);
                 var label = Loc.IsChinese(Lang(player)) ? attr.En : attr.En;
                 if (Loc.IsChinese(Lang(player)))
                 {
@@ -381,11 +382,7 @@ namespace Game.Core
 
         private static Dictionary<string, int> SnapshotAttrs(Character c)
         {
-            return new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["str"] = c.Str, ["dex"] = c.Dex, ["con"] = c.Con,
-                ["intel"] = c.Intel, ["wis"] = c.Wis, ["luk"] = c.Luk
-            };
+            return CharacterStats.Snapshot(c);
         }
 
         private string AttrDelta(PlayerState player, Dictionary<string, int> before)
@@ -393,8 +390,14 @@ namespace Game.Core
             var parts = new List<string>();
             foreach (var attr in ClassCatalogLive.Current.Attributes)
             {
-                var now = CharacterStats.Get(player.Character, attr.Id);
-                var delta = now - before[attr.Id];
+                var id = CharacterStats.NormalizeId(attr.Id);
+                if (!CharacterStats.TryGetValue(before, id, out var previous))
+                {
+                    continue;
+                }
+
+                var now = CharacterStats.Get(player.Character, id);
+                var delta = now - previous;
                 if (delta == 0)
                 {
                     continue;

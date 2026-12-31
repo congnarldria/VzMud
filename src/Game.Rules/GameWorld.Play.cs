@@ -125,6 +125,11 @@ namespace Game.Core
             }
             else
             {
+                foreach (var monster in TownMonsters(player.Character.TownRoom))
+                {
+                    ctx.Entities.Add(CreatureEntity(monster, "monster", "monster", lang, player));
+                }
+
                 foreach (var npc in NpcsHere(player))
                 {
                     ctx.Entities.Add(CreatureEntity(npc, "npc", "npc", lang, player));

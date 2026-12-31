@@ -4,7 +4,7 @@ import json
 import os
 import random
 
-ATTRS = ["str", "dex", "con", "int", "wis", "luk"]
+ATTRS = ["str", "dex", "con", "intel", "wis", "luk"]
 
 def roll_level(rng, cls, sign=1):
     gains = {}
@@ -60,6 +60,12 @@ def main():
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     by_id = {c["id"]: c for c in data["classes"]}
+    for c in by_id.values():
+        for field in ("start", "growth"):
+            values = c[field]
+            if "int" in values:
+                legacy = values.pop("int")
+                values.setdefault("intel", legacy)
     rng = random.Random(20261231)
 
     routes = [

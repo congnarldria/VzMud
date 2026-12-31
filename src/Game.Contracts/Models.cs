@@ -480,6 +480,8 @@ namespace Game.Core
         public List<BattleUnit> Units { get; set; } = new List<BattleUnit>();
         public BattlePhase Phase { get; set; } = BattlePhase.Fighting;
         public bool IsArena { get; set; }
+        /// <summary>Town room containing this monster battle; null for dungeon battles.</summary>
+        public TownRoom? TownLocation { get; set; }
         public int TileX { get; set; }
         public int TileY { get; set; }
         public int Depth { get; set; } = 1;

@@ -390,7 +390,69 @@ namespace Game.Server
         private static AccountRecord? Read(string path)
         {
             var json = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<AccountRecord>(json, JsonOptions);
+            var record = JsonSerializer.Deserialize<AccountRecord>(json, JsonOptions);
+            if (record?.Character != null)
+            {
+                using var doc = JsonDocument.Parse(json);
+                var saved = JsonField(doc.RootElement, "Character");
+                if (saved.HasValue && saved.Value.ValueKind == JsonValueKind.Object)
+                {
+                    var c = record.Character;
+                    var obj = saved.Value;
+                    MigrateAlias(obj, "Int", "Intel", v => c.Intel = v);
+                    MigrateAlias(obj, "StartInt", "StartIntel", v => c.StartIntel = v);
+
+                    var inventory = JsonField(obj, "Inventory");
+                    if (c.Inventory != null && inventory.HasValue && inventory.Value.ValueKind == JsonValueKind.Array)
+                    {
+                        var i = 0;
+                        foreach (var item in inventory.Value.EnumerateArray())
+                        {
+                            MigrateItem(item, c.Inventory[i++]);
+                        }
+                    }
+
+                    var weapon = JsonField(obj, "Weapon");
+                    if (weapon.HasValue) MigrateItem(weapon.Value, c.Weapon);
+                    var armor = JsonField(obj, "Armor");
+                    if (armor.HasValue) MigrateItem(armor.Value, c.Armor);
+                }
+            }
+
+            return record;
+        }
+
+        private static JsonElement? JsonField(JsonElement obj, string name)
+        {
+            if (obj.ValueKind != JsonValueKind.Object) return null;
+            JsonElement? result = null;
+            foreach (var pair in obj.EnumerateObject())
+            {
+                if (string.Equals(pair.Name, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    result = pair.Value;
+                }
+            }
+
+            return result;
+        }
+
+        private static void MigrateAlias(JsonElement obj, string legacy, string canonical, Action<int> set)
+        {
+            if (JsonField(obj, canonical).HasValue) return;
+            var value = JsonField(obj, legacy);
+            if (value.HasValue && value.Value.ValueKind != JsonValueKind.Null)
+            {
+                set(value.Value.Deserialize<int>(JsonOptions));
+            }
+        }
+
+        private static void MigrateItem(JsonElement saved, Item? item)
+        {
+            if (item != null)
+            {
+                MigrateAlias(saved, "ReqIntel", "ReqInt", v => item.ReqInt = v);
+            }
         }
 
         private static void Write(string path, AccountRecord record)

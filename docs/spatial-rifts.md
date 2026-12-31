@@ -36,10 +36,16 @@ kill skeleton
 riftinfo
 ```
 
-`spawn <monster-id> [level]` is admin-only and places a non-respawning monster on the current dungeon tile. Level ranges from 1 to 99 and defaults to the current tile depth. At level 1 the monster keeps its normal template stats. Above level 1, the template stats at that level are increased by:
+`spawn <monster-id> [level]` is admin-only and places a non-respawning monster on the current dungeon tile or in the current town room. Level ranges from 1 to 99 and defaults to the current tile depth (1 in town). At level 1 the monster keeps its normal template stats. Above level 1, the template stats at that level are increased by:
 
 - HP: +25 × (level − 1)
 - Attack: +round(0.09 × (level² − 1))
 - Defense: +(level − 1) / 3, rounded down
 
 A tile holds at most four monsters for this command, matching the four monsters that join a battle.
+
+## Town rooms
+
+Town rooms also support admin spawning, fighting with the kill command, and riftinfo. Town monsters are separate from dungeon monsters, appear only in the room where they were spawned, do not wander, and are removed on death without respawning. Their loot is placed on the ground in that room.
+
+Combat damage accumulates separately for each town room, with the same default threshold of 2000. A town rift affects players, companions, monsters, and NPCs in that room only. It does not spread into other rooms or the dungeon, and it never relocates players.

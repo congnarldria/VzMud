@@ -55,12 +55,23 @@ HANDCRAFTED = {
 cpath = ROOT / "content" / "classes.json"
 cdata = json.loads(cpath.read_text(encoding="utf-8"))
 
+# Normalize legacy Intelligence ids before writing class content.
+for attr in cdata.get("attributes", []):
+  if attr.get("id") == "int":
+    attr["id"] = "intel"
+for c in cdata["classes"]:
+  for field in ("start", "growth"):
+    values = c.get(field, {})
+    if "int" in values:
+      legacy = values.pop("int")
+      values.setdefault("intel", legacy)
+
 # Add 3 dedicated companion home classes (Summoner, Beast Tamer, Necromancer) as special Lv30 paths if not present
 existing_ids = {c["id"] for c in cdata["classes"]}
 COMPANION_CLASSES = [
-  {"id":"summoner","en":"Summoner","zh":"召喚師","trainerId":"summoner-master","room":"tower","tier":30,"parentId":"mage","rootId":"mage","path":"specialist","isNpcClass":False,"maxGainPerLevel":5,"start":{"str":6,"dex":8,"con":8,"int":14,"wis":12,"luk":8},"growth":{"str":0.16,"dex":0.22,"con":0.24,"int":0.72,"wis":0.44,"luk":0.22},"sights":[{"kind":"magicSight","radius":3}]},
-  {"id":"beast-tamer","en":"Beast Tamer","zh":"馴獸師","trainerId":"tamer-master","room":"lodge","tier":30,"parentId":"rogue","rootId":"rogue","path":"balanced","isNpcClass":False,"maxGainPerLevel":5,"start":{"str":10,"dex":12,"con":10,"int":7,"wis":10,"luk":8},"growth":{"str":0.34,"dex":0.50,"con":0.34,"int":0.18,"wis":0.36,"luk":0.28},"sights":[{"kind":"trapSight","radius":2},{"kind":"secretSight","radius":2}]},
-  {"id":"necromancer","en":"Necromancer","zh":"死靈法師","trainerId":"necro-master","room":"temple","tier":30,"parentId":"cleric","rootId":"cleric","path":"specialist","isNpcClass":False,"maxGainPerLevel":5,"start":{"str":6,"dex":7,"con":9,"int":14,"wis":13,"luk":7},"growth":{"str":0.16,"dex":0.20,"con":0.28,"int":0.70,"wis":0.46,"luk":0.20},"sights":[{"kind":"holySight","radius":3}]},
+  {"id":"summoner","en":"Summoner","zh":"召喚師","trainerId":"summoner-master","room":"tower","tier":30,"parentId":"mage","rootId":"mage","path":"specialist","isNpcClass":False,"maxGainPerLevel":5,"start":{"str":6,"dex":8,"con":8,"intel":14,"wis":12,"luk":8},"growth":{"str":0.16,"dex":0.22,"con":0.24,"intel":0.72,"wis":0.44,"luk":0.22},"sights":[{"kind":"magicSight","radius":3}]},
+  {"id":"beast-tamer","en":"Beast Tamer","zh":"馴獸師","trainerId":"tamer-master","room":"lodge","tier":30,"parentId":"rogue","rootId":"rogue","path":"balanced","isNpcClass":False,"maxGainPerLevel":5,"start":{"str":10,"dex":12,"con":10,"intel":7,"wis":10,"luk":8},"growth":{"str":0.34,"dex":0.50,"con":0.34,"intel":0.18,"wis":0.36,"luk":0.28},"sights":[{"kind":"trapSight","radius":2},{"kind":"secretSight","radius":2}]},
+  {"id":"necromancer","en":"Necromancer","zh":"死靈法師","trainerId":"necro-master","room":"temple","tier":30,"parentId":"cleric","rootId":"cleric","path":"specialist","isNpcClass":False,"maxGainPerLevel":5,"start":{"str":6,"dex":7,"con":9,"intel":14,"wis":13,"luk":7},"growth":{"str":0.16,"dex":0.20,"con":0.28,"intel":0.70,"wis":0.46,"luk":0.20},"sights":[{"kind":"holySight","radius":3}]},
 ]
 for cc in COMPANION_CLASSES:
   if cc["id"] not in existing_ids:

@@ -781,6 +781,18 @@ namespace Game.Core
             if (c.Area == AreaKind.Town)
             {
                 sb.AppendLine(ColorMarkup.Wrap("title", Loc.F(lang, "look.town", TownNameLive(player, c.TownRoom), TownDescriptionLive(player, c.TownRoom), ColorMarkup.Wrap("exit", TownExitsLive(player, c.TownRoom)))));
+                var townMonsters = TownMonsters(c.TownRoom);
+                if (townMonsters.Count > 0)
+                {
+                    sb.AppendLine(Loc.F(lang, "look.monsters", EntityLabel.JoinCreatures(townMonsters, lang)));
+                }
+
+                if (GetTownRift(c.TownRoom) is SpatialRiftState townRift &&
+                    townRift.ExpiresAtMs > _state.Clock.NowMs && townRift.Size > 0)
+                {
+                    sb.AppendLine(ColorMarkup.Wrap("map.rift", Loc.T(lang, "town.rift.here")));
+                }
+
                 var npcs = NpcsHere(player);
                 if (npcs.Count > 0)
                 {
@@ -893,6 +905,16 @@ namespace Game.Core
                 if (monster.Success && monster.Value != null)
                 {
                     return DescribeCreature(monster.Value, lang);
+                }
+            }
+
+            if (player.Character.Area == AreaKind.Town)
+            {
+                var townMonster = TargetResolver.Resolve(TownMonsters(player.Character.TownRoom),
+                    TargetResolver.MonsterIds, argument, lang);
+                if (townMonster.Success && townMonster.Value != null)
+                {
+                    return DescribeCreature(townMonster.Value, lang);
                 }
             }
 

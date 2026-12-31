@@ -34,6 +34,11 @@ namespace Game.Core
             var fighters = CollectRoomFighters(members);
             var chars = fighters.Select(m => m.Character).ToList();
             var battle = BattleEngine.CreatePartyVsMonsters(chars, tile.Monsters, tile.X, tile.Y, tile.Depth);
+            if (fighters.Count > 0 && fighters[0].Character.Area == AreaKind.Town)
+            {
+                battle.TownLocation = fighters[0].Character.TownRoom;
+            }
+
             BattleEngine.ArmHeartbeat(battle, _state.Clock.NowMs, CombatIntervalMs);
             _state.Battles[battle.Id] = battle;
             foreach (var m in fighters)
@@ -749,12 +754,21 @@ namespace Game.Core
             }
             else
             {
-                var tile = Map[battle.TileX, battle.TileY];
+                var tile = battle.TownLocation.HasValue
+                    ? TownState(battle.TownLocation.Value).Tile
+                    : Map[battle.TileX, battle.TileY];
                 if (partyWon)
                 {
                     var fallen = tile.Monsters.ToList();
                     tile.Monsters.Clear();
-                    LeaveCorpsesUnlocked(tile, fallen);
+                    if (battle.TownLocation.HasValue)
+                    {
+                        LeaveTownLoot(battle.TownLocation.Value, fallen, battle.Depth);
+                    }
+                    else
+                    {
+                        LeaveCorpsesUnlocked(tile, fallen);
+                    }
                     foreach (var name in battle.PartyNames)
                     {
                         var p = Find(name);
