@@ -1,0 +1,39 @@
+{
+  "rooms": [
+    {
+      "mapId": "town",
+      "room": "square",
+      "name": "Town Square",
+      "description": "A square busy with adventurers. North is the tavern, east is the dungeon gate, south is the arena.",
+      "exits": "north (tavern), east (dungeon gate), south (arena)"
+    },
+    {
+      "mapId": "town",
+      "room": "tavern",
+      "name": "Tavern",
+      "description": "The hearth is warm. The keeper polishes a mug. Type rest, or buy potion.",
+      "exits": "south (square)"
+    },
+    {
+      "mapId": "town",
+      "room": "gate",
+      "name": "Dungeon Gate",
+      "description": "A huge stone door leads underground. Type enter to start exploring.",
+      "exits": "west (square)"
+    },
+    {
+      "mapId": "town",
+      "room": "arena",
+      "name": "Arena",
+      "description": "Old sword marks scar the sand. Type challenge <name> to fight in real time.",
+      "exits": "north (square)"
+    },
+    {
+      "mapId": "arena",
+      "x": 2,
+      "y": 2,
+      "name": "Arena",
+      "description": "Old sword marks scar the sand. Type challenge <name> to fight in real time."
+    }
+  ]
+}

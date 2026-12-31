@@ -57,6 +57,47 @@ Monster aggression is off by default. Walking into a room with monsters does not
 
 Stop the server with `Ctrl+C`.
 
+## Live content and the VzGame bridge
+
+World content lives in `content/` and can change while the server is running:
+
+- `content/monsters.json` NPC and monster templates
+- `content/placements.json` placements (`mapId`, `x`, `y`)
+- `content/items.json` item templates
+- `content/rooms.json` room and tile description overrides
+- `content/shop.json` shop lists
+- `content/help.json` help text
+
+The server watches that folder, waits briefly for writes to finish, and also rechecks every few seconds. A valid change is applied to the running world. A bad file is rejected: the last good content stays in place, the error is logged, and online admins are told. Placement edits spawn or despawn NPCs immediately.
+
+Admins are the character names in `VZMUD_ADMINS` or `--admins` (case-insensitive). They can use `here`, `npc add <templateId> [name]`, `npc remove <id>`, `npc list`, `desc here <text>`, and `reload`. Those builder commands write the content files.
+
+These changes apply live, with no restart:
+
+- any file under `content/`
+- builder commands that rewrite `content/placements.json` or `content/rooms.json`
+- `bridge/webhook.secret`, `bridge/outbox.jsonl`, and `bridge/inbox.jsonl`
+
+These still need a server restart:
+
+- C# code changes (rebuild, then restart)
+- admin names, bot-player names, webhook URL, content path, and bridge path
+- ports, combat interval, and the aggro switch
+
+`ask <text>` is allowed only for names in `VZMUD_BOT_PLAYERS` or `--bot-players`, at most once every 5 seconds. The server appends the ask to `bridge/outbox.jsonl` and POSTs it to the webhook. Replies are read from `bridge/inbox.jsonl` and shown as `[VzGame] ...`. Offline replies wait until the next login.
+
+Copy `config/server.sample.json` to `config/server.json` and replace `YourCharacterName` with the real character names. The tray launcher reads the same file. Command-line flags override environment variables, which override `config/server.json`.
+
+| Setting | Config key | Environment | Flag |
+| --- | --- | --- | --- |
+| Admin characters | `admins` | `VZMUD_ADMINS` | `--admins` |
+| Ask characters | `botPlayers` | `VZMUD_BOT_PLAYERS` | `--bot-players` |
+| Webhook URL | `botWebhook` | `VZMUD_BOT_WEBHOOK` | `--bot-webhook` |
+| Content folder | `contentDir` | `VZMUD_CONTENT` | `--content` |
+| Bridge folder | `bridgeDir` | `VZMUD_BRIDGE_DIR` | `--bridge-dir` |
+
+The webhook secret is the trimmed contents of `bridge/webhook.secret`. That file is not committed. Without it, `ask` still writes the outbox and tells the player the bridge is not configured.
+
 ## Windows tray launcher
 
 On Windows you can run the same server with no console window. A tray icon stays in the notification area.
@@ -299,6 +340,9 @@ Coverage includes:
 - Real-time combat heartbeat, flee, arena PK, and a full victory with loot
 - Live TCP: two players login, party, explore, fight, and loot
 - Tray helper logic: launch options, PuTTY lookup, single-instance guard, log file
+- Hot reload of valid and invalid content files
+- Builder commands writing content files
+- Bridge HMAC signatures, inbox delivery, offline queue, and partial lines
 
 ## Not in this milestone
 
@@ -321,4 +365,4 @@ Forks and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## 繁體中文摘要
 
-VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD 風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。戰鬥是即時進行，沒有回合。指令、別名、id、角色名稱（含登入）都不分大小寫。`alias -d <名稱>` 可刪除別名；指向自己或循環的別名會被拒絕。`map` 會顯示目前地圖（城鎮、地城、競技場）上已探索的格子。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。Windows 可用 `dotnet run --project src\Game.Tray` 以系統匣啟動伺服器。完整授權以根目錄 `LICENSE` 為準。
+VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD 風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。戰鬥是即時進行，沒有回合。指令、別名、id、角色名稱（含登入）都不分大小寫。`alias -d <名稱>` 可刪除別名；指向自己或循環的別名會被拒絕。`map` 會顯示目前地圖（城鎮、地城、競技場）上已探索的格子。內容檔在 `content/`，修改後不必重開伺服器。請把 `config/server.sample.json` 複製成 `config/server.json`，並把 `YourCharacterName` 改成實際角色名。管理員名單也可用 `VZMUD_ADMINS` 或 `--admins`。`ask` 僅限 `VZMUD_BOT_PLAYERS` 或 `--bot-players`。Webhook 密鑰放在 `bridge/webhook.secret`。C# 程式變更仍需重新建置並重開伺服器。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。Windows 可用 `dotnet run --project src\Game.Tray` 以系統匣啟動伺服器。完整授權以根目錄 `LICENSE` 為準。

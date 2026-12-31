@@ -37,6 +37,8 @@ namespace Game.Core
                 _townGround[room] = new List<Item>();
                 _townGold[room] = 0;
             }
+
+            ApplyContentUnlocked(ContentPack.CreateBuiltIn());
         }
 
         public DungeonMap Map { get; }
@@ -598,6 +600,21 @@ namespace Game.Core
                     break;
                 case ActionType.ArenaChallenge:
                     Challenge(result, player, command.Argument);
+                    break;
+                case ActionType.Here:
+                    HandleHere(result, player);
+                    break;
+                case ActionType.Npc:
+                    HandleNpc(result, player, command.Argument);
+                    break;
+                case ActionType.Desc:
+                    HandleDesc(result, player, command.Argument);
+                    break;
+                case ActionType.Reload:
+                    HandleReload(result, player);
+                    break;
+                case ActionType.Ask:
+                    HandleAsk(result, player, command.Argument);
                     break;
                 case ActionType.SetAuto:
                     SetMode(result, player, string.Equals(command.Argument, "ai", StringComparison.OrdinalIgnoreCase) ||

@@ -1,0 +1,7 @@
+{
+  "admins": [ "YourCharacterName" ],
+  "botPlayers": [ "YourCharacterName" ],
+  "botWebhook": "https://api2.cursor.sh/automations/webhook/c6b522ce-421d-5cfd-a100-d7141cfaf896",
+  "contentDir": "content",
+  "bridgeDir": "bridge"
+}

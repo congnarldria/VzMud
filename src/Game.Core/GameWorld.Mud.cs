@@ -261,8 +261,20 @@ namespace Game.Core
                 return;
             }
 
-            var potion = LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth));
-            result.Add(player.Name, Loc.F(Lang(player), "ok.shop", "potion  " + potion.Describe(Lang(player)) + "  " + PotionPrice + " gold"));
+            var lines = new List<string>();
+            foreach (var entry in Content.Shop)
+            {
+                var item = CreateShopItem(entry.ItemId, player);
+                lines.Add(entry.ItemId + "  " + item.Describe(Lang(player)) + "  " + entry.Price + " gold");
+            }
+
+            if (lines.Count == 0)
+            {
+                var potion = LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth));
+                lines.Add("potion  " + potion.Describe(Lang(player)) + "  " + PotionPrice + " gold");
+            }
+
+            result.Add(player.Name, Loc.F(Lang(player), "ok.shop", string.Join("\n", lines)));
         }
 
         private void Tell(CommandResult result, PlayerState player, string argument)

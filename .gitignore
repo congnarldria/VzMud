@@ -7,4 +7,6 @@ data/
 TestResults/
 *.log
 logs/
+bridge/
+config/server.json
 .idea/

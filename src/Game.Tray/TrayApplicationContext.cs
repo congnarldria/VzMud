@@ -56,7 +56,7 @@ namespace Game.Tray
             try
             {
                 Directory.CreateDirectory(_options.DataDir);
-                _host = new GameServerHost(_options.TelnetPort, _options.JsonPort, _options.DataDir, combatIntervalMs: _options.CombatIntervalMs, aggro: _options.Aggro);
+                _host = new GameServerHost(_options.TelnetPort, _options.JsonPort, _options.DataDir, combatIntervalMs: _options.CombatIntervalMs, aggro: _options.Aggro, launch: _options);
                 await _host.StartAsync();
                 _log.WriteLine("Tray host started on telnet " + _host.TelnetPort);
                 RefreshTooltip();

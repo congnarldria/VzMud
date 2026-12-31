@@ -1,0 +1,28 @@
+{
+  "placements": [
+    {
+      "id": "goblin-1",
+      "templateId": "goblin",
+      "name": "",
+      "mapId": "dungeon:1",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "id": "slime-1",
+      "templateId": "slime",
+      "name": "",
+      "mapId": "dungeon:1",
+      "x": 1,
+      "y": 5
+    },
+    {
+      "id": "skeleton-1",
+      "templateId": "skeleton",
+      "name": "",
+      "mapId": "dungeon:1",
+      "x": 9,
+      "y": 11
+    }
+  ]
+}

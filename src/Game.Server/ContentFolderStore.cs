@@ -1,0 +1,285 @@
+using System.Text;
+using System.Text.Json;
+using Game.Core;
+
+namespace Game.Server
+{
+    /// <summary>Loads and saves editable world content. The files are the source of truth.</summary>
+    public sealed class ContentFolderStore : IContentStore
+    {
+        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = true
+        };
+
+        private static readonly Encoding Utf8 = new UTF8Encoding(false);
+
+        public ContentFolderStore(string dir)
+        {
+            Dir = dir;
+            Directory.CreateDirectory(dir);
+        }
+
+        public string Dir { get; }
+
+        public ContentPack Load()
+        {
+            var pack = new ContentPack();
+            pack.Templates = ReadList<NpcTemplateFile>("monsters.json").Templates ?? new List<NpcTemplate>();
+            pack.Placements = ReadList<PlacementFile>("placements.json").Placements ?? new List<NpcPlacement>();
+            pack.Items = ReadList<ItemFile>("items.json").Items ?? new List<ItemTemplate>();
+            pack.Rooms = ReadList<RoomFile>("rooms.json").Rooms ?? new List<RoomOverride>();
+            pack.Shop = ReadList<ShopFile>("shop.json").Shop ?? new List<ShopEntry>();
+            pack.Help = ReadHelp();
+            return pack;
+        }
+
+        public void SavePlacements(IList<NpcPlacement> placements)
+        {
+            Write("placements.json", new PlacementFile { Placements = placements.ToList() });
+        }
+
+        public void SaveRooms(IList<RoomOverride> rooms)
+        {
+            Write("rooms.json", new RoomFile { Rooms = rooms.ToList() });
+        }
+
+        public void SeedIfMissing(ContentPack pack)
+        {
+            if (!File.Exists(Path.Combine(Dir, "monsters.json")))
+            {
+                Write("monsters.json", new NpcTemplateFile { Templates = pack.Templates });
+            }
+
+            if (!File.Exists(Path.Combine(Dir, "placements.json")))
+            {
+                Write("placements.json", new PlacementFile { Placements = pack.Placements });
+            }
+
+            if (!File.Exists(Path.Combine(Dir, "items.json")))
+            {
+                Write("items.json", new ItemFile { Items = pack.Items });
+            }
+
+            if (!File.Exists(Path.Combine(Dir, "rooms.json")))
+            {
+                Write("rooms.json", new RoomFile { Rooms = pack.Rooms });
+            }
+
+            if (!File.Exists(Path.Combine(Dir, "shop.json")))
+            {
+                Write("shop.json", new ShopFile { Shop = pack.Shop });
+            }
+
+            if (!File.Exists(Path.Combine(Dir, "help.json")))
+            {
+                Write("help.json", new HelpFile
+                {
+                    En = new Dictionary<string, string>
+                    {
+                        ["help"] = Loc.T("en", "help"),
+                        ["help.look"] = Loc.T("en", "help.look")
+                    },
+                    ZhTw = new Dictionary<string, string>
+                    {
+                        ["help"] = Loc.T("zh-TW", "help"),
+                        ["help.look"] = Loc.T("zh-TW", "help.look")
+                    }
+                });
+            }
+        }
+
+        public string Stamp()
+        {
+            if (!Directory.Exists(Dir))
+            {
+                return "";
+            }
+
+            var parts = Directory.GetFiles(Dir, "*.json")
+                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                .Select(f => Path.GetFileName(f) + ":" + File.GetLastWriteTimeUtc(f).Ticks + ":" + new FileInfo(f).Length);
+            return string.Join("|", parts);
+        }
+
+        private T ReadList<T>(string name) where T : new()
+        {
+            var path = Path.Combine(Dir, name);
+            if (!File.Exists(path))
+            {
+                return new T();
+            }
+
+            var json = File.ReadAllText(path, Utf8);
+            var value = JsonSerializer.Deserialize<T>(json, JsonOptions);
+            if (value == null)
+            {
+                throw new InvalidOperationException(name + " is empty or invalid.");
+            }
+
+            return value;
+        }
+
+        private Dictionary<string, Dictionary<string, string>> ReadHelp()
+        {
+            var path = Path.Combine(Dir, "help.json");
+            var result = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            if (!File.Exists(path))
+            {
+                return result;
+            }
+
+            var file = JsonSerializer.Deserialize<HelpFile>(File.ReadAllText(path, Utf8), JsonOptions) ?? new HelpFile();
+            if (file.En != null)
+            {
+                result["en"] = file.En;
+            }
+
+            if (file.ZhTw != null)
+            {
+                result["zh-TW"] = file.ZhTw;
+            }
+
+            return result;
+        }
+
+        private void Write(string name, object value)
+        {
+            var path = Path.Combine(Dir, name);
+            var tmp = path + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(value, JsonOptions), Utf8);
+            File.Copy(tmp, path, true);
+            File.Delete(tmp);
+        }
+
+        private sealed class NpcTemplateFile
+        {
+            public List<NpcTemplate>? Templates { get; set; }
+        }
+
+        private sealed class PlacementFile
+        {
+            public List<NpcPlacement>? Placements { get; set; }
+        }
+
+        private sealed class ItemFile
+        {
+            public List<ItemTemplate>? Items { get; set; }
+        }
+
+        private sealed class RoomFile
+        {
+            public List<RoomOverride>? Rooms { get; set; }
+        }
+
+        private sealed class ShopFile
+        {
+            public List<ShopEntry>? Shop { get; set; }
+        }
+
+        private sealed class HelpFile
+        {
+            public Dictionary<string, string>? En { get; set; }
+            [System.Text.Json.Serialization.JsonPropertyName("zh-TW")]
+            public Dictionary<string, string>? ZhTw { get; set; }
+        }
+    }
+
+    /// <summary>Watches the content folder and reloads valid changes into the running world.</summary>
+    public sealed class ContentWatcher : IDisposable
+    {
+        private readonly ContentFolderStore _store;
+        private readonly GameWorld _world;
+        private readonly Action<string> _log;
+        private readonly FileSystemWatcher _watcher;
+        private readonly Timer _debounce;
+        private readonly Timer _fallback;
+        private readonly object _sync = new object();
+        private string _stamp;
+        private bool _disposed;
+
+        public ContentWatcher(ContentFolderStore store, GameWorld world, Action<string> log)
+        {
+            _store = store;
+            _world = world;
+            _log = log;
+            _stamp = store.Stamp();
+            _debounce = new Timer(_ => ReloadNow("file change"), null, Timeout.Infinite, Timeout.Infinite);
+            _fallback = new Timer(_ => CheckStamp(), null, 5000, 5000);
+            _watcher = new FileSystemWatcher(store.Dir)
+            {
+                Filter = "*.json",
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
+                EnableRaisingEvents = true
+            };
+            _watcher.Changed += OnChanged;
+            _watcher.Created += OnChanged;
+            _watcher.Deleted += OnChanged;
+            _watcher.Renamed += OnChanged;
+        }
+
+        public string? LastError { get; private set; }
+
+        public bool ReloadNow(string reason)
+        {
+            lock (_sync)
+            {
+                try
+                {
+                    var pack = _store.Load();
+                    var error = pack.Validate() ?? _world.ApplyContent(pack);
+                    _stamp = _store.Stamp();
+                    if (error != null)
+                    {
+                        LastError = error;
+                        var message = "Content reload failed (" + reason + "): " + error + ". Keeping the last good content.";
+                        _log(message);
+                        _world.AdminNotice?.Invoke(message);
+                        return false;
+                    }
+
+                    LastError = null;
+                    _log("Content reloaded (" + reason + ").");
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    LastError = ex.Message;
+                    var message = "Content reload failed (" + reason + "): " + ex.Message + ". Keeping the last good content.";
+                    _log(message);
+                    _world.AdminNotice?.Invoke(message);
+                    return false;
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            _watcher.Dispose();
+            _debounce.Dispose();
+            _fallback.Dispose();
+        }
+
+        private void OnChanged(object sender, FileSystemEventArgs e)
+        {
+            _debounce.Change(400, Timeout.Infinite);
+        }
+
+        private void CheckStamp()
+        {
+            var stamp = _store.Stamp();
+            if (!string.Equals(stamp, _stamp, StringComparison.Ordinal))
+            {
+                ReloadNow("periodic check");
+            }
+        }
+    }
+}

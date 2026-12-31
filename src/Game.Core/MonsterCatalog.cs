@@ -59,13 +59,17 @@ namespace Game.Core
 
         public static MonsterSpawn FromGlyph(char glyph, int depth)
         {
+            MonsterSpawn spawn;
             switch (glyph)
             {
-                case 'G': return Goblin(depth);
-                case 'L': return Slime(depth);
-                case 'M': return Skeleton(depth);
-                default: return Goblin(depth);
+                case 'G': spawn = Goblin(depth); break;
+                case 'L': spawn = Slime(depth); break;
+                case 'M': spawn = Skeleton(depth); break;
+                default: spawn = Goblin(depth); break;
             }
+
+            spawn.Kind = "monster";
+            return spawn;
         }
     }
 }

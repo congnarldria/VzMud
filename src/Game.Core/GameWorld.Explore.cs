@@ -516,8 +516,34 @@ namespace Game.Core
                 return;
             }
 
-            if (!string.IsNullOrWhiteSpace(argument) &&
-                !string.Equals(argument.Trim(), "藥水", StringComparison.OrdinalIgnoreCase))
+            var itemId = "potion";
+            var price = PotionPrice;
+            if (Content.Shop.Count > 0)
+            {
+                var goods = Content.Shop.Select(e => CreateShopItem(e.ItemId, player)).ToList();
+                if (!string.IsNullOrWhiteSpace(argument) &&
+                    !string.Equals(argument.Trim(), "藥水", StringComparison.OrdinalIgnoreCase))
+                {
+                    var match = TargetResolver.Resolve(goods, TargetResolver.ItemIds, argument, Lang(player));
+                    if (!match.Success || match.Value == null)
+                    {
+                        result.Add(player.Name, Loc.T(Lang(player), "error.noSuchGood"));
+                        result.Ok = false;
+                        return;
+                    }
+
+                    itemId = match.Value.ShortId;
+                }
+                else
+                {
+                    itemId = Content.Shop[0].ItemId;
+                }
+
+                var entry = Content.Shop.First(e => string.Equals(e.ItemId, itemId, StringComparison.OrdinalIgnoreCase));
+                price = entry.Price;
+            }
+            else if (!string.IsNullOrWhiteSpace(argument) &&
+                     !string.Equals(argument.Trim(), "藥水", StringComparison.OrdinalIgnoreCase))
             {
                 var goods = new List<Item> { LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth)) };
                 var match = TargetResolver.Resolve(goods, TargetResolver.ItemIds, argument, Lang(player));
@@ -529,17 +555,55 @@ namespace Game.Core
                 }
             }
 
-            if (player.Character.Gold < PotionPrice)
+            if (player.Character.Gold < price)
             {
-                result.Add(player.Name, Loc.F(Lang(player), "error.noGold", PotionPrice));
+                result.Add(player.Name, Loc.F(Lang(player), "error.noGold", price));
                 result.Ok = false;
                 return;
             }
 
-            player.Character.Gold -= PotionPrice;
-            var potion = LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth));
-            player.Character.Inventory.Add(potion);
-            result.Add(player.Name, Loc.F(Lang(player), "ok.bought", potion.Describe(Lang(player)), player.Character.Gold));
+            player.Character.Gold -= price;
+            var bought = CreateShopItem(itemId, player);
+            player.Character.Inventory.Add(bought);
+            result.Add(player.Name, Loc.F(Lang(player), "ok.bought", bought.Describe(Lang(player)), player.Character.Gold));
+        }
+
+        private Item CreateShopItem(string itemId, PlayerState player)
+        {
+            var template = Content.FindItem(itemId);
+            if (template == null || string.Equals(template.Kind, "potion", StringComparison.OrdinalIgnoreCase))
+            {
+                var potion = LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth));
+                if (template != null && !string.IsNullOrWhiteSpace(template.Name))
+                {
+                    potion.Name = template.Name;
+                    potion.ShortId = template.Id;
+                    if (template.HealAmount > 0)
+                    {
+                        potion.HealAmount = template.HealAmount;
+                    }
+                }
+
+                return potion;
+            }
+
+            var kind = ItemKind.Weapon;
+            if (string.Equals(template.Kind, "armor", StringComparison.OrdinalIgnoreCase))
+            {
+                kind = ItemKind.Armor;
+            }
+
+            return new Item
+            {
+                Name = template.Name,
+                ShortId = template.Id,
+                Kind = kind,
+                AtkBonus = template.AtkBonus,
+                DefBonus = template.DefBonus,
+                HealAmount = template.HealAmount,
+                Depth = Math.Max(1, player.Character.DeepestDepth),
+                Source = "shop"
+            };
         }
 
         private void SetMode(CommandResult result, PlayerState player, ControlMode mode)
@@ -584,7 +648,13 @@ namespace Game.Core
             Reveal(player);
             if (c.Area == AreaKind.Town)
             {
-                sb.AppendLine(Loc.F(lang, "look.town", TownName(player, c.TownRoom), TownDescription(player, c.TownRoom), TownExits(player, c.TownRoom)));
+                sb.AppendLine(Loc.F(lang, "look.town", TownNameLive(player, c.TownRoom), TownDescriptionLive(player, c.TownRoom), TownExitsLive(player, c.TownRoom)));
+                var npcs = NpcsHere(player);
+                if (npcs.Count > 0)
+                {
+                    sb.AppendLine(Loc.F(lang, "look.npcs", string.Join(", ", npcs.Select(n => n.Name))));
+                }
+
                 var people = PeopleHere(player);
                 if (people.Count > 0)
                 {
@@ -602,7 +672,12 @@ namespace Game.Core
             sb.AppendLine(Loc.F(lang, "look.exits", string.Join(", ", exits)));
             if (tile.HasMonsters)
             {
-                sb.AppendLine(Loc.F(lang, "look.monsters", string.Join(", ", tile.Monsters.Select(m => Loc.MonsterName(lang, m.TemplateId)))));
+                sb.AppendLine(Loc.F(lang, "look.monsters", string.Join(", ", tile.Monsters.Select(m => string.IsNullOrWhiteSpace(m.Name) ? Loc.MonsterName(lang, m.TemplateId) : m.Name))));
+            }
+
+            if (tile.Npcs.Count > 0)
+            {
+                sb.AppendLine(Loc.F(lang, "look.npcs", string.Join(", ", tile.Npcs.Select(n => n.Name))));
             }
 
             if (tile.Kind == TileKind.Chest && !tile.ChestOpened)
@@ -718,6 +793,19 @@ namespace Game.Core
 
         private string TileDescription(PlayerState player, DungeonTile tile)
         {
+            var over = FindRoomOverride(player);
+            if (over != null && !string.IsNullOrWhiteSpace(over.Description) &&
+                (over.Custom || !Loc.IsChinese(Lang(player))))
+            {
+                var custom = over.Description!;
+                if (tile.HasMonsters)
+                {
+                    custom += Loc.T(Lang(player), "tile.monsters");
+                }
+
+                return custom;
+            }
+
             var lang = Lang(player);
             string text;
             switch (tile.Kind)

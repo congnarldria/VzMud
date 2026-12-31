@@ -1,0 +1,5 @@
+{
+  "shop": [
+    { "itemId": "potion", "price": 10 }
+  ]
+}

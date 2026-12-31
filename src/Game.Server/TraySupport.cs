@@ -12,6 +12,14 @@ namespace Game.Server
         public int CombatIntervalMs { get; set; } = Game.Core.GameWorld.DefaultCombatIntervalMs;
         public bool Aggro { get; set; }
         public string LogPath { get; set; } = DefaultLogPath();
+        public string ContentDir { get; set; } = "";
+        public string BridgeDir { get; set; } = "";
+        public string BotWebhook { get; set; } = DefaultBotWebhook;
+        public List<string> Admins { get; set; } = new List<string>();
+        public List<string> BotPlayers { get; set; } = new List<string>();
+        public bool EnableLiveServices { get; set; }
+
+        public const string DefaultBotWebhook = "https://api2.cursor.sh/automations/webhook/c6b522ce-421d-5cfd-a100-d7141cfaf896";
 
         public static string DefaultDataDir()
         {
@@ -33,6 +41,9 @@ namespace Game.Server
             }
 
             options.Aggro = IsTruthy(Environment.GetEnvironmentVariable("VZMUD_AGGRO"));
+            options.EnableLiveServices = true;
+            ApplyConfigFile(options);
+            ApplyEnv(options);
 
             for (var i = 0; i < args.Length; i++)
             {
@@ -42,9 +53,151 @@ namespace Game.Server
                 else if (args[i] == "--combat-ms" && i + 1 < args.Length) options.CombatIntervalMs = int.Parse(args[++i]);
                 else if (args[i] == "--log" && i + 1 < args.Length) options.LogPath = args[++i];
                 else if (args[i] == "--aggro") options.Aggro = true;
+                else if (args[i] == "--content" && i + 1 < args.Length) options.ContentDir = args[++i];
+                else if (args[i] == "--bridge-dir" && i + 1 < args.Length) options.BridgeDir = args[++i];
+                else if (args[i] == "--bot-webhook" && i + 1 < args.Length) options.BotWebhook = args[++i];
+                else if (args[i] == "--admins" && i + 1 < args.Length) options.Admins = SplitNames(args[++i]);
+                else if (args[i] == "--bot-players" && i + 1 < args.Length) options.BotPlayers = SplitNames(args[++i]);
+            }
+
+            if (string.IsNullOrWhiteSpace(options.ContentDir))
+            {
+                options.ContentDir = FindOrDefaultDir("content");
+            }
+
+            if (string.IsNullOrWhiteSpace(options.BridgeDir))
+            {
+                options.BridgeDir = Path.Combine(Directory.GetCurrentDirectory(), "bridge");
             }
 
             return options;
+        }
+
+        public static List<string> SplitNames(string? text)
+        {
+            var list = new List<string>();
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return list;
+            }
+
+            foreach (var part in text.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var name = part.Trim();
+                if (name.Length > 0)
+                {
+                    list.Add(name);
+                }
+            }
+
+            return list;
+        }
+
+        private static void ApplyEnv(ServerLaunchOptions options)
+        {
+            var admins = Environment.GetEnvironmentVariable("VZMUD_ADMINS");
+            if (!string.IsNullOrWhiteSpace(admins))
+            {
+                options.Admins = SplitNames(admins);
+            }
+
+            var bots = Environment.GetEnvironmentVariable("VZMUD_BOT_PLAYERS");
+            if (!string.IsNullOrWhiteSpace(bots))
+            {
+                options.BotPlayers = SplitNames(bots);
+            }
+
+            var webhook = Environment.GetEnvironmentVariable("VZMUD_BOT_WEBHOOK");
+            if (!string.IsNullOrWhiteSpace(webhook))
+            {
+                options.BotWebhook = webhook.Trim();
+            }
+
+            var content = Environment.GetEnvironmentVariable("VZMUD_CONTENT");
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                options.ContentDir = content.Trim();
+            }
+
+            var bridge = Environment.GetEnvironmentVariable("VZMUD_BRIDGE_DIR");
+            if (!string.IsNullOrWhiteSpace(bridge))
+            {
+                options.BridgeDir = bridge.Trim();
+            }
+        }
+
+        private static void ApplyConfigFile(ServerLaunchOptions options)
+        {
+            var path = FindConfigPath();
+            if (path == null)
+            {
+                return;
+            }
+
+            try
+            {
+                var cfg = System.Text.Json.JsonSerializer.Deserialize<ServerConfigFile>(File.ReadAllText(path), new System.Text.Json.JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                if (cfg == null)
+                {
+                    return;
+                }
+
+                if (cfg.Admins != null && cfg.Admins.Count > 0) options.Admins = cfg.Admins;
+                if (cfg.BotPlayers != null && cfg.BotPlayers.Count > 0) options.BotPlayers = cfg.BotPlayers;
+                if (!string.IsNullOrWhiteSpace(cfg.BotWebhook)) options.BotWebhook = cfg.BotWebhook.Trim();
+                if (!string.IsNullOrWhiteSpace(cfg.ContentDir)) options.ContentDir = cfg.ContentDir.Trim();
+                if (!string.IsNullOrWhiteSpace(cfg.BridgeDir)) options.BridgeDir = cfg.BridgeDir.Trim();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Could not read " + path + ": " + ex.Message);
+            }
+        }
+
+        public static string? FindConfigPath()
+        {
+            foreach (var dir in PuttyLocator.WalkParents(Directory.GetCurrentDirectory()).Concat(PuttyLocator.WalkParents(AppContext.BaseDirectory)))
+            {
+                var live = Path.Combine(dir, "config", "server.json");
+                if (File.Exists(live))
+                {
+                    return live;
+                }
+
+                var sample = Path.Combine(dir, "config", "server.sample.json");
+                if (File.Exists(sample))
+                {
+                    return sample;
+                }
+            }
+
+            return null;
+        }
+
+        public static string FindOrDefaultDir(string name)
+        {
+            foreach (var dir in PuttyLocator.WalkParents(Directory.GetCurrentDirectory()).Concat(PuttyLocator.WalkParents(AppContext.BaseDirectory)))
+            {
+                var candidate = Path.Combine(dir, name);
+                if (Directory.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return Path.Combine(Directory.GetCurrentDirectory(), name);
+        }
+
+        private sealed class ServerConfigFile
+        {
+            public List<string>? Admins { get; set; }
+            public List<string>? BotPlayers { get; set; }
+            public string? BotWebhook { get; set; }
+            public string? ContentDir { get; set; }
+            public string? BridgeDir { get; set; }
         }
 
         public static bool IsTruthy(string? value)

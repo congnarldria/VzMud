@@ -127,8 +127,10 @@ namespace Game.Core
     /// <summary>地城格子上的怪物配置（尚未進入戰鬥時）。</summary>
     public sealed class MonsterSpawn
     {
+        public string PlacementId { get; set; } = "";
         public string TemplateId { get; set; } = "goblin";
         public string Name { get; set; } = "Goblin";
+        public string Kind { get; set; } = "monster";
         public int Hp { get; set; }
         public int MaxHp { get; set; }
         public int Atk { get; set; }
@@ -158,9 +160,22 @@ namespace Game.Core
             get { return Kind != TileKind.Wall; }
         }
 
+        public List<MonsterSpawn> Npcs { get; set; } = new List<MonsterSpawn>();
+
         public bool HasMonsters
         {
-            get { return Monsters.Count > 0; }
+            get
+            {
+                for (var i = 0; i < Monsters.Count; i++)
+                {
+                    if (!string.Equals(Monsters[i].Kind, "npc", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
         }
     }
 
@@ -270,6 +285,7 @@ namespace Game.Core
         public string? FollowTarget { get; set; }
         public string? LastTellFrom { get; set; }
         public List<string> History { get; set; } = new List<string>();
+        public long LastAskMs { get; set; }
 
         public string Name
         {

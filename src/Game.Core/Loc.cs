@@ -33,8 +33,31 @@ namespace Game.Core
             return Normalize(lang) == Chinese;
         }
 
+        private static readonly object OverrideSync = new object();
+        private static Dictionary<string, Dictionary<string, string>> _overrides =
+            new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+
+        public static void SetOverrides(Dictionary<string, Dictionary<string, string>>? overrides)
+        {
+            lock (OverrideSync)
+            {
+                _overrides = overrides ?? new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
         public static string T(string? lang, string key)
         {
+            lock (OverrideSync)
+            {
+                Dictionary<string, string>? over;
+                string? overridden;
+                if (_overrides.TryGetValue(Normalize(lang), out over) && over != null &&
+                    over.TryGetValue(key, out overridden) && !string.IsNullOrEmpty(overridden))
+                {
+                    return overridden;
+                }
+            }
+
             Dictionary<string, string> table = IsChinese(lang) ? Zh : En;
             string value;
             if (table.TryGetValue(key, out value))
@@ -182,6 +205,26 @@ namespace Game.Core
             ["error.battleMoveHint"] = "You are fighting. Type flee to try to escape.",
             ["error.sayWhat"] = "Say what?",
             ["error.mapTown"] = "map only works in the dungeon. Town has no dungeon minimap, so there is nothing to show here. Type enter to go to the dungeon, then type map.",
+            ["error.notAdmin"] = "Only admins can use builder commands.",
+            ["error.reload"] = "Content reload failed: {0}",
+            ["error.npcSyntax"] = "Use: npc list | npc add <templateId> [name] | npc remove <id>",
+            ["error.npcTemplate"] = "Unknown NPC template {0}.",
+            ["error.npcMissing"] = "No NPC placement matches {0}.",
+            ["error.descSyntax"] = "Use: desc here <text>",
+            ["error.contentWrite"] = "Could not write content files: {0}",
+            ["error.askDenied"] = "Only configured bot players can use ask.",
+            ["error.askSyntax"] = "Use: ask <text>",
+            ["error.askRate"] = "Wait a few seconds before asking again.",
+            ["error.bridgeMissing"] = "The bridge isn't configured.",
+            ["ok.here"] = "Map {0}  position ({1},{2})",
+            ["ok.reload"] = "Content reloaded.",
+            ["ok.npcNone"] = "No NPCs here.",
+            ["ok.npcList"] = "NPCs here:\n{0}",
+            ["ok.npcAdd"] = "Placed {0} at {1} ({2},{3}).",
+            ["ok.npcRemove"] = "Removed {0}.",
+            ["ok.desc"] = "Description updated.",
+            ["ok.askSent"] = "Sent to VzGame.",
+            ["look.npcs"] = "Here: {0}",
             ["ok.inviteSent"] = "Invited {0}.",
             ["ok.inviteRecv"] = "{0} invited you to a party. Type accept or decline.",
             ["ok.joined"] = "You joined {0}'s party.",
@@ -320,7 +363,7 @@ namespace Game.Core
             ["battle.unit"] = "  {0} HP {1}/{2}  target: {3}",
             ["battle.actedMark"] = "",
             ["battle.noTargetShort"] = "none",
-            ["help"] = "======== Commands ========\nTopics: help movement | look | items | combat | party | shop | social | battle | match\nMove: n s e w ne nw se sw u d | go <dir> | forward back left right\nLook: l / look [id]    Items: i / inventory | sc / score | hp\nLoot: get <id|all> | drop <id> | give <id|amount> to <player>\nGear: wield <id> | unwield | wear <id> | remove <id|all>\nFight: kill <id> | hit <id> | flee    Combat is real-time; attacks continue on their own\nParty: party | party invite <id> | party join | party leave | party disband | follow <id>\nShop: list | buy <id>     Talk: say <msg> | 'msg | tell <id> <msg> | reply <msg> | chat <msg> | emote <text> | who\nOther: alias | alias <name> <command $*> | alias -d <name> | h | lang en | lang zh-TW | help | quit\nAliases are saved on the character. Self-aliases and loops are rejected.\nmap shows the explored tiles of the current map, including town, dungeon, and arena.\nTargets: any prefix of the id works, case-insensitive. kill g, kill gob, and kill goblin all match.\nIf several things match, the first in room/list order wins. Add a number for the Nth match: kill g 2, potion 3.\nCommands, aliases, ids, and player names are all case-insensitive, including login.\nTraditional Chinese aliases still work, for example 北 and 攻擊哥布林.\nThe server validates every action.",
+            ["help"] = "======== Commands ========\nTopics: help movement | look | items | combat | party | shop | social | battle | match\nMove: n s e w ne nw se sw u d | go <dir> | forward back left right\nLook: l / look [id]    Items: i / inventory | sc / score | hp\nLoot: get <id|all> | drop <id> | give <id|amount> to <player>\nGear: wield <id> | unwield | wear <id> | remove <id|all>\nFight: kill <id> | hit <id> | flee    Combat is real-time; attacks continue on their own\nParty: party | party invite <id> | party join | party leave | party disband | follow <id>\nShop: list | buy <id>     Talk: say <msg> | 'msg | tell <id> <msg> | reply <msg> | chat <msg> | emote <text> | who\nOther: alias | alias <name> <command $*> | alias -d <name> | h | lang en | lang zh-TW | help | quit\nAliases are saved on the character. Self-aliases and loops are rejected.\nmap shows the explored tiles of the current map, including town, dungeon, and arena.\nAdmins: here | npc list | npc add <templateId> [name] | npc remove <id> | desc here <text> | reload\nBot players: ask <text>\nTargets: any prefix of the id works, case-insensitive. kill g, kill gob, and kill goblin all match.\nIf several things match, the first in room/list order wins. Add a number for the Nth match: kill g 2, potion 3.\nCommands, aliases, ids, and player names are all case-insensitive, including login.\nTraditional Chinese aliases still work, for example 北 and 攻擊哥布林.\nThe server validates every action.",
             ["help.movement"] = "Movement: n s e w ne nw se sw u d, or go <dir>. Dungeon crawl also accepts forward, back, left, right. At the dungeon entrance, u returns to town.",
             ["help.look"] = "l or look shows the room. look <id> examines a player, monster, or item. map shows the tiles you have explored on the current map, including town, dungeon, and arena.",
             ["help.items"] = "i / inventory lists items. get <id> or get all picks up loot. drop <id> puts an item down. give <id|amount> to <player> transfers an item or gold. wield/unwield weapons; wear/remove armor.",
@@ -451,6 +494,26 @@ namespace Game.Core
             ["error.battleMoveHint"] = "你正在戰鬥。輸入 flee 嘗試逃跑。",
             ["error.sayWhat"] = "要說什麼？",
             ["error.mapTown"] = "map 只能在地城使用。城鎮沒有地城小地圖，所以這裡無法顯示。請先輸入 enter 進入地城，再輸入 map。",
+            ["error.notAdmin"] = "只有管理員可以使用建造指令。",
+            ["error.reload"] = "內容重載失敗：{0}",
+            ["error.npcSyntax"] = "用法：npc list｜npc add <模板id> [名稱]｜npc remove <id>",
+            ["error.npcTemplate"] = "未知的 NPC 模板 {0}。",
+            ["error.npcMissing"] = "找不到符合 {0} 的 NPC。",
+            ["error.descSyntax"] = "用法：desc here <文字>",
+            ["error.contentWrite"] = "無法寫入內容檔：{0}",
+            ["error.askDenied"] = "只有設定過的 bot 角色可以使用 ask。",
+            ["error.askSyntax"] = "用法：ask <文字>",
+            ["error.askRate"] = "請稍候幾秒再問。",
+            ["error.bridgeMissing"] = "橋接尚未設定。",
+            ["ok.here"] = "地圖 {0}  位置({1},{2})",
+            ["ok.reload"] = "內容已重載。",
+            ["ok.npcNone"] = "這裡沒有 NPC。",
+            ["ok.npcList"] = "這裡的 NPC：\n{0}",
+            ["ok.npcAdd"] = "已放置 {0} 於 {1} ({2},{3})。",
+            ["ok.npcRemove"] = "已移除 {0}。",
+            ["ok.desc"] = "描述已更新。",
+            ["ok.askSent"] = "已送到 VzGame。",
+            ["look.npcs"] = "這裡有：{0}",
             ["ok.inviteSent"] = "已邀請 {0}。",
             ["ok.inviteRecv"] = "{0} 邀請你加入隊伍。輸入 accept 或 decline。",
             ["ok.joined"] = "你加入了 {0} 的隊伍。",
@@ -589,7 +652,7 @@ namespace Game.Core
             ["battle.unit"] = "  {0} HP {1}/{2}  目標：{3}",
             ["battle.actedMark"] = "",
             ["battle.noTargetShort"] = "無",
-            ["help"] = "======== 指令說明 ========\n主題：help movement | look | items | combat | party | shop | social | battle | match\n移動：n s e w ne nw se sw u d｜go <方向>｜forward back left right\n觀察：l / look [id]　物品：i / inventory｜sc / score｜hp\n撿取：get <id|all>｜drop <id>｜give <id|數量> to <玩家>\n裝備：wield <id>｜unwield｜wear <id>｜remove <id|all>\n戰鬥：kill <id>｜hit <id>｜flee　戰鬥即時進行，攻擊會自動繼續\n隊伍：party｜party invite <id>｜party join｜party leave｜party disband｜follow <id>\n商店：list｜buy <id>　交談：say｜'｜tell｜reply｜chat｜emote｜who\n其他：alias｜alias <名稱> <指令 $*>｜alias -d <名稱>｜h｜lang en｜lang zh-TW｜help｜quit\n別名會存到角色上。指向自己或形成循環的別名會被拒絕。\nmap 顯示目前地圖上你已探索的格子，城鎮、地城、競技場都可以。\n目標可用 id 的任意前綴，不分大小寫。kill g、kill gob、kill goblin 都可以。\n多個符合時取房間／列表中的第一個。加數字可選第 N 個：kill g 2、potion 3。\n指令、別名、id、玩家名稱（含登入）都不分大小寫。\n繁中別名仍可用，例如 北、攻擊哥布林。",
+            ["help"] = "======== 指令說明 ========\n主題：help movement | look | items | combat | party | shop | social | battle | match\n移動：n s e w ne nw se sw u d｜go <方向>｜forward back left right\n觀察：l / look [id]　物品：i / inventory｜sc / score｜hp\n撿取：get <id|all>｜drop <id>｜give <id|數量> to <玩家>\n裝備：wield <id>｜unwield｜wear <id>｜remove <id|all>\n戰鬥：kill <id>｜hit <id>｜flee　戰鬥即時進行，攻擊會自動繼續\n隊伍：party｜party invite <id>｜party join｜party leave｜party disband｜follow <id>\n商店：list｜buy <id>　交談：say｜'｜tell｜reply｜chat｜emote｜who\n其他：alias｜alias <名稱> <指令 $*>｜alias -d <名稱>｜h｜lang en｜lang zh-TW｜help｜quit\n別名會存到角色上。指向自己或形成循環的別名會被拒絕。\nmap 顯示目前地圖上你已探索的格子，城鎮、地城、競技場都可以。\n管理員：here｜npc list｜npc add <模板id> [名稱]｜npc remove <id>｜desc here <文字>｜reload\nBot 角色：ask <文字>\n目標可用 id 的任意前綴，不分大小寫。kill g、kill gob、kill goblin 都可以。\n多個符合時取房間／列表中的第一個。加數字可選第 N 個：kill g 2、potion 3。\n指令、別名、id、玩家名稱（含登入）都不分大小寫。\n繁中別名仍可用，例如 北、攻擊哥布林。",
             ["help.movement"] = "移動：n s e w ne nw se sw u d，或 go <方向>。地城也可 forward、back、left、right。在入口輸入 u 可回城。",
             ["help.look"] = "l 或 look 查看房間。look <id> 查看玩家、怪物或物品。map 顯示目前地圖上你已探索的格子，城鎮、地城、競技場都可以。",
             ["help.items"] = "i 查看背包。get <id> 或 get all 撿取。drop <id> 丟下。give <id|數量> to <玩家> 給予物品或金幣。wield/unwield 武器；wear/remove 防具。",

@@ -25,8 +25,13 @@ namespace Game.Server
             WriteIndented = false
         };
 
-        public GameServerHost(int telnetPort, int jsonPort, string dataDir, int seed = 20261231, int combatIntervalMs = GameWorld.DefaultCombatIntervalMs, bool aggro = false)
+        private readonly ServerLaunchOptions? _launch;
+        private ContentWatcher? _contentWatcher;
+        private BridgeService? _bridge;
+
+        public GameServerHost(int telnetPort, int jsonPort, string dataDir, int seed = 20261231, int combatIntervalMs = GameWorld.DefaultCombatIntervalMs, bool aggro = false, ServerLaunchOptions? launch = null)
         {
+            _launch = launch;
             _world = new GameWorld(seed, combatIntervalMs: combatIntervalMs, aggro: aggro);
             _store = new AccountStore(dataDir);
             _telnet = new TcpListener(IPAddress.Any, telnetPort);
@@ -38,6 +43,26 @@ namespace Game.Server
             var model = Environment.GetEnvironmentVariable("MUD_AI_MODEL");
             var ai = new AiByokDecisionProvider(http, key, baseUrl, model);
             _world.AiProvider = new FallbackDecisionProvider(ai, new LocalAutoDecisionProvider());
+
+            if (launch != null && launch.EnableLiveServices)
+            {
+                foreach (var name in launch.Admins) _world.Admins.Add(name);
+                foreach (var name in launch.BotPlayers) _world.BotPlayers.Add(name);
+                var content = new ContentFolderStore(launch.ContentDir);
+                content.SeedIfMissing(ContentPack.CreateBuiltIn());
+                _world.ContentStore = content;
+                var loaded = content.Load();
+                var error = loaded.Validate() ?? _world.ApplyContent(loaded);
+                if (error != null)
+                {
+                    Console.WriteLine("Content load failed: " + error + ". Using built-in content.");
+                }
+
+                _contentWatcher = new ContentWatcher(content, _world, Console.WriteLine);
+                _bridge = new BridgeService(launch.BridgeDir, launch.BotWebhook, Console.WriteLine);
+                _world.Bridge = _bridge;
+                _world.AdminNotice = text => _ = BroadcastAdminsAsync(text);
+            }
         }
 
         public int TelnetPort => ((IPEndPoint)_telnet.LocalEndpoint).Port;
@@ -59,6 +84,8 @@ namespace Game.Server
         {
             SaveOnline();
             _cts.Cancel();
+            _contentWatcher?.Dispose();
+            _bridge?.Dispose();
             _telnet.Stop();
             _json.Stop();
             await Task.CompletedTask;
@@ -238,6 +265,7 @@ namespace Game.Server
             client.PlayerName = character.Name;
             await SendToAsync(client, message, ct);
             await DeliverAsync(join, ct);
+            await DeliverBridgeAsync(character.Name, ct);
             await BroadcastStatesAsync(ct);
             return true;
         }
@@ -292,6 +320,8 @@ namespace Game.Server
                             await BroadcastStatesAsync(ct);
                         }
                     }
+
+                    await DeliverBridgeInboxAsync(ct);
                 }
                 catch (OperationCanceledException)
                 {
@@ -421,6 +451,65 @@ namespace Game.Server
             }
 
             RemoveClient(client);
+        }
+
+        private async Task DeliverBridgeInboxAsync(CancellationToken ct)
+        {
+            if (_bridge == null)
+            {
+                return;
+            }
+
+            var online = new HashSet<string>(_world.OnlineNames(), StringComparer.OrdinalIgnoreCase);
+            var ready = _bridge.TakeDeliverable(name => online.Contains(name));
+            foreach (var msg in ready)
+            {
+                await SendToPlayerAsync(msg.Player, "[VzGame] " + msg.Text, ct);
+            }
+        }
+
+        private async Task DeliverBridgeAsync(string player, CancellationToken ct)
+        {
+            if (_bridge == null)
+            {
+                return;
+            }
+
+            foreach (var msg in _bridge.TakeForPlayer(player))
+            {
+                await SendToPlayerAsync(player, "[VzGame] " + msg.Text, ct);
+            }
+        }
+
+        private async Task BroadcastAdminsAsync(string text)
+        {
+            try
+            {
+                foreach (var name in _world.OnlineNames())
+                {
+                    if (_world.Admins.Contains(name))
+                    {
+                        await SendToPlayerAsync(name, text, CancellationToken.None);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private async Task SendToPlayerAsync(string player, string text, CancellationToken ct)
+        {
+            ConnectedClient? target = null;
+            lock (_clientSync)
+            {
+                target = _clients.FirstOrDefault(c => string.Equals(c.PlayerName, player, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (target != null)
+            {
+                await SendToAsync(target, text, ct);
+            }
         }
 
         private void SaveOnline()

@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "id": "potion", "name": "Potion", "kind": "potion", "atkBonus": 0, "defBonus": 0, "healAmount": 12 },
+    { "id": "sword", "name": "Shortsword", "kind": "weapon", "atkBonus": 2, "defBonus": 0, "healAmount": 0 }
+  ]
+}

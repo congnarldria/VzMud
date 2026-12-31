@@ -75,7 +75,12 @@ namespace Game.Core
         Alias,
         History,
         Go,
-        Flee
+        Flee,
+        Here,
+        Npc,
+        Desc,
+        Reload,
+        Ask
     }
 
     public enum AreaKind

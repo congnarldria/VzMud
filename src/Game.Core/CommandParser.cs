@@ -54,7 +54,8 @@ namespace Game.Core
                 ["u"] = ActionType.Go, ["d"] = ActionType.Go, ["up"] = ActionType.Go, ["down"] = ActionType.Go,
                 ["north"] = ActionType.Go, ["south"] = ActionType.Go, ["east"] = ActionType.Go, ["west"] = ActionType.Go,
                 ["northeast"] = ActionType.Go, ["northwest"] = ActionType.Go, ["southeast"] = ActionType.Go, ["southwest"] = ActionType.Go,
-                ["北"] = ActionType.Go, ["南"] = ActionType.Go, ["東"] = ActionType.Go, ["西"] = ActionType.Go, ["东"] = ActionType.Go
+                ["北"] = ActionType.Go, ["南"] = ActionType.Go, ["東"] = ActionType.Go, ["西"] = ActionType.Go, ["东"] = ActionType.Go,
+                ["here"] = ActionType.Here, ["reload"] = ActionType.Reload
             };
 
         private static readonly string[] PrefixVerbs =
@@ -313,6 +314,39 @@ namespace Game.Core
             {
                 cmd.Type = ActionType.Alias;
                 cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "npc")
+            {
+                cmd.Type = ActionType.Npc;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "desc")
+            {
+                cmd.Type = ActionType.Desc;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "ask")
+            {
+                cmd.Type = ActionType.Ask;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "here")
+            {
+                cmd.Type = ActionType.Here;
+                return cmd;
+            }
+
+            if (v == "reload")
+            {
+                cmd.Type = ActionType.Reload;
                 return cmd;
             }
 
