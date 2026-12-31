@@ -135,6 +135,10 @@ namespace Game.Core
             if (TryTraverseSecretPassage(result, player, facing)) return;
             var nx = player.Character.X + dx;
             var ny = player.Character.Y + dy;
+            if (!CheckEdgePassable(result, player, player.Character.X, player.Character.Y, facing, out _))
+            {
+                return;
+            }
             if (!Map.Walkable(nx, ny) || IsTileBlockedByWall(nx, ny))
             {
                 HandleWallTurnOrBump(result, player, facing);

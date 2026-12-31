@@ -16,6 +16,9 @@ namespace Game.Core
         public DungeonTile[,] Tiles { get; }
         public int StartX { get; }
         public int StartY { get; }
+        public EdgeStore Edges { get; } = new EdgeStore();
+        public int LevelDepth { get; set; } = 1;
+        public double DangerRating { get; set; } = 1.0;
 
         public DungeonMap(int width, int height, DungeonTile[,] tiles, int startX, int startY)
         {
@@ -24,6 +27,7 @@ namespace Game.Core
             Tiles = tiles;
             StartX = startX;
             StartY = startY;
+            BuildEdgesFromTiles();
         }
 
         public DungeonTile this[int x, int y]
@@ -66,7 +70,15 @@ namespace Game.Core
                 "################"
             };
 
-            return FromAscii(rows);
+            var map = FromAscii(rows);
+            // Sample thin-wall doors between walkable tiles (off the main (1,1)->(3,1) tutorial path)
+            map.SetDoor(5, 3, Direction.East, DoorState.Closed, "",
+                "A banded oak door with a brass ring handle.", "一扇鑲鐵的橡木門，門上掛著銅環把手。",
+                "The oak door's inner face is reinforced with iron bolts.", "橡木門的內側以鐵栓加固。");
+            map.SetDoor(10, 3, Direction.East, DoorState.Locked, "iron-key",
+                "A heavy iron-bound door with a rusted keyhole.", "一扇沉重的包鐵木門，上面有生鏽的鑰匙孔。",
+                "A sturdy iron latch secures this side of the door.", "這側門板上裝著堅固的鐵門閂。");
+            return map;
         }
 
         public static DungeonMap FromAscii(string[] rows)
@@ -196,6 +208,72 @@ namespace Game.Core
             }
 
             return false;
+        }
+
+        
+        public void BuildEdgesFromTiles()
+        {
+            for (var y = 0; y < Height; y++)
+            {
+                for (var x = 0; x < Width; x++)
+                {
+                    if (!Tiles[x, y].Walkable) continue;
+                    for (var i = 0; i < 4; i++)
+                    {
+                        var dir = (Direction)i;
+                        Directions.Offset(dir, out var dx, out var dy);
+                        var nx = x + dx;
+                        var ny = y + dy;
+                        var open = Walkable(nx, ny);
+                        var edge = Edges.GetOrCreate(x, y, dir, open ? EdgeKind.Open : EdgeKind.Wall);
+                        edge.Kind = open ? EdgeKind.Open : EdgeKind.Wall;
+                    }
+                }
+            }
+        }
+
+        public TileEdge GetEdge(int x, int y, Direction dir)
+        {
+            var existing = Edges.TryGet(x, y, dir);
+            if (existing != null) return existing;
+            Directions.Offset(dir, out var dx, out var dy);
+            var open = Walkable(x, y) && Walkable(x + dx, y + dy);
+            return Edges.GetOrCreate(x, y, dir, open ? EdgeKind.Open : EdgeKind.Wall);
+        }
+
+        public void SetDoor(int x, int y, Direction dir, DoorState state = DoorState.Closed, string keyItemId = "",
+            string frontEn = "", string frontZh = "", string backEn = "", string backZh = "")
+        {
+            var edge = GetEdge(x, y, dir);
+            edge.Kind = EdgeKind.Door;
+            edge.DoorState = state;
+            edge.KeyItemId = keyItemId ?? "";
+            edge.FrontDescEn = frontEn ?? "";
+            edge.FrontDescZh = frontZh ?? "";
+            edge.BackDescEn = backEn ?? "";
+            edge.BackDescZh = backZh ?? "";
+        }
+
+        public void NearestWalkable(int x, int y, out int bestX, out int bestY)
+        {
+            if (Walkable(x, y)) { bestX = x; bestY = y; return; }
+            bestX = StartX;
+            bestY = StartY;
+            var bestDist = int.MaxValue;
+            for (var ty = 0; ty < Height; ty++)
+            {
+                for (var tx = 0; tx < Width; tx++)
+                {
+                    if (!Tiles[tx, ty].Walkable) continue;
+                    var d = Math.Abs(tx - x) + Math.Abs(ty - y);
+                    if (d < bestDist)
+                    {
+                        bestDist = d;
+                        bestX = tx;
+                        bestY = ty;
+                    }
+                }
+            }
         }
 
         private static string DescribeFloor(int x, int y, int depth)

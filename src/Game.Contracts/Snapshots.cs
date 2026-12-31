@@ -51,6 +51,11 @@ namespace Game.Core
         public bool WallS { get; set; }
         public bool WallE { get; set; }
         public bool WallW { get; set; }
+        public string EdgeN { get; set; } = "open";
+        public string EdgeS { get; set; } = "open";
+        public string EdgeE { get; set; } = "open";
+        public string EdgeW { get; set; } = "open";
+        public List<VisibleStateSnapshot> VisibleStates { get; set; } = new List<VisibleStateSnapshot>();
     }
 
     public sealed class PartyMemberSnapshot

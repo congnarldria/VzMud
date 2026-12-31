@@ -146,9 +146,9 @@ public class ChestTests
 
     private static char MapGlyph(GameWorld world, int x, int y)
     {
-        var map = Strip(world.ExecuteText("Ann", "map"));
-        var rows = map.Split('\n').Where(line => line.StartsWith("#")).ToList();
-        return rows[y][x];
+        var snap = world.BuildSnapshot("Ann");
+        var t = snap.Tiles.First(tile => tile.X == x && tile.Y == y);
+        return t.HasChest ? 'C' : '.';
     }
 
     [Fact]

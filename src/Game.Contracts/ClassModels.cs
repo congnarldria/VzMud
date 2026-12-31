@@ -32,6 +32,8 @@ namespace Game.Core
         public Dictionary<string, double> Growth { get; set; } = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Independent growth rolls per attribute. Each success adds 1, so the cap equals this value.</summary>
         public int MaxGainPerLevel { get; set; } = 5;
+        /// <summary>Special sight grants (trapSight, magicSight, holySight, secretSight) with detection radius.</summary>
+        public List<SightGrant> Sights { get; set; } = new List<SightGrant>();
         public int HpPerLevel { get; set; } = 4;
         public int ManaPerLevel { get; set; } = 1;
         public int AtkPerLevel { get; set; } = 1;

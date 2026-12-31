@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Game.Core
 {
@@ -24,6 +25,8 @@ namespace Game.Core
         public int Y { get; set; }
         public AreaTileKind Kind { get; set; }
 
+        public List<TileStateInstance> States { get; set; } = new List<TileStateInstance>();
+
         public bool Walkable
         {
             get { return Kind != AreaTileKind.Wall; }
@@ -41,6 +44,7 @@ namespace Game.Core
         public AreaTile[,] Tiles { get; }
         public int StartX { get; }
         public int StartY { get; }
+        public EdgeStore Edges { get; } = new EdgeStore();
 
         public AreaMap(string id, int width, int height, AreaTile[,] tiles, int startX, int startY)
         {
@@ -50,11 +54,60 @@ namespace Game.Core
             Tiles = tiles;
             StartX = startX;
             StartY = startY;
+            BuildEdgesFromTiles();
         }
 
         public AreaTile this[int x, int y]
         {
             get { return Tiles[x, y]; }
+        }
+
+        
+        public bool Walkable(int x, int y) => InBounds(x, y) && Tiles[x, y].Walkable;
+
+        public void BuildEdgesFromTiles()
+        {
+            for (var y = 0; y < Height; y++)
+            {
+                for (var x = 0; x < Width; x++)
+                {
+                    if (!Tiles[x, y].Walkable) continue;
+                    for (var i = 0; i < 4; i++)
+                    {
+                        var dir = (Direction)i;
+                        Directions.Offset(dir, out var dx, out var dy);
+                        var open = Walkable(x + dx, y + dy);
+                        var edge = Edges.GetOrCreate(x, y, dir, open ? EdgeKind.Open : EdgeKind.Wall);
+                        edge.Kind = open ? EdgeKind.Open : EdgeKind.Wall;
+                    }
+                }
+            }
+        }
+
+        public TileEdge GetEdge(int x, int y, Direction dir)
+        {
+            var existing = Edges.TryGet(x, y, dir);
+            if (existing != null) return existing;
+            Directions.Offset(dir, out var dx, out var dy);
+            var open = Walkable(x, y) && Walkable(x + dx, y + dy);
+            return Edges.GetOrCreate(x, y, dir, open ? EdgeKind.Open : EdgeKind.Wall);
+        }
+
+        public void NearestWalkable(int x, int y, out int bestX, out int bestY)
+        {
+            if (Walkable(x, y)) { bestX = x; bestY = y; return; }
+            bestX = StartX;
+            bestY = StartY;
+            var bestDist = int.MaxValue;
+            for (var ty = 0; ty < Height; ty++)
+            {
+                for (var tx = 0; tx < Width; tx++)
+                {
+                    if (!Tiles[tx, ty].Walkable) continue;
+                    var d = Math.Abs(tx - x) + Math.Abs(ty - y);
+                    if (d < bestDist) { bestDist = d; bestX = tx; bestY = ty; }
+                }
+            }
         }
 
         public bool InBounds(int x, int y)

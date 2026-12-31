@@ -504,7 +504,7 @@ namespace Game.Core
             switch (command.Type)
             {
                 case ActionType.Look:
-                    if (!TryLookDirectionOrWall(result, player, command.Argument))
+                    if (!TryLookTileOrHere(result, player, command.Argument) && !TryLookDirectionOrWall(result, player, command.Argument))
                         HandleLook(result, player, command.Argument);
                     break;
                 case ActionType.Help:
@@ -524,7 +524,22 @@ namespace Game.Core
                     result.Add(player.Name, Loc.F(Lang(player), "ok.who", string.Join(", ", OnlineNamesUnlocked().Select(EntityLabel.Player))));
                     break;
                 case ActionType.Map:
-                    HandleMap(result, player);
+                    HandleAsciiMap(result, player, command.Argument);
+                    break;
+                case ActionType.OpenDoor:
+                    HandleOpenDoor(result, player, command.Argument);
+                    break;
+                case ActionType.CloseDoor:
+                    HandleCloseDoor(result, player, command.Argument);
+                    break;
+                case ActionType.UnlockDoor:
+                    HandleUnlockDoor(result, player, command.Argument);
+                    break;
+                case ActionType.Disarm:
+                    HandleDisarm(result, player, command.Argument);
+                    break;
+                case ActionType.Mark:
+                    HandleMark(result, player, command.Argument);
                     break;
                 case ActionType.Say:
                     HandleSay(result, player, command.Argument);
@@ -1018,10 +1033,23 @@ namespace Game.Core
                     dungeon.Corpses.Any(c => c.Items.Count > 0 || c.Gold > 0) ||
                     dungeon.Chests.Any(c => c.Opened && !c.IsEmpty));
                 tile.Depth = dungeon.Depth;
-                tile.WallN = !Map.Walkable(x, y - 1);
-                tile.WallS = !Map.Walkable(x, y + 1);
-                tile.WallE = !Map.Walkable(x + 1, y);
-                tile.WallW = !Map.Walkable(x - 1, y);
+                var nowEdgeMs = _state.Clock.NowMs;
+                var eN = Map.GetEdge(x, y, Direction.North);
+                var eS = Map.GetEdge(x, y, Direction.South);
+                var eE = Map.GetEdge(x, y, Direction.East);
+                var eW = Map.GetEdge(x, y, Direction.West);
+                tile.EdgeN = eN.SnapshotCode(IsSecretEdgeDiscovered(player, eN), nowEdgeMs);
+                tile.EdgeS = eS.SnapshotCode(IsSecretEdgeDiscovered(player, eS), nowEdgeMs);
+                tile.EdgeE = eE.SnapshotCode(IsSecretEdgeDiscovered(player, eE), nowEdgeMs);
+                tile.EdgeW = eW.SnapshotCode(IsSecretEdgeDiscovered(player, eW), nowEdgeMs);
+                tile.WallN = tile.EdgeN == "wall";
+                tile.WallS = tile.EdgeS == "wall";
+                tile.WallE = tile.EdgeE == "wall";
+                tile.WallW = tile.EdgeW == "wall";
+                if (visible)
+                {
+                    tile.VisibleStates = CollectVisibleStatesForTile(player, x, y);
+                }
 
                 var nowMs = _state.Clock.NowMs;
                 var activeEff = dungeon.TileEffects.FirstOrDefault(e => e != null && e.ExpiresAtMs > nowMs);
@@ -1060,10 +1088,23 @@ namespace Game.Core
 
             var am = CurrentAreaMap(player);
             tile.Kind = AreaMap.KindName(am[x, y]);
-            tile.WallN = !am.InBounds(x, y - 1) || !am[x, y - 1].Walkable;
-            tile.WallS = !am.InBounds(x, y + 1) || !am[x, y + 1].Walkable;
-            tile.WallE = !am.InBounds(x + 1, y) || !am[x + 1, y].Walkable;
-            tile.WallW = !am.InBounds(x - 1, y) || !am[x - 1, y].Walkable;
+            var nowAreaMs = _state.Clock.NowMs;
+            var aN = am.GetEdge(x, y, Direction.North);
+            var aS = am.GetEdge(x, y, Direction.South);
+            var aE = am.GetEdge(x, y, Direction.East);
+            var aW = am.GetEdge(x, y, Direction.West);
+            tile.EdgeN = aN.SnapshotCode(IsSecretEdgeDiscovered(player, aN), nowAreaMs);
+            tile.EdgeS = aS.SnapshotCode(IsSecretEdgeDiscovered(player, aS), nowAreaMs);
+            tile.EdgeE = aE.SnapshotCode(IsSecretEdgeDiscovered(player, aE), nowAreaMs);
+            tile.EdgeW = aW.SnapshotCode(IsSecretEdgeDiscovered(player, aW), nowAreaMs);
+            tile.WallN = tile.EdgeN == "wall";
+            tile.WallS = tile.EdgeS == "wall";
+            tile.WallE = tile.EdgeE == "wall";
+            tile.WallW = tile.EdgeW == "wall";
+            if (visible)
+            {
+                tile.VisibleStates = CollectVisibleStatesForTile(player, x, y);
+            }
             if (visible)
             {
                 CountPlayersOnTile(player, x, y, out var pCount, out var partyCount);

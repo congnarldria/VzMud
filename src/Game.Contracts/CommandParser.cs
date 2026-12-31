@@ -20,7 +20,6 @@ namespace Game.Core
                 ["hp"] = ActionType.Hp,
                 ["inventory"] = ActionType.Inventory, ["inv"] = ActionType.Inventory, ["i"] = ActionType.Inventory,
                 ["who"] = ActionType.Who,
-                ["map"] = ActionType.Map,
                 ["quit"] = ActionType.Quit, ["exit"] = ActionType.Quit,
                 ["forward"] = ActionType.Forward, ["fwd"] = ActionType.Forward,
                 ["back"] = ActionType.Back, ["backward"] = ActionType.Back,
@@ -304,6 +303,55 @@ namespace Game.Core
             if (v == "buy")
             {
                 cmd.Type = ActionType.BuyPotion;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+
+            if (v == "map")
+            {
+                cmd.Type = ActionType.Map;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "open" && (rest.Equals("door", StringComparison.OrdinalIgnoreCase) || rest.StartsWith("door ", StringComparison.OrdinalIgnoreCase)))
+            {
+                cmd.Type = ActionType.OpenDoor;
+                cmd.Argument = rest.Length > 4 ? rest.Substring(4).Trim() : "";
+                return cmd;
+            }
+
+            if (v == "close")
+            {
+                cmd.Type = ActionType.CloseDoor;
+                var arg = rest;
+                if (arg.Equals("door", StringComparison.OrdinalIgnoreCase)) arg = "";
+                else if (arg.StartsWith("door ", StringComparison.OrdinalIgnoreCase)) arg = arg.Substring(5).Trim();
+                cmd.Argument = arg;
+                return cmd;
+            }
+
+            if (v == "unlock" && (rest.Equals("door", StringComparison.OrdinalIgnoreCase) || rest.StartsWith("door ", StringComparison.OrdinalIgnoreCase)))
+            {
+                cmd.Type = ActionType.UnlockDoor;
+                cmd.Argument = rest.Length > 4 ? rest.Substring(4).Trim() : "";
+                return cmd;
+            }
+
+            if (v == "disarm")
+            {
+                cmd.Type = ActionType.Disarm;
+                var arg = rest;
+                if (arg.Equals("trap", StringComparison.OrdinalIgnoreCase)) arg = "";
+                else if (arg.StartsWith("trap ", StringComparison.OrdinalIgnoreCase)) arg = arg.Substring(5).Trim();
+                cmd.Argument = arg;
+                return cmd;
+            }
+
+            if (v == "mark")
+            {
+                cmd.Type = ActionType.Mark;
                 cmd.Argument = rest;
                 return cmd;
             }

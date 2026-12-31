@@ -97,7 +97,12 @@ namespace Game.Core
         Prompt,
         Eat,
         PartyChat,
-        Search
+        Search,
+        OpenDoor,
+        CloseDoor,
+        UnlockDoor,
+        Disarm,
+        Mark
     }
 
     public enum AreaKind

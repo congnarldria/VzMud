@@ -11,6 +11,17 @@
     "system": "96",
     "error": "91",
     "bridge": "95",
-    "reset": "0"
+    "reset": "0",
+    "map.wall": "90",
+    "map.door": "33",
+    "map.self": "1;97",
+    "map.player": "95",
+    "map.monster": "91",
+    "map.npc": "96",
+    "map.chest": "92",
+    "map.stairs": "94",
+    "map.trap": "1;91",
+    "map.effect": "93",
+    "map.magic": "95"
   }
 }

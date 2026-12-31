@@ -321,6 +321,7 @@ namespace Game.Core
         public bool ChestOpened { get; set; }
         public List<Chest> Chests { get; set; } = new List<Chest>();
         public List<ActiveTileEffect> TileEffects { get; set; } = new List<ActiveTileEffect>();
+        public List<TileStateInstance> States { get; set; } = new List<TileStateInstance>();
         public List<MonsterSpawn> Monsters { get; set; } = new List<MonsterSpawn>();
         public List<Item> GroundItems { get; set; } = new List<Item>();
         public int GroundGold { get; set; }

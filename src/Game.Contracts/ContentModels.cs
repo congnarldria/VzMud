@@ -87,6 +87,9 @@ namespace Game.Core
         public Dictionary<string, List<BilingualText>> Ambient { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
         public List<BilingualText> WallDescriptions { get; set; } = new List<BilingualText>();
         public List<SecretPassageDef> SecretPassages { get; set; } = new List<SecretPassageDef>();
+        public List<TileStateDef> TileStates { get; set; } = new List<TileStateDef>();
+        public HazardDensityConfig HazardDensity { get; set; } = new HazardDensityConfig();
+        public List<DungeonLevelDef> Dungeons { get; set; } = new List<DungeonLevelDef>();
         public List<WallFeatureDef> WallFeatures { get; set; } = new List<WallFeatureDef>();
         public Dictionary<string, List<BilingualText>> DungeonTileDescriptions { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
         public int ChestGoldMin { get; set; } = 6;

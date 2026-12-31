@@ -93,7 +93,8 @@
       "rootId": "passerby",
       "path": "passerby",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": []
     },
     {
       "id": "warrior",
@@ -127,7 +128,8 @@
       "rootId": "warrior",
       "path": "base",
       "advanceSpecialist": "berserker",
-      "advanceBalanced": "knight"
+      "advanceBalanced": "knight",
+      "sights": []
     },
     {
       "id": "berserker",
@@ -161,7 +163,13 @@
       "rootId": "warrior",
       "path": "specialist",
       "advanceSpecialist": "warlord",
-      "advanceBalanced": "blade-dancer"
+      "advanceBalanced": "blade-dancer",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "warlord",
@@ -195,7 +203,13 @@
       "rootId": "warrior",
       "path": "specialist",
       "advanceSpecialist": "titan-breaker",
-      "advanceBalanced": "crimson-marshal"
+      "advanceBalanced": "crimson-marshal",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "titan-breaker",
@@ -229,7 +243,13 @@
       "rootId": "warrior",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "crimson-marshal",
@@ -263,7 +283,13 @@
       "rootId": "warrior",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "blade-dancer",
@@ -297,7 +323,13 @@
       "rootId": "warrior",
       "path": "balanced",
       "advanceSpecialist": "storm-reaver",
-      "advanceBalanced": "iron-duelist"
+      "advanceBalanced": "iron-duelist",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "storm-reaver",
@@ -331,7 +363,13 @@
       "rootId": "warrior",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "iron-duelist",
@@ -365,7 +403,13 @@
       "rootId": "warrior",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "knight",
@@ -399,7 +443,13 @@
       "rootId": "warrior",
       "path": "balanced",
       "advanceSpecialist": "vanguard",
-      "advanceBalanced": "paladin"
+      "advanceBalanced": "paladin",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "vanguard",
@@ -433,7 +483,13 @@
       "rootId": "warrior",
       "path": "specialist",
       "advanceSpecialist": "bastion-lord",
-      "advanceBalanced": "oathkeeper"
+      "advanceBalanced": "oathkeeper",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "bastion-lord",
@@ -467,7 +523,13 @@
       "rootId": "warrior",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "oathkeeper",
@@ -501,7 +563,13 @@
       "rootId": "warrior",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "paladin",
@@ -535,7 +603,13 @@
       "rootId": "warrior",
       "path": "balanced",
       "advanceSpecialist": "sun-crusader",
-      "advanceBalanced": "sovereign-guard"
+      "advanceBalanced": "sovereign-guard",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "sun-crusader",
@@ -569,7 +643,13 @@
       "rootId": "warrior",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "sovereign-guard",
@@ -603,7 +683,13 @@
       "rootId": "warrior",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "mage",
@@ -637,7 +723,13 @@
       "rootId": "mage",
       "path": "base",
       "advanceSpecialist": "archmage",
-      "advanceBalanced": "battlemage"
+      "advanceBalanced": "battlemage",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 2
+        }
+      ]
     },
     {
       "id": "archmage",
@@ -671,7 +763,13 @@
       "rootId": "mage",
       "path": "specialist",
       "advanceSpecialist": "elementalist",
-      "advanceBalanced": "chronomancer"
+      "advanceBalanced": "chronomancer",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "elementalist",
@@ -705,7 +803,13 @@
       "rootId": "mage",
       "path": "specialist",
       "advanceSpecialist": "star-weaver",
-      "advanceBalanced": "prismatic-sage"
+      "advanceBalanced": "prismatic-sage",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "star-weaver",
@@ -739,7 +843,13 @@
       "rootId": "mage",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "prismatic-sage",
@@ -773,7 +883,13 @@
       "rootId": "mage",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "chronomancer",
@@ -807,7 +923,13 @@
       "rootId": "mage",
       "path": "balanced",
       "advanceSpecialist": "rift-walker",
-      "advanceBalanced": "astral-scholar"
+      "advanceBalanced": "astral-scholar",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "rift-walker",
@@ -841,7 +963,13 @@
       "rootId": "mage",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "astral-scholar",
@@ -875,7 +1003,13 @@
       "rootId": "mage",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "battlemage",
@@ -909,7 +1043,13 @@
       "rootId": "mage",
       "path": "balanced",
       "advanceSpecialist": "runeblade",
-      "advanceBalanced": "alchemist"
+      "advanceBalanced": "alchemist",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "runeblade",
@@ -943,7 +1083,13 @@
       "rootId": "mage",
       "path": "specialist",
       "advanceSpecialist": "aether-knight",
-      "advanceBalanced": "spellwarden"
+      "advanceBalanced": "spellwarden",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "aether-knight",
@@ -977,7 +1123,13 @@
       "rootId": "mage",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "spellwarden",
@@ -1011,7 +1163,13 @@
       "rootId": "mage",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "alchemist",
@@ -1045,7 +1203,13 @@
       "rootId": "mage",
       "path": "balanced",
       "advanceSpecialist": "transmuter",
-      "advanceBalanced": "grand-artificer"
+      "advanceBalanced": "grand-artificer",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "transmuter",
@@ -1079,7 +1243,13 @@
       "rootId": "mage",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "grand-artificer",
@@ -1113,7 +1283,13 @@
       "rootId": "mage",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "rogue",
@@ -1147,7 +1323,17 @@
       "rootId": "rogue",
       "path": "base",
       "advanceSpecialist": "assassin",
-      "advanceBalanced": "trickster"
+      "advanceBalanced": "trickster",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 2
+        },
+        {
+          "kind": "secretSight",
+          "radius": 1
+        }
+      ]
     },
     {
       "id": "assassin",
@@ -1181,7 +1367,17 @@
       "rootId": "rogue",
       "path": "specialist",
       "advanceSpecialist": "nightblade",
-      "advanceBalanced": "poisoner"
+      "advanceBalanced": "poisoner",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "nightblade",
@@ -1215,7 +1411,17 @@
       "rootId": "rogue",
       "path": "specialist",
       "advanceSpecialist": "phantom-reaper",
-      "advanceBalanced": "eclipse-stalker"
+      "advanceBalanced": "eclipse-stalker",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "phantom-reaper",
@@ -1249,7 +1455,17 @@
       "rootId": "rogue",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "eclipse-stalker",
@@ -1283,7 +1499,17 @@
       "rootId": "rogue",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "poisoner",
@@ -1317,7 +1543,17 @@
       "rootId": "rogue",
       "path": "balanced",
       "advanceSpecialist": "plague-fang",
-      "advanceBalanced": "venom-broker"
+      "advanceBalanced": "venom-broker",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "plague-fang",
@@ -1351,7 +1587,17 @@
       "rootId": "rogue",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "venom-broker",
@@ -1385,7 +1631,17 @@
       "rootId": "rogue",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "trickster",
@@ -1419,7 +1675,17 @@
       "rootId": "rogue",
       "path": "balanced",
       "advanceSpecialist": "gambler",
-      "advanceBalanced": "scout"
+      "advanceBalanced": "scout",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "gambler",
@@ -1453,7 +1719,17 @@
       "rootId": "rogue",
       "path": "specialist",
       "advanceSpecialist": "fate-spinner",
-      "advanceBalanced": "silver-tongue"
+      "advanceBalanced": "silver-tongue",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "fate-spinner",
@@ -1487,7 +1763,17 @@
       "rootId": "rogue",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "silver-tongue",
@@ -1521,7 +1807,17 @@
       "rootId": "rogue",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "scout",
@@ -1555,7 +1851,17 @@
       "rootId": "rogue",
       "path": "balanced",
       "advanceSpecialist": "windrunner",
-      "advanceBalanced": "pathfinder"
+      "advanceBalanced": "pathfinder",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "windrunner",
@@ -1589,7 +1895,17 @@
       "rootId": "rogue",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "pathfinder",
@@ -1623,7 +1939,17 @@
       "rootId": "rogue",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 4
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ]
     },
     {
       "id": "cleric",
@@ -1657,7 +1983,13 @@
       "rootId": "cleric",
       "path": "base",
       "advanceSpecialist": "priest",
-      "advanceBalanced": "monk"
+      "advanceBalanced": "monk",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 2
+        }
+      ]
     },
     {
       "id": "priest",
@@ -1691,7 +2023,13 @@
       "rootId": "cleric",
       "path": "specialist",
       "advanceSpecialist": "oracle",
-      "advanceBalanced": "exorcist"
+      "advanceBalanced": "exorcist",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "oracle",
@@ -1725,7 +2063,13 @@
       "rootId": "cleric",
       "path": "specialist",
       "advanceSpecialist": "seraphic-voice",
-      "advanceBalanced": "dawn-prophet"
+      "advanceBalanced": "dawn-prophet",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "seraphic-voice",
@@ -1759,7 +2103,13 @@
       "rootId": "cleric",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "dawn-prophet",
@@ -1793,7 +2143,13 @@
       "rootId": "cleric",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "exorcist",
@@ -1827,7 +2183,13 @@
       "rootId": "cleric",
       "path": "balanced",
       "advanceSpecialist": "inquisitor",
-      "advanceBalanced": "lightbringer"
+      "advanceBalanced": "lightbringer",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "inquisitor",
@@ -1861,7 +2223,13 @@
       "rootId": "cleric",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "lightbringer",
@@ -1895,7 +2263,13 @@
       "rootId": "cleric",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "monk",
@@ -1929,7 +2303,13 @@
       "rootId": "cleric",
       "path": "balanced",
       "advanceSpecialist": "iron-fist",
-      "advanceBalanced": "warden"
+      "advanceBalanced": "warden",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "iron-fist",
@@ -1963,7 +2343,13 @@
       "rootId": "cleric",
       "path": "specialist",
       "advanceSpecialist": "asura-striker",
-      "advanceBalanced": "zen-master"
+      "advanceBalanced": "zen-master",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "asura-striker",
@@ -1997,7 +2383,13 @@
       "rootId": "cleric",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "zen-master",
@@ -2031,7 +2423,13 @@
       "rootId": "cleric",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "warden",
@@ -2065,7 +2463,13 @@
       "rootId": "cleric",
       "path": "balanced",
       "advanceSpecialist": "aegis-saint",
-      "advanceBalanced": "harmony-keeper"
+      "advanceBalanced": "harmony-keeper",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "aegis-saint",
@@ -2099,7 +2503,13 @@
       "rootId": "cleric",
       "path": "specialist",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     },
     {
       "id": "harmony-keeper",
@@ -2133,7 +2543,13 @@
       "rootId": "cleric",
       "path": "balanced",
       "advanceSpecialist": "",
-      "advanceBalanced": ""
+      "advanceBalanced": "",
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 4
+        }
+      ]
     }
   ],
   "requirements": {

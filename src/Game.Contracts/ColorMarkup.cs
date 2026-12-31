@@ -29,6 +29,17 @@ namespace Game.Core
             scheme.Codes["system"] = "96";
             scheme.Codes["error"] = "91";
             scheme.Codes["bridge"] = "95";
+            scheme.Codes["map.wall"] = "90";
+            scheme.Codes["map.door"] = "33";
+            scheme.Codes["map.self"] = "1;97";
+            scheme.Codes["map.player"] = "95";
+            scheme.Codes["map.monster"] = "91";
+            scheme.Codes["map.npc"] = "96";
+            scheme.Codes["map.chest"] = "92";
+            scheme.Codes["map.stairs"] = "94";
+            scheme.Codes["map.trap"] = "1;91";
+            scheme.Codes["map.effect"] = "93";
+            scheme.Codes["map.magic"] = "95";
             scheme.Codes["reset"] = "0";
             return scheme;
         }
