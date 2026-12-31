@@ -143,7 +143,7 @@ namespace Game.Core
 
         private static readonly Dictionary<string, string> En = new Dictionary<string, string>
         {
-            ["login.banner"] = "========================================\r\n  VzMud  ·  server-authoritative  ·  UTF-8\r\n  A new name creates a character. Password must be at least {0} characters.\r\n  Type help for commands. The client cannot cheat; the server checks every action.\r\n========================================\r\n",
+            ["login.banner"] = "========================================\r\n  VzMud  ·  server-authoritative  ·  UTF-8\r\n  A new name creates a character. Password must be at least {0} characters.\r\n  Type help for commands. Scripting welcome: type help script.\r\n========================================\r\n",
             ["login.name"] = "Character name: ",
             ["login.password"] = "Password: ",
             ["login.failed"] = "Login failed. Connection closed.",
@@ -221,6 +221,11 @@ namespace Game.Core
             ["ok.promptShow"] = "Current prompt: {0} (tokens: %h %H %m %M %x %g %l %r %t | prompt off | prompt default)",
             ["ok.promptOff"] = "Prompt turned off.",
             ["ok.promptSet"] = "Prompt set to: {0}",
+            ["help.script"] = "=== Scripting & JSON API ===\nScripting (TinTin++, Mudlet, Python) is welcome!\n1) Telnet: use 'color off' and 'prompt <HP %h/%H MP %m/%M EXP %x>' for clean triggers.\n2) JSON port (default 4001): send one JSON object per line.\n   Auth: {\"op\":\"login\",\"name\":\"...\",\"password\":\"...\"} or {\"op\":\"token\",\"token\":\"...\"}.\n   Issue/revoke a token in-game with: api | api token | api revoke\n   Commands: {\"op\":\"cmd\",\"text\":\"look\"}  State: {\"op\":\"state\"}\nPython snippet:\n  s=socket.create_connection((host,4001)); f=s.makefile('rwb',0); f.readline()\n  f.write((json.dumps({'op':'token','token':TOK})+'\\n').encode())\n  f.write((json.dumps({'op':'cmd','text':'look'})+'\\n').encode())\nFull spec: docs/PROTOCOL.md (or /docs/protocol on the web port).",
+            ["help.api"] = "=== Scripting & JSON API ===\nScripting (TinTin++, Mudlet, Python) is welcome!\n1) Telnet: use 'color off' and 'prompt <HP %h/%H MP %m/%M EXP %x>' for clean triggers.\n2) JSON port (default 4001): send one JSON object per line.\n   Auth: {\"op\":\"login\",\"name\":\"...\",\"password\":\"...\"} or {\"op\":\"token\",\"token\":\"...\"}.\n   Issue/revoke a token in-game with: api | api token | api revoke\n   Commands: {\"op\":\"cmd\",\"text\":\"look\"}  State: {\"op\":\"state\"}\nPython snippet:\n  s=socket.create_connection((host,4001)); f=s.makefile('rwb',0); f.readline()\n  f.write((json.dumps({'op':'token','token':TOK})+'\\n').encode())\n  f.write((json.dumps({'op':'cmd','text':'look'})+'\\n').encode())\nFull spec: docs/PROTOCOL.md (or /docs/protocol on the web port).",
+            ["ok.apiInfo"] = "JSON API port: {0}. Use 'api token' to issue a token, 'api revoke' to revoke all tokens, or 'help script' for examples.",
+            ["ok.apiToken"] = "JSON API port: {0}. Token (save it now): {1}",
+            ["ok.apiRevoked"] = "All API and web tokens have been revoked.",
             ["ok.eat"] = "You eat {0} and gain ({1}): {2}",
             ["error.notFood"] = "You cannot eat that.",
             ["error.eatSyntax"] = "Usage: eat <food>",
@@ -554,7 +559,7 @@ namespace Game.Core
 
         private static readonly Dictionary<string, string> Zh = new Dictionary<string, string>
         {
-            ["login.banner"] = "========================================\r\n  VzMud  ·  伺服器權威  ·  UTF-8\r\n  新名稱會自動建立角色。密碼至少 {0} 碼。\r\n  輸入 help 查看指令。指令只用英文。禁止客戶端作弊。\r\n========================================\r\n",
+            ["login.banner"] = "========================================\r\n  VzMud  ·  伺服器權威  ·  UTF-8\r\n  新名稱會自動建立角色。密碼至少 {0} 碼。\r\n  輸入 help 查看指令。歡迎使用腳本：輸入 help script 查看說明。\r\n========================================\r\n",
             ["login.name"] = "角色名稱：",
             ["login.password"] = "密碼：",
             ["login.failed"] = "登入失敗，連線結束。",
@@ -632,6 +637,11 @@ namespace Game.Core
             ["ok.promptShow"] = "目前提示列：{0}（可用標記：%h %H %m %M %x %g %l %r %t｜prompt off｜prompt default）",
             ["ok.promptOff"] = "已關閉狀態提示列。",
             ["ok.promptSet"] = "提示列已設為：{0}",
+            ["help.script"] = "=== 腳本與 JSON API ===\n歡迎使用 TinTin++、Mudlet、Python 等腳本連線！\n1) Telnet：可用 'color off' 關閉色碼，並用 'prompt <HP %h/%H MP %m/%M EXP %x>' 設定狀態提示列。\n2) JSON 埠（預設 4001）：每行一筆 JSON。\n   驗證：{\"op\":\"login\",\"name\":\"...\",\"password\":\"...\"} 或 {\"op\":\"token\",\"token\":\"...\"}。\n   遊戲內管理憑證：api | api token | api revoke\n   指令：{\"op\":\"cmd\",\"text\":\"look\"}  狀態：{\"op\":\"state\"}\nPython 範例：\n  s=socket.create_connection((host,4001)); f=s.makefile('rwb',0); f.readline()\n  f.write((json.dumps({'op':'token','token':TOK})+'\\n').encode())\n  f.write((json.dumps({'op':'cmd','text':'look'})+'\\n').encode())\n完整規格見 docs/PROTOCOL.md（或網頁埠 /docs/protocol）。",
+            ["help.api"] = "=== 腳本與 JSON API ===\n歡迎使用 TinTin++、Mudlet、Python 等腳本連線！\n1) Telnet：可用 'color off' 關閉色碼，並用 'prompt <HP %h/%H MP %m/%M EXP %x>' 設定狀態提示列。\n2) JSON 埠（預設 4001）：每行一筆 JSON。\n   驗證：{\"op\":\"login\",\"name\":\"...\",\"password\":\"...\"} 或 {\"op\":\"token\",\"token\":\"...\"}。\n   遊戲內管理憑證：api | api token | api revoke\n   指令：{\"op\":\"cmd\",\"text\":\"look\"}  狀態：{\"op\":\"state\"}\nPython 範例：\n  s=socket.create_connection((host,4001)); f=s.makefile('rwb',0); f.readline()\n  f.write((json.dumps({'op':'token','token':TOK})+'\\n').encode())\n  f.write((json.dumps({'op':'cmd','text':'look'})+'\\n').encode())\n完整規格見 docs/PROTOCOL.md（或網頁埠 /docs/protocol）。",
+            ["ok.apiInfo"] = "JSON API 埠：{0}。輸入 'api token' 取得憑證、'api revoke' 撤銷全部憑證，或 'help script' 查看範例。",
+            ["ok.apiToken"] = "JSON API 埠：{0}。憑證（請立即保存）：{1}",
+            ["ok.apiRevoked"] = "已撤銷所有 API 與網頁憑證。",
             ["ok.eat"] = "你吃下了 {0}，獲得 ({1})：{2}",
             ["error.notFood"] = "這不是可以吃的食物。",
             ["error.eatSyntax"] = "用法：eat <食物>",

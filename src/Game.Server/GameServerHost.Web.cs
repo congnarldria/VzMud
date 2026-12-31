@@ -57,6 +57,15 @@ namespace Game.Server
 
             app.MapGet("/health", () => Results.Ok(new { ok = true, online = OnlineCount }));
 
+            app.MapGet("/docs/protocol", async ctx =>
+            {
+                ctx.Response.ContentType = "text/plain; charset=utf-8";
+                var docPath = Path.Combine(AppContext.BaseDirectory, "docs", "PROTOCOL.md");
+                if (!File.Exists(docPath)) docPath = Path.Combine(Directory.GetCurrentDirectory(), "docs", "PROTOCOL.md");
+                var text = File.Exists(docPath) ? await File.ReadAllTextAsync(docPath) : Loc.T("en", "help.script");
+                await ctx.Response.WriteAsync(text);
+            });
+
             app.Map("/ws", async ctx =>
             {
                 if (!ctx.WebSockets.IsWebSocketRequest)
@@ -322,6 +331,25 @@ namespace Game.Server
                 }
 
                 result.Messages.Add(new GameMessage { Scope = MessageScope.Self, ActorName = client.PlayerName, Text = msg });
+                return true;
+            }
+
+            if (verb == "api")
+            {
+                var sub = parts.Length >= 2 ? parts[1].Trim().ToLowerInvariant() : "";
+                if (sub == "token")
+                {
+                    var tok = _store.IssueWebToken(client.PlayerName);
+                    result.Messages.Add(new GameMessage { Scope = MessageScope.Self, ActorName = client.PlayerName, Text = Loc.F(lang, "ok.apiToken", JsonPort, tok) });
+                    return true;
+                }
+                if (sub == "revoke")
+                {
+                    _store.RevokeWebTokens(client.PlayerName);
+                    result.Messages.Add(new GameMessage { Scope = MessageScope.Self, ActorName = client.PlayerName, Text = Loc.T(lang, "ok.apiRevoked") });
+                    return true;
+                }
+                result.Messages.Add(new GameMessage { Scope = MessageScope.Self, ActorName = client.PlayerName, Text = Loc.F(lang, "ok.apiInfo", JsonPort) });
                 return true;
             }
 

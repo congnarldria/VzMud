@@ -344,6 +344,17 @@ namespace Game.Server
                             var op = doc.RootElement.TryGetProperty("op", out var opEl) ? opEl.GetString() : "";
                             if (client.PlayerName == null)
                             {
+                                if (op == "token")
+                                {
+                                    var tok = doc.RootElement.TryGetProperty("token", out var tokEl) ? tokEl.GetString() ?? "" : "";
+                                    if (!await LoginByTokenAsync(client, tok, remote, ct))
+                                    {
+                                        await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"" + Loc.T("en", "json.loginFailed") + "\"}");
+                                        return;
+                                    }
+                                    continue;
+                                }
+
                                 if (op != "login")
                                 {
                                     await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"" + Loc.T("en", "json.needLogin") + "\"}");

@@ -419,3 +419,21 @@ Forks and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 ## 繁體中文摘要
 
 VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD 風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。戰鬥是即時進行，沒有回合。指令、別名、id、角色名稱（含登入）都不分大小寫。`alias -d <名稱>` 可刪除別名；指向自己或循環的別名會被拒絕。`map` 會顯示目前地圖（城鎮、地城、競技場）上已探索的格子。內容檔在 `content/`，修改後不必重開伺服器。擁有者角色是 `cc`。`config/server.sample.json` 已把管理員、ask 角色與本機信任登入設成 `cc`。從本機 `127.0.0.1` 或 `::1` 連線時，信任名單內的角色不必輸入密碼；區網或外網連線仍要密碼。任何人只要能在這台電腦連到伺服器，就能用信任名稱登入，SSH 轉發這類看起來像本機的通道也一樣。登出、斷線、系統匣結束與重開伺服器後，角色會回到上次的地圖座標；若該格已無效，則回到城鎮廣場。管理員名單也可用 `VZMUD_ADMINS` 或 `--admins`。`ask` 僅限 `VZMUD_BOT_PLAYERS` 或 `--bot-players`。Webhook 密鑰放在 `bridge/webhook.secret`。指令與目標 id 只用英文。顯示語言預設英文，可用 `lang zh-TW` 切換。`color on|off` 開關顏色。修改 `src\Game.Rules` 後執行 `dotnet build src\Game.Rules` 即可熱重載程式，不必重開伺服器；主機、合約或協定變更仍需重開。Windows 可用 `dotnet run --project src\Game.Tray` 以系統匣啟動伺服器。完整授權以根目錄 `LICENSE` 為準。
+
+
+## Phone web client (Android)
+
+The server hosts a zero-build, tap-playable web client on port **8080** by default (`--web-port 8080`, `--web-bind 0.0.0.0`):
+
+- **On the same Wi-Fi (LAN):** open `http://<server-lan-ip>:8080` in Chrome on Android. On Windows, allow inbound TCP 8080 in Windows Defender Firewall for your network profile.
+- **Outside the office / home (recommended):** install **Tailscale** on both the server PC and your Android phone (signed into the same account), then open `http://<tailscale-ip>:8080`. No router port forwarding is needed and only your devices can reach the server.
+- **Passwords:** web sessions **never** skip passwords, even from localhost. Set a password (at least 8 characters) with `password <new-password>` in game. Tick **Remember me** to store an expiring hashed token on your phone, and use `logout all` to revoke all tokens and drop other sessions.
+- **Scripting:** see [`docs/PROTOCOL.md`](docs/PROTOCOL.md) or type `help script` in game.
+
+## Exposing to the internet
+
+Prefer **Tailscale** over opening public ports. If you do expose the web port directly:
+
+1. Use HTTPS: pass `--web-cert <path.pfx>` and `--web-cert-password <pw>` (or env `VZMUD_WEB_CERT_PASSWORD`), or place **Caddy** / Nginx in front for automatic TLS.
+2. Bind telnet/JSON to localhost (`--telnet-bind 127.0.0.1 --json-bind 127.0.0.1`) unless you intentionally expose them, and set `--trust-loopback false` if untrusted local processes share the host.
+3. Built-in protections: per-IP and per-account login rate limiting (`LoginGuard`), per-IP connection cap (`ConnectionGate`), 8-character minimum passwords, message size limit (64 KB), and idle disconnect (15 min).
