@@ -32,7 +32,8 @@ public class TcpPlaythroughTests
         await a.SendAsync("東");
         await a.WaitForAsync("(2,1)");
         await a.SendAsync("東");
-        var battleText = await a.WaitForAsync("fight begins");
+        await a.WaitForAsync("fight begins");
+        var battleText = await a.WaitForAsync("[Combat]");
         Assert.Contains("[Combat]", battleText);
 
         await a.SendAsync("自動");
