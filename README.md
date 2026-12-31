@@ -81,20 +81,33 @@ These changes apply live, with no restart:
 These still need a server restart:
 
 - C# code changes (rebuild, then restart)
-- admin names, bot-player names, webhook URL, content path, and bridge path
+- admin names, bot-player names, trusted-local names, webhook URL, content path, and bridge path
 - ports, combat interval, and the aggro switch
 
 `ask <text>` is allowed only for names in `VZMUD_BOT_PLAYERS` or `--bot-players`, at most once every 5 seconds. The server appends the ask to `bridge/outbox.jsonl` and POSTs it to the webhook. Replies are read from `bridge/inbox.jsonl` and shown as `[VzGame] ...`. Offline replies wait until the next login.
 
-Copy `config/server.sample.json` to `config/server.json` and replace `YourCharacterName` with the real character names. The tray launcher reads the same file. Command-line flags override environment variables, which override `config/server.json`.
+The owner character is `cc`. `config/server.sample.json` already uses that name for admins, bot players, and trusted local login. Copy it to `config/server.json` if you want a private copy. The tray launcher reads the same file. Command-line flags override environment variables, which override `config/server.json`.
 
 | Setting | Config key | Environment | Flag |
 | --- | --- | --- | --- |
 | Admin characters | `admins` | `VZMUD_ADMINS` | `--admins` |
 | Ask characters | `botPlayers` | `VZMUD_BOT_PLAYERS` | `--bot-players` |
+| Trusted local characters | `localTrusted` | `VZMUD_LOCAL_TRUSTED` | `--local-trusted` |
 | Webhook URL | `botWebhook` | `VZMUD_BOT_WEBHOOK` | `--bot-webhook` |
 | Content folder | `contentDir` | `VZMUD_CONTENT` | `--content` |
 | Bridge folder | `bridgeDir` | `VZMUD_BRIDGE_DIR` | `--bridge-dir` |
+
+## Local passwordless login
+
+If a telnet or JSON connection comes from loopback (`127.0.0.1` or `::1`) and the character name is in `localTrusted`, the server logs in without asking for a password. It creates the character when the name is new. If exactly one trusted-local name is configured, a loopback client can press Enter at the name prompt to log in as that character. These logins are written to the server log.
+
+Any connection that is not loopback still asks for the password, including a LAN or internet login as `cc`.
+
+This is a local convenience, not a network login. Anyone who can open a TCP connection to the server on this same machine can enter as a trusted name. That includes another local user, a local program, and a tunnel that makes a remote client look like loopback, such as SSH port forwarding. Do not treat trusted-local login as protection on a shared computer, and do not forward the game port through a loopback tunnel unless you accept that risk. Keep a real password on the character if you also play from another machine.
+
+## Last position
+
+On logout, disconnect, tray Exit, server stop, and during periodic saves, the server stores each character's map id, `x,y`, and facing. The next login puts the character back on that same town, arena, or dungeon tile. If the saved map or tile is missing or not walkable, the character returns to the town square.
 
 The webhook secret is the trimmed contents of `bridge/webhook.secret`. That file is not committed. Without it, `ask` still writes the outbox and tells the player the bridge is not configured.
 
@@ -343,6 +356,8 @@ Coverage includes:
 - Hot reload of valid and invalid content files
 - Builder commands writing content files
 - Bridge HMAC signatures, inbox delivery, offline queue, and partial lines
+- Loopback trusted login versus LAN password login
+- Last map tile restore across logout and server restart, with town fallback
 
 ## Not in this milestone
 
@@ -365,4 +380,4 @@ Forks and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## 繁體中文摘要
 
-VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD 風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。戰鬥是即時進行，沒有回合。指令、別名、id、角色名稱（含登入）都不分大小寫。`alias -d <名稱>` 可刪除別名；指向自己或循環的別名會被拒絕。`map` 會顯示目前地圖（城鎮、地城、競技場）上已探索的格子。內容檔在 `content/`，修改後不必重開伺服器。請把 `config/server.sample.json` 複製成 `config/server.json`，並把 `YourCharacterName` 改成實際角色名。管理員名單也可用 `VZMUD_ADMINS` 或 `--admins`。`ask` 僅限 `VZMUD_BOT_PLAYERS` 或 `--bot-players`。Webhook 密鑰放在 `bridge/webhook.secret`。C# 程式變更仍需重新建置並重開伺服器。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。Windows 可用 `dotnet run --project src\Game.Tray` 以系統匣啟動伺服器。完整授權以根目錄 `LICENSE` 為準。
+VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD 風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。戰鬥是即時進行，沒有回合。指令、別名、id、角色名稱（含登入）都不分大小寫。`alias -d <名稱>` 可刪除別名；指向自己或循環的別名會被拒絕。`map` 會顯示目前地圖（城鎮、地城、競技場）上已探索的格子。內容檔在 `content/`，修改後不必重開伺服器。擁有者角色是 `cc`。`config/server.sample.json` 已把管理員、ask 角色與本機信任登入設成 `cc`。從本機 `127.0.0.1` 或 `::1` 連線時，信任名單內的角色不必輸入密碼；區網或外網連線仍要密碼。任何人只要能在這台電腦連到伺服器，就能用信任名稱登入，SSH 轉發這類看起來像本機的通道也一樣。登出、斷線、系統匣結束與重開伺服器後，角色會回到上次的地圖座標；若該格已無效，則回到城鎮廣場。管理員名單也可用 `VZMUD_ADMINS` 或 `--admins`。`ask` 僅限 `VZMUD_BOT_PLAYERS` 或 `--bot-players`。Webhook 密鑰放在 `bridge/webhook.secret`。C# 程式變更仍需重新建置並重開伺服器。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。Windows 可用 `dotnet run --project src\Game.Tray` 以系統匣啟動伺服器。完整授權以根目錄 `LICENSE` 為準。

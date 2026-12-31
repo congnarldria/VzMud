@@ -79,6 +79,7 @@ namespace Game.Core
                 }
 
                 ClampCharacter(character);
+                RestoreLastPosition(character);
                 var state = existing ?? new PlayerState();
                 state.Character = character;
                 state.Online = true;
@@ -254,6 +255,7 @@ namespace Game.Core
 
                 PersistExplored(p);
                 SyncBattleHp(p);
+                p.Character.MapId = CurrentMapId(p);
                 return p.Character;
             }
         }
@@ -714,6 +716,85 @@ namespace Game.Core
 
             if (c.Weapon != null) LootGenerator.ClampToDepth(c.Weapon);
             if (c.Armor != null) LootGenerator.ClampToDepth(c.Armor);
+            if (!Enum.IsDefined(typeof(Direction), c.Facing))
+            {
+                c.Facing = Direction.North;
+            }
+        }
+
+        /// <summary>Put a returning character on the saved map tile, or town square if that place is gone.</summary>
+        private void RestoreLastPosition(Character c)
+        {
+            var savedMapId = (c.MapId ?? "").Trim();
+            var mapId = savedMapId;
+            if (mapId.Length == 0)
+            {
+                if (c.Area == AreaKind.Dungeon)
+                {
+                    mapId = MapIds.Dungeon(1);
+                }
+                else if (c.TownRoom == TownRoom.Arena)
+                {
+                    mapId = MapIds.Arena;
+                }
+                else
+                {
+                    mapId = MapIds.Town;
+                }
+            }
+
+            if (string.Equals(mapId, MapIds.Dungeon(1), StringComparison.OrdinalIgnoreCase) && Map.Walkable(c.X, c.Y))
+            {
+                c.Area = AreaKind.Dungeon;
+                c.MapId = MapIds.Dungeon(1);
+                return;
+            }
+
+            if (string.Equals(mapId, MapIds.Arena, StringComparison.OrdinalIgnoreCase))
+            {
+                c.Area = AreaKind.Town;
+                c.TownRoom = TownRoom.Arena;
+                if (!Arena.InBounds(c.X, c.Y) || !Arena[c.X, c.Y].Walkable)
+                {
+                    c.X = Arena.StartX;
+                    c.Y = Arena.StartY;
+                }
+
+                c.MapId = MapIds.Arena;
+                return;
+            }
+
+            if (string.Equals(mapId, MapIds.Town, StringComparison.OrdinalIgnoreCase))
+            {
+                TownRoom room;
+                if (savedMapId.Length > 0 && TryTownRoomAt(c.X, c.Y, out room))
+                {
+                    c.Area = AreaKind.Town;
+                    c.TownRoom = room;
+                    c.MapId = MapIds.Town;
+                    return;
+                }
+
+                if (c.TownRoom == TownRoom.Square || c.TownRoom == TownRoom.Tavern ||
+                    c.TownRoom == TownRoom.DungeonGate)
+                {
+                    c.Area = AreaKind.Town;
+                    PlaceTownCoordinates(c);
+                    c.MapId = MapIds.Town;
+                    return;
+                }
+            }
+
+            SendToTownSquare(c);
+        }
+
+        private void SendToTownSquare(Character c)
+        {
+            c.Area = AreaKind.Town;
+            c.TownRoom = TownRoom.Square;
+            c.Facing = Direction.North;
+            PlaceTownCoordinates(c);
+            c.MapId = MapIds.Town;
         }
 
         private static void PersistExplored(PlayerState player)

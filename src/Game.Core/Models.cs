@@ -80,6 +80,8 @@ namespace Game.Core
         public Item? Armor { get; set; }
         public AreaKind Area { get; set; } = AreaKind.Town;
         public TownRoom TownRoom { get; set; } = TownRoom.Square;
+        /// <summary>Last map id, for example town, arena, or dungeon:1.</summary>
+        public string MapId { get; set; } = "";
         public int X { get; set; } = 1;
         public int Y { get; set; } = 1;
         public Direction Facing { get; set; } = Direction.North;

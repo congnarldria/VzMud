@@ -26,6 +26,7 @@ namespace Game.Server
         };
 
         private readonly ServerLaunchOptions? _launch;
+        private readonly HashSet<string> _localTrusted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private ContentWatcher? _contentWatcher;
         private BridgeService? _bridge;
 
@@ -43,6 +44,11 @@ namespace Game.Server
             var model = Environment.GetEnvironmentVariable("MUD_AI_MODEL");
             var ai = new AiByokDecisionProvider(http, key, baseUrl, model);
             _world.AiProvider = new FallbackDecisionProvider(ai, new LocalAutoDecisionProvider());
+
+            if (launch != null)
+            {
+                foreach (var name in launch.LocalTrusted) _localTrusted.Add(name);
+            }
 
             if (launch != null && launch.EnableLiveServices)
             {
@@ -117,11 +123,12 @@ namespace Game.Server
                     break;
                 }
 
-                _ = Task.Run(() => json ? HandleJsonAsync(tcp, ct) : HandleTelnetAsync(tcp, ct), ct);
+                var remote = (tcp.Client.RemoteEndPoint as IPEndPoint)?.Address;
+                _ = Task.Run(() => json ? HandleJsonAsync(tcp, remote, ct) : HandleTelnetAsync(tcp, remote, ct), ct);
             }
         }
 
-        private async Task HandleTelnetAsync(TcpClient tcp, CancellationToken ct)
+        private async Task HandleTelnetAsync(TcpClient tcp, IPAddress? remote, CancellationToken ct)
         {
             using (tcp)
             {
@@ -136,11 +143,24 @@ namespace Game.Server
                     await telnet.WriteAsync(Loc.T("en", "login.banner"), ct);
                     var name = await PromptAsync(telnet, Loc.T("en", "login.name"), true, ct);
                     if (name == null) return;
-                    var password = await PromptAsync(telnet, Loc.T("en", "login.password"), false, ct);
-                    if (password == null) return;
+                    name = name.Trim();
+                    if (name.Length == 0 && LocalLogin.IsLoopback(remote) && _localTrusted.Count == 1)
+                    {
+                        name = _localTrusted.First();
+                    }
+
+                    var trustedLocal = LocalLogin.CanSkipPassword(remote, name, _localTrusted);
+                    var password = "";
+                    if (!trustedLocal)
+                    {
+                        var entered = await PromptAsync(telnet, Loc.T("en", "login.password"), false, ct);
+                        if (entered == null) return;
+                        password = entered;
+                    }
+
                     await telnet.WriteAsync("\r\n", ct);
 
-                    if (!await LoginAsync(client, name.Trim(), password, ct))
+                    if (!await LoginAsync(client, name, password, trustedLocal, remote, ct))
                     {
                         await telnet.WriteAsync(Loc.T("en", "login.failed") + "\r\n", ct);
                         return;
@@ -168,7 +188,7 @@ namespace Game.Server
             }
         }
 
-        private async Task HandleJsonAsync(TcpClient tcp, CancellationToken ct)
+        private async Task HandleJsonAsync(TcpClient tcp, IPAddress? remote, CancellationToken ct)
         {
             using (tcp)
             {
@@ -208,8 +228,11 @@ namespace Game.Server
                                 }
 
                                 var name = doc.RootElement.GetProperty("name").GetString() ?? "";
-                                var password = doc.RootElement.GetProperty("password").GetString() ?? "";
-                                if (!await LoginAsync(client, name, password, ct))
+                                var password = doc.RootElement.TryGetProperty("password", out var passwordEl)
+                                    ? passwordEl.GetString() ?? ""
+                                    : "";
+                                var trustedLocal = LocalLogin.CanSkipPassword(remote, name, _localTrusted);
+                                if (!await LoginAsync(client, name, password, trustedLocal, remote, ct))
                                 {
                                     await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"" + Loc.T("en", "json.loginFailed") + "\"}");
                                     return;
@@ -245,14 +268,22 @@ namespace Game.Server
             }
         }
 
-        private async Task<bool> LoginAsync(ConnectedClient client, string name, string password, CancellationToken ct)
+        private async Task<bool> LoginAsync(ConnectedClient client, string name, string password, bool trustedLocal, IPAddress? remote, CancellationToken ct)
         {
             Character character;
             string message;
-            if (!_store.TryLoginOrRegister(name, password, out character, out message))
+            var ok = trustedLocal
+                ? _store.TryTrustedLocalLogin(name, out character, out message)
+                : _store.TryLoginOrRegister(name, password, out character, out message);
+            if (!ok)
             {
                 await SendToAsync(client, message, ct);
                 return false;
+            }
+
+            if (trustedLocal)
+            {
+                Console.WriteLine("Trusted local login: " + character.Name + " from " + (remote?.ToString() ?? "unknown") + ".");
             }
 
             var join = _world.Join(character);

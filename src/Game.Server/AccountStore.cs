@@ -84,6 +84,57 @@ namespace Game.Server
             }
         }
 
+        /// <summary>Load or create a trusted local character without checking a password.</summary>
+        public bool TryTrustedLocalLogin(string name, out Character character, out string message)
+        {
+            character = new Character();
+            message = "";
+            if (!IsValidName(name))
+            {
+                message = Loc.T("en", "login.badName");
+                return false;
+            }
+
+            lock (_sync)
+            {
+                var path = FindAccountPath(name);
+                if (path == null)
+                {
+                    PasswordHasher.Hash(Guid.NewGuid().ToString("N"), out var salt, out var hash);
+                    var created = Character.CreateNew(name.Trim());
+                    path = PathFor(name);
+                    var record = new AccountRecord
+                    {
+                        Name = name.Trim(),
+                        Salt = salt,
+                        PasswordHash = hash,
+                        Character = created
+                    };
+                    Write(path, record);
+                    character = created;
+                    message = Loc.T("en", "login.created");
+                    return true;
+                }
+
+                var loaded = Read(path);
+                if (loaded == null)
+                {
+                    message = Loc.T("en", "login.wrongPassword");
+                    return false;
+                }
+
+                character = loaded.Character ?? Character.CreateNew(loaded.Name);
+                character.Name = loaded.Name;
+                if (string.IsNullOrWhiteSpace(character.Lang))
+                {
+                    character.Lang = "en";
+                }
+
+                message = Loc.T(character.Lang, "login.ok");
+                return true;
+            }
+        }
+
         public void SaveCharacter(Character character)
         {
             lock (_sync)

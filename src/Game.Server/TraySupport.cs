@@ -17,6 +17,7 @@ namespace Game.Server
         public string BotWebhook { get; set; } = DefaultBotWebhook;
         public List<string> Admins { get; set; } = new List<string>();
         public List<string> BotPlayers { get; set; } = new List<string>();
+        public List<string> LocalTrusted { get; set; } = new List<string>();
         public bool EnableLiveServices { get; set; }
 
         public const string DefaultBotWebhook = "https://api2.cursor.sh/automations/webhook/c6b522ce-421d-5cfd-a100-d7141cfaf896";
@@ -58,6 +59,7 @@ namespace Game.Server
                 else if (args[i] == "--bot-webhook" && i + 1 < args.Length) options.BotWebhook = args[++i];
                 else if (args[i] == "--admins" && i + 1 < args.Length) options.Admins = SplitNames(args[++i]);
                 else if (args[i] == "--bot-players" && i + 1 < args.Length) options.BotPlayers = SplitNames(args[++i]);
+                else if (args[i] == "--local-trusted" && i + 1 < args.Length) options.LocalTrusted = SplitNames(args[++i]);
             }
 
             if (string.IsNullOrWhiteSpace(options.ContentDir))
@@ -107,6 +109,12 @@ namespace Game.Server
                 options.BotPlayers = SplitNames(bots);
             }
 
+            var trusted = Environment.GetEnvironmentVariable("VZMUD_LOCAL_TRUSTED");
+            if (!string.IsNullOrWhiteSpace(trusted))
+            {
+                options.LocalTrusted = SplitNames(trusted);
+            }
+
             var webhook = Environment.GetEnvironmentVariable("VZMUD_BOT_WEBHOOK");
             if (!string.IsNullOrWhiteSpace(webhook))
             {
@@ -147,6 +155,7 @@ namespace Game.Server
 
                 if (cfg.Admins != null && cfg.Admins.Count > 0) options.Admins = cfg.Admins;
                 if (cfg.BotPlayers != null && cfg.BotPlayers.Count > 0) options.BotPlayers = cfg.BotPlayers;
+                if (cfg.LocalTrusted != null && cfg.LocalTrusted.Count > 0) options.LocalTrusted = cfg.LocalTrusted;
                 if (!string.IsNullOrWhiteSpace(cfg.BotWebhook)) options.BotWebhook = cfg.BotWebhook.Trim();
                 if (!string.IsNullOrWhiteSpace(cfg.ContentDir)) options.ContentDir = cfg.ContentDir.Trim();
                 if (!string.IsNullOrWhiteSpace(cfg.BridgeDir)) options.BridgeDir = cfg.BridgeDir.Trim();
@@ -195,6 +204,7 @@ namespace Game.Server
         {
             public List<string>? Admins { get; set; }
             public List<string>? BotPlayers { get; set; }
+            public List<string>? LocalTrusted { get; set; }
             public string? BotWebhook { get; set; }
             public string? ContentDir { get; set; }
             public string? BridgeDir { get; set; }
