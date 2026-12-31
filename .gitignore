@@ -10,3 +10,5 @@ logs/
 bridge/
 config/server.json
 .idea/
+# Private secret game data overlay (cloned from private repo)
+content-private/

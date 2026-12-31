@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Game.Core;
 
 namespace Game.Server
@@ -16,13 +17,54 @@ namespace Game.Server
 
         private static readonly Encoding Utf8 = new UTF8Encoding(false);
 
-        public ContentFolderStore(string dir)
+        public ContentFolderStore(string dir, string? privateDir = null)
         {
             Dir = dir;
+            PrivateDir = string.IsNullOrWhiteSpace(privateDir) ? "" : privateDir;
             Directory.CreateDirectory(dir);
         }
 
         public string Dir { get; }
+        public string PrivateDir { get; }
+
+        private string? ReadMergedJson(string name)
+        {
+            var pubPath = Path.Combine(Dir, name);
+            var privPath = !string.IsNullOrWhiteSpace(PrivateDir) ? Path.Combine(PrivateDir, name) : "";
+            var hasPub = File.Exists(pubPath);
+            var hasPriv = !string.IsNullOrWhiteSpace(privPath) && File.Exists(privPath);
+            if (!hasPub && !hasPriv) return null;
+            if (!hasPriv) return File.ReadAllText(pubPath, Utf8);
+            if (!hasPub) return File.ReadAllText(privPath, Utf8);
+
+            var pubNode = JsonNode.Parse(File.ReadAllText(pubPath, Utf8));
+            var privNode = JsonNode.Parse(File.ReadAllText(privPath, Utf8));
+            if (pubNode is JsonObject pubObj && privNode is JsonObject privObj)
+            {
+                MergeJsonObject(pubObj, privObj);
+                return pubObj.ToJsonString(JsonOptions);
+            }
+            return File.ReadAllText(privPath, Utf8);
+        }
+
+        private static void MergeJsonObject(JsonObject target, JsonObject overlay)
+        {
+            foreach (var kv in overlay)
+            {
+                if (kv.Value == null)
+                {
+                    target[kv.Key] = null;
+                }
+                else if (kv.Value is JsonObject overObj && target[kv.Key] is JsonObject targObj)
+                {
+                    MergeJsonObject(targObj, overObj);
+                }
+                else
+                {
+                    target[kv.Key] = kv.Value.DeepClone();
+                }
+            }
+        }
 
         public ContentPack Load()
         {
@@ -133,19 +175,26 @@ namespace Game.Server
 
             var parts = Directory.GetFiles(Dir, "*.json")
                 .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
-                .Select(f => Path.GetFileName(f) + ":" + File.GetLastWriteTimeUtc(f).Ticks + ":" + new FileInfo(f).Length);
+                .Select(f => Path.GetFileName(f) + ":" + File.GetLastWriteTimeUtc(f).Ticks + ":" + new FileInfo(f).Length)
+                .ToList();
+            if (!string.IsNullOrWhiteSpace(PrivateDir) && Directory.Exists(PrivateDir))
+            {
+                parts.AddRange(Directory.GetFiles(PrivateDir, "*.json")
+                    .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                    .Select(f => "priv/" + Path.GetFileName(f) + ":" + File.GetLastWriteTimeUtc(f).Ticks + ":" + new FileInfo(f).Length));
+            }
             return string.Join("|", parts);
         }
 
         private T ReadCatalog<T>(string name, Func<T> fallback)
         {
-            var path = Path.Combine(Dir, name);
-            if (!File.Exists(path))
+            var json = ReadMergedJson(name);
+            if (json == null)
             {
                 return fallback();
             }
 
-            var value = JsonSerializer.Deserialize<T>(File.ReadAllText(path, Utf8), JsonOptions);
+            var value = JsonSerializer.Deserialize<T>(json, JsonOptions);
             if (value == null)
             {
                 throw new InvalidOperationException(name + " is empty or invalid.");
@@ -164,13 +213,11 @@ namespace Game.Server
 
         private T ReadList<T>(string name) where T : new()
         {
-            var path = Path.Combine(Dir, name);
-            if (!File.Exists(path))
+            var json = ReadMergedJson(name);
+            if (json == null)
             {
                 return new T();
             }
-
-            var json = File.ReadAllText(path, Utf8);
             var value = JsonSerializer.Deserialize<T>(json, JsonOptions);
             if (value == null)
             {
@@ -182,13 +229,13 @@ namespace Game.Server
 
         private WorldSettings ReadWorld()
         {
-            var path = Path.Combine(Dir, "world.json");
-            if (!File.Exists(path))
+            var json = ReadMergedJson("world.json");
+            if (json == null)
             {
                 return new WorldSettings();
             }
 
-            var settings = JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(path, Utf8), JsonOptions);
+            var settings = JsonSerializer.Deserialize<WorldSettings>(json, JsonOptions);
             if (settings == null)
             {
                 throw new InvalidOperationException("world.json is empty or invalid.");

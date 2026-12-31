@@ -29,6 +29,7 @@ namespace Game.Server
         public bool Aggro { get; set; }
         public string LogPath { get; set; } = DefaultLogPath();
         public string ContentDir { get; set; } = "";
+        public string PrivateContentDir { get; set; } = "content-private";
         public string BridgeDir { get; set; } = "";
         public string BotWebhook { get; set; } = DefaultBotWebhook;
         public List<string> Admins { get; set; } = new List<string>();

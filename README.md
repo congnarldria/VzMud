@@ -437,3 +437,11 @@ Prefer **Tailscale** over opening public ports. If you do expose the web port di
 1. Use HTTPS: pass `--web-cert <path.pfx>` and `--web-cert-password <pw>` (or env `VZMUD_WEB_CERT_PASSWORD`), or place **Caddy** / Nginx in front for automatic TLS.
 2. Bind telnet/JSON to localhost (`--telnet-bind 127.0.0.1 --json-bind 127.0.0.1`) unless you intentionally expose them, and set `--trust-loopback false` if untrusted local processes share the host.
 3. Built-in protections: per-IP and per-account login rate limiting (`LoginGuard`), per-IP connection cap (`ConnectionGate`), 8-character minimum passwords, message size limit (64 KB), and idle disconnect (15 min).
+
+## Private Content Overlay (Secret Game Data)
+
+The public `content/` directory ships with sample values so the server builds, runs, and passes all tests out of the box. Production secret tables live in a separate owner-only private repository overlaid at runtime from `content-private/` (configured via `privateContentDir`, default `content-private`, with hot reload).
+
+```bash
+git clone https://github.com/congnarldria/VzMud-secrets.git content-private
+```
