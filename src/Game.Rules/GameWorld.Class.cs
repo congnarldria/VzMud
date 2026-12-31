@@ -356,6 +356,12 @@ namespace Game.Core
 
         private void ApplyDeath(CommandResult result, PlayerState player)
         {
+            if (IsGod(player))
+            {
+                RestoreGod(player);
+                return;
+            }
+
             var catalog = ClassCatalogLive.Current;
             CharacterStats.Ensure(player.Character);
             var lost = catalog.LevelsLostOnDeath(player.Character.Level);

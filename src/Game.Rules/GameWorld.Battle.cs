@@ -316,6 +316,7 @@ namespace Game.Core
             battle.Units.Remove(unit);
             player.BattleId = null;
             player.Character.Hp = Math.Max(1, unit.Hp);
+            RestoreGod(player);
             result.Add(player.Name, Loc.T(Lang(player), "ok.fleeOk"));
             BroadcastBattleLocalized(result, battle, "ok.fleeOther", player.Name);
 
@@ -336,6 +337,7 @@ namespace Game.Core
 
         private void SettleAfterLeave(CommandResult result, BattleState battle)
         {
+            RestoreBattleGods(battle);
             var partyLiving = battle.Units.Any(u => u.Alive && u.Side == BattleSide.Party);
             var foeLiving = battle.Units.Any(u => u.Alive && u.Side == BattleSide.Foe);
             var partyDead = battle.Units.Any(u => !u.Alive && u.Side == BattleSide.Party);
@@ -425,7 +427,9 @@ namespace Game.Core
                 TickSpatialRifts(result);
                 TickCrowdReinforcement(result);
                 TickWorldUnlocked(result);
+                RestoreAllGods();
                 TickCombatUnlocked(result);
+                RestoreAllGods();
                 return result;
             }
         }
@@ -441,11 +445,17 @@ namespace Game.Core
                     continue;
                 }
 
+                RestoreBattleGods(battle);
                 foreach (var ticking in battle.Units)
                 {
                     var hp = ticking.Hp;
                     EffectRuntime.TickStatuses(ticking.Statuses, now, ref hp, ticking.MaxHp);
+                    if (hp < ticking.Hp)
+                    {
+                        RecordBattleDamage(result, battle, ticking.Hp - hp);
+                    }
                     ticking.Hp = hp;
+                    RestoreGodUnit(ticking);
                     if (ticking.OwnerPlayerName != null)
                     {
                         var owner = Find(ticking.OwnerPlayerName);
@@ -473,6 +483,7 @@ namespace Game.Core
 
                     BroadcastAttack(result, battle, unit, target);
                     unit.NextAttackMs = now + EffectRuntime.AttackIntervalMs(unit, CombatIntervalMs);
+                    RestoreBattleGods(battle);
                     SyncCombatHp(battle);
                     BattleEngine.CheckEnd(battle);
                     if (battle.Phase == BattlePhase.Ended)
@@ -502,11 +513,21 @@ namespace Game.Core
             attacker.Atk = EffectRuntime.EffectiveAtk(attacker, attackerPlayer != null ? attackerPlayer.Character : null);
             defender.Def = EffectRuntime.EffectiveDef(defender, defenderPlayer != null ? defenderPlayer.Character : null);
 
+            RestoreGodUnit(attacker);
+            RestoreGodUnit(defender);
+
             var dodgeCtx = SkillContextFor(defender, defenderPlayer, attacker);
             if (SkillEngine.RunTrigger(defender.Skills, "onHurt", dodgeCtx) > 0 && dodgeCtx.Dodged)
             {
+                var dodgeDefenderHp = defender.Hp;
+                var dodgeAttackerHp = attacker.Hp;
                 ApplySkillContext(defender, defenderPlayer, dodgeCtx);
-            attacker.Hp = Math.Max(0, dodgeCtx.TargetHp);
+                attacker.Hp = Math.Max(0, dodgeCtx.TargetHp);
+                RecordBattleDamage(result, battle,
+                    Math.Max(0, dodgeDefenderHp - Math.Max(0, Math.Min(defender.MaxHp, dodgeCtx.Hp))) +
+                    Math.Max(0, dodgeAttackerHp - attacker.Hp));
+                RestoreGodUnit(defender);
+                RestoreGodUnit(attacker);
                 foreach (var name in CombatViewers(battle))
                 {
                     var viewer = Find(name);
@@ -517,9 +538,21 @@ namespace Game.Core
             }
 
             var before = defender.Hp;
-            BattleEngine.ResolveAttack(battle, attacker, defender, "en");
-            var dmg = Math.Max(0, before - defender.Hp);
+            var defenderGod = IsGodUnit(defender);
+            BattleEngine.ResolveAttack(battle, attacker, defender, "en", defenderGod, out var dealt);
+            // Preserve the displayed hit amount while recording the full incoming damage to a god player.
+            var dmg = defenderGod ? Math.Min(Math.Max(0, before), dealt) : dealt;
+            RecordBattleDamage(result, battle, dealt);
+
+            var defenderBeforeExtra = defender.Hp;
+            var attackerBeforeExtra = attacker.Hp;
             var extra = EffectRuntime.ApplyOnHit(attacker, defender, attackerPlayer != null ? attackerPlayer.Character : null, ref dmg);
+            RecordBattleDamage(result, battle,
+                Math.Max(0, defenderBeforeExtra - defender.Hp) +
+                (ReferenceEquals(attacker, defender) ? 0 : Math.Max(0, attackerBeforeExtra - attacker.Hp)));
+            RestoreGodUnit(defender);
+            RestoreGodUnit(attacker);
+
             var critBonus = 0;
             if (attackerPlayer != null && attackerPlayer.Character.Weapon != null)
             {
@@ -530,22 +563,27 @@ namespace Game.Core
             if (crit && defender.Alive)
             {
                 var bonus = Math.Max(1, dmg / 2);
+                var defenderBeforeCrit = defender.Hp;
                 defender.Hp = Math.Max(0, defender.Hp - bonus);
                 dmg += bonus;
+                RecordBattleDamage(result, battle, defenderGod ? bonus : Math.Max(0, defenderBeforeCrit - defender.Hp));
+                RestoreGodUnit(defender);
             }
 
-            PulseCombatSkills(result, attacker, attackerPlayer, defender, "onHit");
-            PulseCombatSkills(result, defender, defenderPlayer, attacker, "onHurt");
+            PulseCombatSkills(result, battle, attacker, attackerPlayer, defender, "onHit");
+            PulseCombatSkills(result, battle, defender, defenderPlayer, attacker, "onHurt");
             if (crit)
             {
-                PulseCombatSkills(result, attacker, attackerPlayer, defender, "onCrit");
+                PulseCombatSkills(result, battle, attacker, attackerPlayer, defender, "onCrit");
             }
 
+            RestoreBattleGods(battle);
             if (!defender.Alive)
             {
-                PulseCombatSkills(result, attacker, attackerPlayer, defender, "onKill");
+                PulseCombatSkills(result, battle, attacker, attackerPlayer, defender, "onKill");
             }
 
+            RestoreBattleGods(battle);
             BattleEngine.CheckEnd(battle);
             foreach (var name in CombatViewers(battle))
             {
@@ -575,7 +613,7 @@ namespace Game.Core
             }
         }
 
-        private void PulseCombatSkills(CommandResult result, BattleUnit unit, PlayerState? player, BattleUnit other, string trigger)
+        private void PulseCombatSkills(CommandResult result, BattleState battle, BattleUnit unit, PlayerState? player, BattleUnit other, string trigger)
         {
             var ctx = SkillContextFor(unit, player, other);
             if (SkillEngine.RunTrigger(unit.Skills, trigger, ctx) <= 0)
@@ -583,12 +621,19 @@ namespace Game.Core
                 return;
             }
 
+            var unitBefore = unit.Hp;
             ApplySkillContext(unit, player, ctx);
+            var damage = Math.Max(0, unitBefore - Math.Max(0, Math.Min(unit.MaxHp, ctx.Hp)));
             if (other != null)
             {
+                var otherBefore = other.Hp;
                 other.Hp = Math.Max(0, ctx.TargetHp);
+                damage += Math.Max(0, otherBefore - other.Hp);
             }
 
+            RecordBattleDamage(result, battle, damage);
+            RestoreGodUnit(unit);
+            RestoreGodUnit(other);
             if (player != null && !string.IsNullOrWhiteSpace(ctx.Log.ToString()))
             {
                 result.Add(player.Name, Loc.F(Lang(player), "ok.skill", ctx.Log.ToString().Trim()));
@@ -611,7 +656,7 @@ namespace Game.Core
             };
         }
 
-        private static void ApplySkillContext(BattleUnit unit, PlayerState? player, SkillContext ctx)
+        private void ApplySkillContext(BattleUnit unit, PlayerState? player, SkillContext ctx)
         {
             unit.Hp = Math.Max(0, Math.Min(unit.MaxHp, ctx.Hp));
             if (ctx.TargetHp >= 0)
@@ -628,10 +673,36 @@ namespace Game.Core
                 player.Character.Exp = Math.Max(0, ctx.Xp);
                 player.Character.Statuses = ctx.Statuses;
             }
+
+            RestoreGodUnit(unit);
         }
 
         private void FinishBattle(CommandResult result, BattleState battle)
         {
+            RestoreBattleGods(battle);
+            var gods = battle.Units.Where(IsGodUnit).ToList();
+            if (gods.Count > 0)
+            {
+                var partyAlive = battle.Units.Any(u => u.Alive && u.Side == BattleSide.Party);
+                var foeAlive = battle.Units.Any(u => u.Alive && u.Side == BattleSide.Foe);
+                if (partyAlive && foeAlive)
+                {
+                    // A god player cannot lose while their side is still alive.
+                    battle.Phase = BattlePhase.Fighting;
+                    battle.WinnerSide = null;
+                    return;
+                }
+
+                if (partyAlive && gods.Any(u => u.Side == BattleSide.Party))
+                {
+                    battle.WinnerSide = "party";
+                }
+                else if (foeAlive && gods.Any(u => u.Side == BattleSide.Foe))
+                {
+                    battle.WinnerSide = "foe";
+                }
+            }
+
             var partyWon = battle.WinnerSide == "party";
             var fledOrGone = battle.WinnerSide == null;
             foreach (var unit in battle.Units.Where(u => !u.IsMonster && u.OwnerPlayerName != null))
@@ -697,6 +768,11 @@ namespace Game.Core
                     {
                         var p = Find(name);
                         if (p == null) continue;
+                        if (IsGod(p))
+                        {
+                            RestoreGod(p);
+                            continue;
+                        }
                         p.Character.Area = AreaKind.Town;
                         p.Character.TownRoom = TownRoom.Tavern;
                         SyncMapPosition(p);
@@ -721,6 +797,41 @@ namespace Game.Core
 
             var battle = _state.Battles[player.BattleId];
             var unit = battle.FindUnit(player.Name);
+            if (IsGod(player))
+            {
+                // Leaving a battle must not kill or penalize a god player.
+                if (unit != null)
+                {
+                    battle.Units.Remove(unit);
+                }
+                battle.PartyNames.RemoveAll(n => string.Equals(n, player.Name, StringComparison.OrdinalIgnoreCase));
+                battle.FoePlayerNames.RemoveAll(n => string.Equals(n, player.Name, StringComparison.OrdinalIgnoreCase));
+                player.BattleId = null;
+                RestoreGod(player);
+                BroadcastBattle(result, battle, Loc.F("en", "ok.forfeit", player.Name));
+
+                var partyAlive = battle.Units.Any(u => u.Alive && u.Side == BattleSide.Party);
+                var foeAlive = battle.Units.Any(u => u.Alive && u.Side == BattleSide.Foe);
+                if (partyAlive && foeAlive)
+                {
+                    return;
+                }
+
+                if (!partyAlive && !battle.Units.Any(u => u.Side == BattleSide.Party && !u.Alive) &&
+                    battle.PartyNames.Count == 0)
+                {
+                    DissolveBattle(result, battle);
+                    return;
+                }
+
+                BattleEngine.CheckEnd(battle);
+                if (battle.Phase == BattlePhase.Ended)
+                {
+                    FinishBattle(result, battle);
+                }
+                return;
+            }
+
             if (unit != null)
             {
                 unit.Hp = 0;
@@ -804,6 +915,12 @@ namespace Game.Core
             var unit = _state.Battles[player.BattleId].FindUnit(player.Name);
             if (unit != null)
             {
+                if (IsGodUnit(unit))
+                {
+                    RestoreGodUnit(unit);
+                    return;
+                }
+
                 player.Character.Hp = Math.Max(0, unit.Hp);
                 if (player.Character.Hp < 1 && unit.Alive)
                 {
@@ -819,7 +936,14 @@ namespace Game.Core
                 var p = Find(unit.OwnerPlayerName!);
                 if (p != null)
                 {
-                    p.Character.Hp = Math.Max(0, unit.Hp);
+                    if (IsGodUnit(unit))
+                    {
+                        RestoreGodUnit(unit);
+                    }
+                    else
+                    {
+                        p.Character.Hp = Math.Max(0, unit.Hp);
+                    }
                 }
             }
         }

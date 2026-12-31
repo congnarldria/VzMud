@@ -267,6 +267,8 @@ namespace Game.Core
                 else
                 {
                     p.Character.Hp = Math.Max(1, p.Character.Hp - dmg);
+                    // Rift damage does not feed back into the rift accumulator.
+                    RestoreGod(p);
                 }
                 var zh = Loc.IsChinese(Lang(p));
                 result.Add(p.Name, ColorMarkup.Wrap("map.rift", zh

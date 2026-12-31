@@ -90,6 +90,7 @@ namespace Game.Core
                 var selfDmg = Math.Max(1, (int)Math.Round(ch.MaxHp * cfg.BacklashSelfDamageFraction * (isMighty ? 1.4 : 1.0)));
                 var manaBurn = Math.Max(1, (int)Math.Round(ch.MaxMana * cfg.BacklashManaBurnFraction));
                 ch.Hp = Math.Max(1, ch.Hp - selfDmg);
+                AfterPlayerDamage(result, caster, selfDmg);
                 ch.Mana = Math.Max(0, ch.Mana - manaBurn);
                 ApplyQuirkyStatus(caster, "cursed-luck");
                 result.Add(caster.Name, ColorMarkup.Wrap("error", zh

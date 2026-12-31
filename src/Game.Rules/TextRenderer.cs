@@ -37,9 +37,15 @@ namespace Game.Core
 
         public static string Status(Character c, ControlMode mode, string lang)
         {
+            return Status(c, mode, lang, "");
+        }
+
+        public static string Status(Character c, ControlMode mode, string lang, string tag)
+        {
             var sb = new StringBuilder();
             CharacterStats.Ensure(c);
-            sb.AppendLine(Loc.F(lang, "status.line1", c.Name, c.Level, c.Exp, c.ExpToNext()));
+            var name = string.IsNullOrEmpty(tag) ? c.Name : c.Name + " " + tag;
+            sb.AppendLine(Loc.F(lang, "status.line1", name, c.Level, c.Exp, c.ExpToNext()));
             sb.AppendLine(CharacterStats.FormatScore(c, lang));
             sb.AppendLine(Loc.F(lang, "status.line2", c.Hp, c.MaxHp + c.GearHpBonus, c.TotalAtk, c.TotalDef, c.Spd));
             sb.AppendLine(Loc.F(lang, "status.line3", c.MoveRange, c.AttackRange, c.Gold));

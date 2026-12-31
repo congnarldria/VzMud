@@ -20,6 +20,7 @@ namespace Game.Core
                     var hp = player.Character.Hp;
                     EffectRuntime.TickStatuses(player.Character.Statuses, now, ref hp, player.Character.MaxHp + player.Character.GearHpBonus);
                     player.Character.Hp = hp;
+                    RestoreGod(player);
                     PulseSkills(result, player, "onHeartbeat");
                     if (player.Character.Hp * 100 <= (player.Character.MaxHp + player.Character.GearHpBonus) * 35)
                     {

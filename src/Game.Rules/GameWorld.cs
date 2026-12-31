@@ -125,6 +125,7 @@ namespace Game.Core
                 SyncMapPosition(state);
                 Reveal(state);
                 _state.Players[character.Name] = state;
+                RestoreGod(state);
 
                 result.Add(character.Name, Loc.F(Lang(state), "login.welcome", character.Name));
                 AppendLook(result, state);
@@ -181,6 +182,10 @@ namespace Game.Core
                 RememberHistory(player, line ?? "");
                 SyncBattleHp(player);
                 var trimmed = (expanded ?? "").Trim();
+                if (TryHandleAdminDebugCommand(result, player, trimmed))
+                {
+                    return result;
+                }
                 if (trimmed.Equals("timezone", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("timezone ", StringComparison.OrdinalIgnoreCase))
                 {
                     HandleTimezoneCommand(result, player, trimmed.Length > 8 ? trimmed.Substring(8).Trim() : "");
@@ -548,7 +553,7 @@ namespace Game.Core
                     break;
                 case ActionType.Status:
                 case ActionType.Score:
-                    result.Add(player.Name, TextRenderer.Status(player.Character, player.Character.Mode, Lang(player)));
+                    result.Add(player.Name, RenderPlayerScore(player));
                     break;
                 case ActionType.Hp:
                     result.Add(player.Name, Loc.F(Lang(player), "ok.hp", player.Character.Hp, player.Character.MaxHp));

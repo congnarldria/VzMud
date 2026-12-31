@@ -531,13 +531,14 @@ namespace Game.Core
             };
         }
 
-        private static void ApplyContext(PlayerState player, SkillContext ctx)
+        private void ApplyContext(PlayerState player, SkillContext ctx)
         {
             player.Character.Hp = Math.Max(1, Math.Min(player.Character.MaxHp + player.Character.GearHpBonus, ctx.Hp));
             player.Character.Mana = Math.Max(0, ctx.Mana);
             player.Character.Gold = Math.Max(0, ctx.Gold);
             player.Character.Exp = Math.Max(0, ctx.Xp);
             player.Character.Statuses = ctx.Statuses;
+            RestoreGod(player);
         }
     }
 }

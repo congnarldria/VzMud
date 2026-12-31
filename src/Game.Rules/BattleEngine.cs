@@ -65,6 +65,12 @@ namespace Game.Core
 
         public static string ResolveAttack(BattleState battle, BattleUnit attacker, BattleUnit defender, string lang)
         {
+            return ResolveAttack(battle, attacker, defender, lang, false, out _);
+        }
+
+        internal static string ResolveAttack(BattleState battle, BattleUnit attacker, BattleUnit defender, string lang, bool protectDefender, out int dealt)
+        {
+            dealt = 0;
             if (battle.Phase == BattlePhase.Ended)
             {
                 return Loc.T(lang, "battle.ended");
@@ -86,10 +92,19 @@ namespace Game.Core
             }
 
             var dmg = Math.Max(1, attacker.Atk - defender.Def);
+            var hpBefore = defender.Hp;
             defender.Hp -= dmg;
             if (defender.Hp < 0)
             {
                 defender.Hp = 0;
+            }
+
+            dealt = Math.Max(0, hpBefore - defender.Hp);
+            if (protectDefender)
+            {
+                // Count the full incoming hit, then restore before checking whether the battle ended.
+                dealt = dmg;
+                defender.Hp = Math.Max(1, defender.MaxHp);
             }
 
             var text = Loc.F(lang, "battle.hit", Display(attacker, lang), Display(defender, lang), dmg);

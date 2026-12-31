@@ -26,7 +26,7 @@ namespace Game.Core
                 ctx.Gold = c.Gold;
                 ctx.InCombat = player.BattleId != null;
                 ctx.InvitePending = !string.IsNullOrWhiteSpace(player.PendingInvitePartyId);
-                ctx.Score = TextRenderer.Status(c, c.Mode, lang);
+                ctx.Score = RenderPlayerScore(player);
                 ctx.Buttons = c.Buttons ?? new List<CustomButton>();
                 ctx.Phrases = Loc.IsChinese(lang)
                     ? new List<string> { "你好", "謝謝", "等等我", "救命", "跟著我" }

@@ -120,6 +120,10 @@ namespace Game.Core
         {
             var sb = new StringBuilder();
             sb.Append(EntityLabel.Player(p.Name));
+            if (IsGod(p))
+            {
+                sb.Append(" ").Append(GodTag(p, viewerLang));
+            }
             var zh = Loc.IsChinese(viewerLang);
             if (p.IsLinkDead)
             {

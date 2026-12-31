@@ -355,6 +355,7 @@ namespace Game.Core
                 if (st.Damage > 0)
                 {
                     player.Character.Hp = Math.Max(1, player.Character.Hp - st.Damage);
+                    AfterPlayerDamage(result, player, st.Damage);
                     result.Add(player.Name, Loc.IsChinese(lang)
                         ? ColorMarkup.Wrap("error", $"你受到 {st.Damage} 點機關傷害！(HP {player.Character.Hp}/{player.Character.MaxHp})")
                         : ColorMarkup.Wrap("error", $"You take {st.Damage} trap damage! (HP {player.Character.Hp}/{player.Character.MaxHp})"));

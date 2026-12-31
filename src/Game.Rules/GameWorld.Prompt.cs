@@ -67,7 +67,7 @@ namespace Game.Core
                     }
                 }
 
-                return fmt
+                var prompt = fmt
                     .Replace("%h", c.Hp.ToString())
                     .Replace("%H", c.MaxHp.ToString())
                     .Replace("%m", c.Mana.ToString())
@@ -77,6 +77,14 @@ namespace Game.Core
                     .Replace("%l", c.Level.ToString())
                     .Replace("%r", roomName)
                     .Replace("%t", targetPct);
+                if (IsGod(player))
+                {
+                    // Telnet writes the prompt directly, so render this tag for the player's colour setting.
+                    var tag = ColorMarkup.ToAnsi(GodTag(player, Lang(player)), c.ColorEnabled);
+                    return player.Name + " " + tag + " " + prompt;
+                }
+
+                return prompt;
             }
         }
 

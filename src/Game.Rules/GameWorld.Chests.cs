@@ -103,6 +103,7 @@ namespace Game.Core
                 EffectRuntime.RevealHidden(chest.Modifiers);
                 var damage = Math.Max(1, trap.TrapDamage);
                 player.Character.Hp = Math.Max(1, player.Character.Hp - damage);
+                AfterPlayerDamage(result, player, damage);
                 result.Add(player.Name, Loc.F(Lang(player), "ok.chestTrap", label, damage));
             }
 
