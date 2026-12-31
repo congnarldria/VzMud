@@ -1,0 +1,95 @@
+{
+  "unsocketDestroysGem": true,
+  "unsocketGoldCost": 25,
+  "weaponSocketMin": 0,
+  "weaponSocketMax": 3,
+  "armorSocketMin": 0,
+  "armorSocketMax": 2,
+  "gems": [
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "zh": "\u7D05\u5BF6\u77F3",
+      "weaponFire": 2,
+      "weaponFrostMs": 0,
+      "weaponAtk": 0,
+      "armorHp": 4,
+      "armorDef": 0,
+      "armorResist": 0
+    },
+    {
+      "id": "sapphire",
+      "name": "Sapphire",
+      "zh": "\u85CD\u5BF6\u77F3",
+      "weaponFire": 0,
+      "weaponFrostMs": 350,
+      "weaponAtk": 0,
+      "armorHp": 0,
+      "armorDef": 0,
+      "armorResist": 0.1
+    },
+    {
+      "id": "emerald",
+      "name": "Emerald",
+      "zh": "\u7DA0\u5BF6\u77F3",
+      "weaponFire": 0,
+      "weaponFrostMs": 0,
+      "weaponAtk": 1,
+      "armorHp": 0,
+      "armorDef": 1,
+      "armorResist": 0
+    },
+    {
+      "id": "topaz",
+      "name": "Topaz",
+      "zh": "\u9EC3\u5BF6\u77F3",
+      "weaponFire": 0,
+      "weaponFrostMs": 0,
+      "weaponAtk": 1,
+      "armorHp": 2,
+      "armorDef": 0,
+      "armorResist": 0
+    },
+    {
+      "id": "diamond",
+      "name": "Diamond",
+      "zh": "\u947D\u77F3",
+      "weaponFire": 0,
+      "weaponFrostMs": 0,
+      "weaponAtk": 2,
+      "armorHp": 0,
+      "armorDef": 2,
+      "armorResist": 0
+    }
+  ],
+  "tiers": [
+    {
+      "id": "chipped",
+      "name": "Chipped",
+      "zh": "\u88C2\u7D0B",
+      "mul": 0.5,
+      "weight": 40
+    },
+    {
+      "id": "flawed",
+      "name": "Flawed",
+      "zh": "\u6709\u7455",
+      "mul": 0.75,
+      "weight": 30
+    },
+    {
+      "id": "normal",
+      "name": "Normal",
+      "zh": "\u666E\u901A",
+      "mul": 1,
+      "weight": 20
+    },
+    {
+      "id": "flawless",
+      "name": "Flawless",
+      "zh": "\u5B8C\u7F8E",
+      "mul": 1.5,
+      "weight": 10
+    }
+  ]
+}

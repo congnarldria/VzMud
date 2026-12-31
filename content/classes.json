@@ -1,0 +1,315 @@
+{
+  "levelCap": 99,
+  "defaultClass": "passerby",
+  "growthRolls": 5,
+  "growthMax": 5,
+  "changeMinLevel": 5,
+  "changeGold": 50,
+  "firstJoinFree": true,
+  "advanceGold": 0,
+  "advanceLevels": [
+    30,
+    60,
+    90
+  ],
+  "tierGainMul": 1.05,
+  "deathLevelLoss": 1,
+  "deathLevelPercent": 0,
+  "deathMinLevel": 1,
+  "attributes": [
+    {
+      "id": "str",
+      "en": "STR",
+      "zh": "\u529B\u91CF",
+      "nameEn": "Strength",
+      "nameZh": "\u529B\u91CF"
+    },
+    {
+      "id": "dex",
+      "en": "DEX",
+      "zh": "\u654F\u6377",
+      "nameEn": "Dexterity",
+      "nameZh": "\u654F\u6377"
+    },
+    {
+      "id": "con",
+      "en": "CON",
+      "zh": "\u9AD4\u8CEA",
+      "nameEn": "Constitution",
+      "nameZh": "\u9AD4\u8CEA"
+    },
+    {
+      "id": "intel",
+      "en": "INT",
+      "zh": "\u667A\u529B",
+      "nameEn": "Intelligence",
+      "nameZh": "\u667A\u529B"
+    },
+    {
+      "id": "wis",
+      "en": "WIS",
+      "zh": "\u667A\u6167",
+      "nameEn": "Wisdom",
+      "nameZh": "\u667A\u6167"
+    },
+    {
+      "id": "luk",
+      "en": "LUK",
+      "zh": "\u5E78\u904B",
+      "nameEn": "Luck",
+      "nameZh": "\u5E78\u904B"
+    }
+  ],
+  "classes": [
+    {
+      "id": "passerby",
+      "en": "Passerby",
+      "zh": "\u8DEF\u4EBA",
+      "trainerId": "",
+      "room": "",
+      "start": {
+        "str": 8,
+        "dex": 8,
+        "con": 8,
+        "intel": 8,
+        "wis": 8,
+        "luk": 8
+      },
+      "growth": {
+        "str": 0.19166666666666668,
+        "dex": 0.19166666666666668,
+        "con": 0.19166666666666668,
+        "intel": 0.19166666666666668,
+        "wis": 0.19166666666666668,
+        "luk": 0.19166666666666668
+      },
+      "maxGainPerLevel": 10,
+      "hpPerLevel": 4,
+      "manaPerLevel": 1,
+      "atkPerLevel": 1,
+      "defPerLevel": 1,
+      "tier": 0,
+      "parentId": "",
+      "rootId": "passerby",
+      "path": "passerby",
+      "advanceSpecialist": "",
+      "advanceBalanced": ""
+    },
+    {
+      "id": "warrior",
+      "en": "Warrior",
+      "zh": "\u6230\u58EB",
+      "trainerId": "guildmaster",
+      "room": "hall",
+      "start": {
+        "str": 10,
+        "dex": 8,
+        "con": 10,
+        "intel": 6,
+        "wis": 7,
+        "luk": 7
+      },
+      "growth": {
+        "str": 0.7,
+        "dex": 0.3,
+        "con": 0.65,
+        "intel": 0.15,
+        "wis": 0.2,
+        "luk": 0.25
+      },
+      "maxGainPerLevel": 5,
+      "hpPerLevel": 4,
+      "manaPerLevel": 1,
+      "atkPerLevel": 1,
+      "defPerLevel": 1,
+      "tier": 1,
+      "parentId": "",
+      "rootId": "warrior",
+      "path": "base",
+      "advanceSpecialist": "",
+      "advanceBalanced": ""
+    },
+    {
+      "id": "mage",
+      "en": "Mage",
+      "zh": "\u6CD5\u5E2B",
+      "trainerId": "archmage",
+      "room": "tower",
+      "start": {
+        "str": 6,
+        "dex": 8,
+        "con": 7,
+        "intel": 10,
+        "wis": 9,
+        "luk": 8
+      },
+      "growth": {
+        "str": 0.15,
+        "dex": 0.25,
+        "con": 0.25,
+        "intel": 0.7,
+        "wis": 0.6,
+        "luk": 0.3
+      },
+      "maxGainPerLevel": 5,
+      "hpPerLevel": 4,
+      "manaPerLevel": 1,
+      "atkPerLevel": 1,
+      "defPerLevel": 1,
+      "tier": 1,
+      "parentId": "",
+      "rootId": "mage",
+      "path": "base",
+      "advanceSpecialist": "",
+      "advanceBalanced": ""
+    },
+    {
+      "id": "rogue",
+      "en": "Rogue",
+      "zh": "\u76DC\u8CCA",
+      "trainerId": "roguemaster",
+      "room": "alley",
+      "start": {
+        "str": 8,
+        "dex": 10,
+        "con": 7,
+        "intel": 7,
+        "wis": 7,
+        "luk": 10
+      },
+      "growth": {
+        "str": 0.3,
+        "dex": 0.7,
+        "con": 0.25,
+        "intel": 0.25,
+        "wis": 0.2,
+        "luk": 0.65
+      },
+      "maxGainPerLevel": 5,
+      "hpPerLevel": 4,
+      "manaPerLevel": 1,
+      "atkPerLevel": 1,
+      "defPerLevel": 1,
+      "tier": 1,
+      "parentId": "",
+      "rootId": "rogue",
+      "path": "base",
+      "advanceSpecialist": "",
+      "advanceBalanced": ""
+    },
+    {
+      "id": "cleric",
+      "en": "Cleric",
+      "zh": "\u7267\u5E2B",
+      "trainerId": "highpriest",
+      "room": "temple",
+      "start": {
+        "str": 7,
+        "dex": 7,
+        "con": 9,
+        "intel": 8,
+        "wis": 10,
+        "luk": 8
+      },
+      "growth": {
+        "str": 0.25,
+        "dex": 0.2,
+        "con": 0.55,
+        "intel": 0.4,
+        "wis": 0.7,
+        "luk": 0.25
+      },
+      "maxGainPerLevel": 5,
+      "hpPerLevel": 4,
+      "manaPerLevel": 1,
+      "atkPerLevel": 1,
+      "defPerLevel": 1,
+      "tier": 1,
+      "parentId": "",
+      "rootId": "cleric",
+      "path": "base",
+      "advanceSpecialist": "",
+      "advanceBalanced": ""
+    },
+    {
+      "id": "ranger",
+      "en": "Ranger",
+      "zh": "\u904A\u4FE0",
+      "trainerId": "rangermaster",
+      "room": "lodge",
+      "start": {
+        "str": 8,
+        "dex": 10,
+        "con": 8,
+        "intel": 7,
+        "wis": 8,
+        "luk": 8
+      },
+      "growth": {
+        "str": 0.45,
+        "dex": 0.6,
+        "con": 0.35,
+        "intel": 0.2,
+        "wis": 0.3,
+        "luk": 0.4
+      },
+      "maxGainPerLevel": 5,
+      "hpPerLevel": 4,
+      "manaPerLevel": 1,
+      "atkPerLevel": 1,
+      "defPerLevel": 1,
+      "tier": 1,
+      "parentId": "",
+      "rootId": "ranger",
+      "path": "base",
+      "advanceSpecialist": "",
+      "advanceBalanced": ""
+    },
+    {
+      "id": "bard",
+      "en": "Bard",
+      "zh": "\u541F\u904A\u8A69\u4EBA",
+      "trainerId": "bardmaster",
+      "room": "stage",
+      "start": {
+        "str": 7,
+        "dex": 8,
+        "con": 7,
+        "intel": 8,
+        "wis": 8,
+        "luk": 10
+      },
+      "growth": {
+        "str": 0.2,
+        "dex": 0.45,
+        "con": 0.25,
+        "intel": 0.45,
+        "wis": 0.4,
+        "luk": 0.55
+      },
+      "maxGainPerLevel": 5,
+      "hpPerLevel": 4,
+      "manaPerLevel": 1,
+      "atkPerLevel": 1,
+      "defPerLevel": 1,
+      "tier": 1,
+      "parentId": "",
+      "rootId": "bard",
+      "path": "base",
+      "advanceSpecialist": "",
+      "advanceBalanced": ""
+    }
+  ],
+  "requirements": {
+    "weaponLevelBase": 1,
+    "armorLevelBase": 1,
+    "levelPerQuality": 1,
+    "attrBase": 6,
+    "attrPerQuality": 1,
+    "attrPerBaseStat": 1,
+    "upgradeChangesRequirements": false,
+    "anomalyChangesRequirements": false,
+    "gemMinLevel": 1,
+    "scrollMinLevel": 1
+  }
+}

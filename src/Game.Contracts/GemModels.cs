@@ -28,7 +28,7 @@ namespace Game.Core
     public sealed class GemCatalog
     {
         public bool UnsocketDestroysGem { get; set; } = true;
-        public int UnsocketGoldCost { get; set; }
+        public int UnsocketGoldCost { get; set; } = 25;
         public int WeaponSocketMin { get; set; }
         public int WeaponSocketMax { get; set; } = 3;
         public int ArmorSocketMin { get; set; }

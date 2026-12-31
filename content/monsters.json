@@ -17,14 +17,56 @@
       "goldMin": 3,
       "goldMax": 8,
       "goldChance": 0.85,
-      "aliases": [ "goblin" ],
+      "aliases": [
+        "goblin"
+      ],
       "drops": [
-        { "itemId": "rag", "chance": 0.55, "minCount": 1, "maxCount": 2 },
-        { "itemId": "potion", "chance": 0.25, "minCount": 1, "maxCount": 1 },
-        { "itemId": "goblin-ear", "chance": 0.18, "minCount": 1, "maxCount": 1 },
-        { "itemId": "rusty-dagger", "chance": 0.12, "minCount": 1, "maxCount": 1 },
-        { "itemId": "silver-ring", "chance": 0.03, "minCount": 1, "maxCount": 1 }
-      ]
+        {
+          "itemId": "rag",
+          "chance": 0.55,
+          "minCount": 1,
+          "maxCount": 2
+        },
+        {
+          "itemId": "potion",
+          "chance": 0.25,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "goblin-ear",
+          "chance": 0.18,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "rusty-dagger",
+          "chance": 0.12,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "silver-ring",
+          "chance": 0.03,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "scroll-flame",
+          "chance": 0.02,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "ruby",
+          "chance": 0.02,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "zh": "\u54E5\u5E03\u6797",
+      "classId": "",
+      "isMonster": true
     },
     {
       "id": "slime",
@@ -43,13 +85,38 @@
       "goldMin": 2,
       "goldMax": 6,
       "goldChance": 0.7,
-      "aliases": [ "slime" ],
+      "aliases": [
+        "slime"
+      ],
       "drops": [
-        { "itemId": "slime-gel", "chance": 0.7, "minCount": 1, "maxCount": 2 },
-        { "itemId": "potion", "chance": 0.2, "minCount": 1, "maxCount": 1 },
-        { "itemId": "mana-draught", "chance": 0.08, "minCount": 1, "maxCount": 1 },
-        { "itemId": "emerald", "chance": 0.02, "minCount": 1, "maxCount": 1 }
-      ]
+        {
+          "itemId": "slime-gel",
+          "chance": 0.7,
+          "minCount": 1,
+          "maxCount": 2
+        },
+        {
+          "itemId": "potion",
+          "chance": 0.2,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "mana-draught",
+          "chance": 0.08,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "cloudy-emerald",
+          "chance": 0.02,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "zh": "\u53F2\u840A\u59C6",
+      "classId": "",
+      "isMonster": true
     },
     {
       "id": "skeleton",
@@ -68,14 +135,56 @@
       "goldMin": 6,
       "goldMax": 14,
       "goldChance": 0.9,
-      "aliases": [ "skeleton" ],
+      "aliases": [
+        "skeleton"
+      ],
       "drops": [
-        { "itemId": "bone", "chance": 0.65, "minCount": 1, "maxCount": 3 },
-        { "itemId": "potion", "chance": 0.3, "minCount": 1, "maxCount": 1 },
-        { "itemId": "leather-cap", "chance": 0.15, "minCount": 1, "maxCount": 1 },
-        { "itemId": "sword", "chance": 0.08, "minCount": 1, "maxCount": 1 },
-        { "itemId": "bone-charm", "chance": 0.06, "minCount": 1, "maxCount": 1 }
-      ]
+        {
+          "itemId": "bone",
+          "chance": 0.65,
+          "minCount": 1,
+          "maxCount": 3
+        },
+        {
+          "itemId": "potion",
+          "chance": 0.3,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "leather-cap",
+          "chance": 0.15,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "sword",
+          "chance": 0.08,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "bone-charm",
+          "chance": 0.06,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "scroll-upgrade-weapon",
+          "chance": 0.02,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "itemId": "iron-key",
+          "chance": 0.04,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "zh": "\u9AB7\u9ACF",
+      "classId": "",
+      "isMonster": true
     },
     {
       "id": "person",
@@ -91,7 +200,186 @@
       "attackRange": 1,
       "aggressive": false,
       "respawnSeconds": 60,
-      "aliases": [ "person", "npc", "townsperson" ]
+      "goldMin": 0,
+      "goldMax": 0,
+      "goldChance": 0,
+      "aliases": [
+        "person",
+        "npc",
+        "townsperson"
+      ],
+      "drops": [],
+      "zh": "\u93AE\u6C11",
+      "classId": "",
+      "isMonster": false
+    },
+    {
+      "id": "guildmaster",
+      "name": "Guildmaster",
+      "kind": "npc",
+      "hp": 40,
+      "hpPerDepth": 0,
+      "atk": 1,
+      "atkPerDepth": 0,
+      "def": 0,
+      "spd": 3,
+      "moveRange": 2,
+      "attackRange": 1,
+      "aggressive": false,
+      "respawnSeconds": 60,
+      "goldMin": 0,
+      "goldMax": 0,
+      "goldChance": 0,
+      "aliases": [
+        "guildmaster",
+        "warrior",
+        "guildmaster",
+        "trainer"
+      ],
+      "drops": [],
+      "zh": "\u6230\u58EB\u9577",
+      "classId": "warrior",
+      "isMonster": false
+    },
+    {
+      "id": "archmage",
+      "name": "Archmage",
+      "kind": "npc",
+      "hp": 40,
+      "hpPerDepth": 0,
+      "atk": 1,
+      "atkPerDepth": 0,
+      "def": 0,
+      "spd": 3,
+      "moveRange": 2,
+      "attackRange": 1,
+      "aggressive": false,
+      "respawnSeconds": 60,
+      "goldMin": 0,
+      "goldMax": 0,
+      "goldChance": 0,
+      "aliases": [
+        "archmage",
+        "mage",
+        "archmage",
+        "trainer"
+      ],
+      "drops": [],
+      "zh": "\u5927\u6CD5\u5E2B",
+      "classId": "mage",
+      "isMonster": false
+    },
+    {
+      "id": "roguemaster",
+      "name": "Rogue Master",
+      "kind": "npc",
+      "hp": 40,
+      "hpPerDepth": 0,
+      "atk": 1,
+      "atkPerDepth": 0,
+      "def": 0,
+      "spd": 3,
+      "moveRange": 2,
+      "attackRange": 1,
+      "aggressive": false,
+      "respawnSeconds": 60,
+      "goldMin": 0,
+      "goldMax": 0,
+      "goldChance": 0,
+      "aliases": [
+        "roguemaster",
+        "rogue",
+        "roguemaster",
+        "trainer"
+      ],
+      "drops": [],
+      "zh": "\u76DC\u8CCA\u5927\u5E2B",
+      "classId": "rogue",
+      "isMonster": false
+    },
+    {
+      "id": "highpriest",
+      "name": "High Priest",
+      "kind": "npc",
+      "hp": 40,
+      "hpPerDepth": 0,
+      "atk": 1,
+      "atkPerDepth": 0,
+      "def": 0,
+      "spd": 3,
+      "moveRange": 2,
+      "attackRange": 1,
+      "aggressive": false,
+      "respawnSeconds": 60,
+      "goldMin": 0,
+      "goldMax": 0,
+      "goldChance": 0,
+      "aliases": [
+        "highpriest",
+        "priest",
+        "highpriest",
+        "trainer"
+      ],
+      "drops": [],
+      "zh": "\u5927\u796D\u53F8",
+      "classId": "cleric",
+      "isMonster": false
+    },
+    {
+      "id": "rangermaster",
+      "name": "Ranger Master",
+      "kind": "npc",
+      "hp": 40,
+      "hpPerDepth": 0,
+      "atk": 1,
+      "atkPerDepth": 0,
+      "def": 0,
+      "spd": 3,
+      "moveRange": 2,
+      "attackRange": 1,
+      "aggressive": false,
+      "respawnSeconds": 60,
+      "goldMin": 0,
+      "goldMax": 0,
+      "goldChance": 0,
+      "aliases": [
+        "rangermaster",
+        "ranger",
+        "rangermaster",
+        "trainer"
+      ],
+      "drops": [],
+      "zh": "\u904A\u4FE0\u5927\u5E2B",
+      "classId": "ranger",
+      "isMonster": false
+    },
+    {
+      "id": "bardmaster",
+      "name": "Bard Master",
+      "kind": "npc",
+      "hp": 40,
+      "hpPerDepth": 0,
+      "atk": 1,
+      "atkPerDepth": 0,
+      "def": 0,
+      "spd": 3,
+      "moveRange": 2,
+      "attackRange": 1,
+      "aggressive": false,
+      "respawnSeconds": 60,
+      "goldMin": 0,
+      "goldMax": 0,
+      "goldChance": 0,
+      "aliases": [
+        "bardmaster",
+        "bard",
+        "bardmaster",
+        "trainer"
+      ],
+      "drops": [],
+      "zh": "\u541F\u904A\u8A69\u4EBA\u5C0E\u5E2B",
+      "classId": "bard",
+      "isMonster": false
     }
   ]
 }

@@ -1,0 +1,115 @@
+{
+  "noneChance": 0.35,
+  "grades": [
+    {
+      "id": "fine",
+      "rank": 1,
+      "en": "Fine",
+      "zh": "\u7CBE\u826F",
+      "weight": 36,
+      "statBonus": 1,
+      "socketBonus": 0,
+      "enchantSlots": 1,
+      "enchantPower": 1
+    },
+    {
+      "id": "superior",
+      "rank": 2,
+      "en": "Superior",
+      "zh": "\u512A\u8CEA",
+      "weight": 24,
+      "statBonus": 1,
+      "socketBonus": 0,
+      "enchantSlots": 1,
+      "enchantPower": 1
+    },
+    {
+      "id": "exquisite",
+      "rank": 3,
+      "en": "Exquisite",
+      "zh": "\u7CBE\u7DFB",
+      "weight": 16,
+      "statBonus": 2,
+      "socketBonus": 1,
+      "enchantSlots": 1,
+      "enchantPower": 2
+    },
+    {
+      "id": "masterwork",
+      "rank": 4,
+      "en": "Masterwork",
+      "zh": "\u5927\u5E2B",
+      "weight": 10,
+      "statBonus": 2,
+      "socketBonus": 1,
+      "enchantSlots": 2,
+      "enchantPower": 2
+    },
+    {
+      "id": "heroic",
+      "rank": 5,
+      "en": "Heroic",
+      "zh": "\u82F1\u96C4",
+      "weight": 6,
+      "statBonus": 3,
+      "socketBonus": 1,
+      "enchantSlots": 2,
+      "enchantPower": 3
+    },
+    {
+      "id": "epic",
+      "rank": 6,
+      "en": "Epic",
+      "zh": "\u53F2\u8A69",
+      "weight": 4,
+      "statBonus": 3,
+      "socketBonus": 1,
+      "enchantSlots": 2,
+      "enchantPower": 3
+    },
+    {
+      "id": "mythic",
+      "rank": 7,
+      "en": "Mythic",
+      "zh": "\u795E\u8A71",
+      "weight": 2,
+      "statBonus": 4,
+      "socketBonus": 2,
+      "enchantSlots": 2,
+      "enchantPower": 4
+    },
+    {
+      "id": "legendary",
+      "rank": 8,
+      "en": "Legendary",
+      "zh": "\u50B3\u8AAA",
+      "weight": 1,
+      "statBonus": 4,
+      "socketBonus": 2,
+      "enchantSlots": 3,
+      "enchantPower": 4
+    },
+    {
+      "id": "divine",
+      "rank": 9,
+      "en": "Divine",
+      "zh": "\u795E\u8056",
+      "weight": 1,
+      "statBonus": 5,
+      "socketBonus": 2,
+      "enchantSlots": 3,
+      "enchantPower": 5
+    },
+    {
+      "id": "godforged",
+      "rank": 10,
+      "en": "Godforged",
+      "zh": "\u795E\u9444",
+      "weight": 1,
+      "statBonus": 6,
+      "socketBonus": 2,
+      "enchantSlots": 3,
+      "enchantPower": 5
+    }
+  ]
+}

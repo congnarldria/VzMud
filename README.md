@@ -11,9 +11,23 @@ Design rules:
 
 Public source: [https://github.com/congnarldria/VzMud](https://github.com/congnarldria/VzMud)
 
+## Platform policy / 平台政策
+
+**Apple platforms (iOS, iPadOS, macOS) are deliberately and permanently NOT supported.**
+
+- There will be **no Apple app** (no iOS, iPadOS, or macOS build).
+- **Apple-specific bug reports and pull requests will not be accepted** (including Safari-only issues).
+- The official mobile target is **Android only** (and desktop servers/clients target **Windows** and **Linux**).
+
+**本專案刻意且永久不支援任何 Apple 平台（iOS、iPadOS、macOS）。**
+
+- 不會提供任何 Apple 平台應用程式（無 iOS、iPadOS、macOS 版本）。
+- **不接受針對 Apple 平台或 Safari 的錯誤回報與 Pull Request。**
+- 官方行動裝置目標平台**僅限 Android**（伺服器與桌面端支援 **Windows** 與 **Linux**）。
+
 ## Requirements
 
-- Windows 10 (or Linux / macOS)
+- Windows 10 or Linux
 - **.NET 8 SDK** or newer. Install the SDK, not only the runtime: [https://dotnet.microsoft.com/download/dotnet/8.0](https://dotnet.microsoft.com/download/dotnet/8.0)
 - A telnet client: the Windows Telnet Client, PuTTY, or Mudlet
 

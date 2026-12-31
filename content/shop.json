@@ -1,5 +1,39 @@
 {
   "shop": [
-    { "itemId": "potion", "price": 10 }
+    {
+      "itemId": "potion",
+      "price": 10,
+      "qualityId": ""
+    },
+    {
+      "itemId": "scroll-flame",
+      "price": 40,
+      "qualityId": "fine"
+    },
+    {
+      "itemId": "scroll-frost",
+      "price": 40,
+      "qualityId": "fine"
+    },
+    {
+      "itemId": "scroll-holy",
+      "price": 55,
+      "qualityId": "superior"
+    },
+    {
+      "itemId": "scroll-protection",
+      "price": 40,
+      "qualityId": "fine"
+    },
+    {
+      "itemId": "scroll-upgrade-weapon",
+      "price": 50,
+      "qualityId": "fine"
+    },
+    {
+      "itemId": "scroll-upgrade-armor",
+      "price": 50,
+      "qualityId": "superior"
+    }
   ]
 }
