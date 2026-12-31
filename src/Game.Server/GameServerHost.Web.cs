@@ -124,11 +124,13 @@ namespace Game.Server
             AddClient(client);
             try
             {
+                var trustedForIp = LocalLogin.FindTrustedNameForAddress(remote, _trustedAddresses);
                 await link.SendAsync(JsonSerializer.Serialize(new
                 {
                     type = "hello",
                     protocol = 1,
-                    minPasswordLength = _store.MinPasswordLength
+                    minPasswordLength = _store.MinPasswordLength,
+                    trustedName = trustedForIp ?? ""
                 }, _jsonOptions), ct);
 
                 while (!ct.IsCancellationRequested && socket.State == WebSocketState.Open)
@@ -167,6 +169,27 @@ namespace Game.Server
 
                         if (client.PlayerName == null)
                         {
+                            if (op == "trusted")
+                            {
+                                var trustedName = LocalLogin.FindTrustedNameForAddress(remote, _trustedAddresses);
+                                if (string.IsNullOrEmpty(trustedName) || !LocalLogin.IsTrustedAddress(remote, trustedName, _trustedAddresses))
+                                {
+                                    await link.SendAsync(JsonSerializer.Serialize(new { type = "auth", ok = false, text = Loc.T("en", "json.loginFailed") }, _jsonOptions), ct);
+                                    continue;
+                                }
+
+                                Console.WriteLine("Trusted device login (web): " + trustedName + " from " + (remote?.ToString() ?? "unknown") + ".");
+                                var okTrusted = await LoginAsync(client, trustedName, "", true, remote, ct);
+                                if (!okTrusted)
+                                {
+                                    await link.SendAsync(JsonSerializer.Serialize(new { type = "auth", ok = false, text = Loc.T("en", "json.loginFailed") }, _jsonOptions), ct);
+                                    continue;
+                                }
+
+                                await link.SendAsync(JsonSerializer.Serialize(new { type = "auth", ok = true, name = client.PlayerName, trusted = true }, _jsonOptions), ct);
+                                continue;
+                            }
+
                             if (op == "resume")
                             {
                                 var token = root.TryGetProperty("token", out var tokEl) ? (tokEl.GetString() ?? "") : "";

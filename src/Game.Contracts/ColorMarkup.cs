@@ -24,7 +24,7 @@ namespace Game.Core
             scheme.Codes["anomalySkill"] = "93";
             scheme.Codes["rarity"] = "96";
             scheme.Codes["player"] = "97";
-            scheme.Codes["exit"] = "34";
+            scheme.Codes["exit"] = "1;94";
             scheme.Codes["title"] = "1";
             scheme.Codes["system"] = "96";
             scheme.Codes["error"] = "91";

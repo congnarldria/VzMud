@@ -134,7 +134,7 @@ namespace Game.Core
             var members = PartyMembers(player).Where(p => p.Online).ToList();
             var nx = player.Character.X + dx;
             var ny = player.Character.Y + dy;
-            if (!Map.Walkable(nx, ny))
+            if (!Map.Walkable(nx, ny) || IsTileBlockedByWall(nx, ny))
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.wall"));
                 result.Ok = false;
@@ -780,6 +780,8 @@ namespace Game.Core
             var tile = Map[c.X, c.Y];
             sb.AppendLine(ColorMarkup.Wrap("title", Loc.F(lang, "look.dungeon", c.X, c.Y, tile.Depth, Loc.DirectionName(lang, c.Facing))));
             sb.AppendLine(TileDescription(player, tile));
+            var effLines = FormatTileEffectLines(tile, lang);
+            if (!string.IsNullOrEmpty(effLines)) sb.Append(effLines);
             var exits = Map.Exits(c.X, c.Y).Select(d => Loc.DirectionName(lang, d));
             sb.AppendLine(Loc.F(lang, "look.exits", ColorMarkup.Wrap("exit", string.Join(", ", exits))));
             if (tile.HasMonsters)

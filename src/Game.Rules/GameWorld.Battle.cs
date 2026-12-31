@@ -417,6 +417,7 @@ namespace Game.Core
             lock (_state.Sync)
             {
                 var result = new CommandResult();
+                TickTileEffects(result);
                 TickWorldUnlocked(result);
                 TickCombatUnlocked(result);
                 return result;

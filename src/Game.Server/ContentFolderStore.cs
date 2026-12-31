@@ -44,6 +44,7 @@ namespace Game.Server
             pack.Classes = ReadCatalog("classes.json", ClassCatalog.CreateDefault);
             pack.Affinities = ReadCatalog("affinities.json", AffinityCatalog.CreateDefault);
             pack.Foods = ReadCatalog("foods.json", FoodCatalog.CreateDefault);
+            pack.SpatialSkills = ReadCatalog("spatial_skills.json", SpatialSkillCatalog.CreateDefault);
             return pack;
         }
 
@@ -103,6 +104,7 @@ namespace Game.Server
             SeedCatalog("classes.json", pack.Classes ?? ClassCatalog.CreateDefault());
             SeedCatalog("affinities.json", pack.Affinities ?? AffinityCatalog.CreateDefault());
             SeedCatalog("foods.json", pack.Foods ?? FoodCatalog.CreateDefault());
+            SeedCatalog("spatial_skills.json", pack.SpatialSkills ?? SpatialSkillCatalog.CreateDefault());
 
             if (!File.Exists(Path.Combine(Dir, "help.json")))
             {

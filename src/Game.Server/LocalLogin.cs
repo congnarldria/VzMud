@@ -54,5 +54,65 @@ namespace Game.Server
         {
             return trustLoopback && rawTelnet && IsLoopback(remote) && IsTrustedName(name, trusted);
         }
+
+        public static bool IsTrustedAddress(IPAddress? remote, string name, IDictionary<string, List<string>>? trustedAddresses)
+        {
+            if (remote == null || string.IsNullOrWhiteSpace(name) || trustedAddresses == null || trustedAddresses.Count == 0)
+            {
+                return false;
+            }
+
+            var normalized = NormalizeIp(remote);
+            foreach (var kv in trustedAddresses)
+            {
+                if (!string.Equals(kv.Key, name.Trim(), StringComparison.OrdinalIgnoreCase) || kv.Value == null)
+                {
+                    continue;
+                }
+
+                for (var i = 0; i < kv.Value.Count; i++)
+                {
+                    if (IPAddress.TryParse(kv.Value[i]?.Trim(), out var allowed) && NormalizeIp(allowed).Equals(normalized))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        public static string? FindTrustedNameForAddress(IPAddress? remote, IDictionary<string, List<string>>? trustedAddresses)
+        {
+            if (remote == null || trustedAddresses == null || trustedAddresses.Count == 0)
+            {
+                return null;
+            }
+
+            var normalized = NormalizeIp(remote);
+            string? match = null;
+            foreach (var kv in trustedAddresses)
+            {
+                if (string.IsNullOrWhiteSpace(kv.Key) || kv.Value == null) continue;
+                for (var i = 0; i < kv.Value.Count; i++)
+                {
+                    if (IPAddress.TryParse(kv.Value[i]?.Trim(), out var allowed) && NormalizeIp(allowed).Equals(normalized))
+                    {
+                        if (match != null && !string.Equals(match, kv.Key, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return null; // ambiguous
+                        }
+                        match = kv.Key.Trim();
+                    }
+                }
+            }
+
+            return match;
+        }
+
+        private static IPAddress NormalizeIp(IPAddress ip)
+        {
+            return ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip;
+        }
     }
 }

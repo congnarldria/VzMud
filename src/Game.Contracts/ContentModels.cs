@@ -129,6 +129,7 @@ namespace Game.Core
         public ClassCatalog Classes { get; set; } = ClassCatalog.CreateDefault();
         public AffinityCatalog Affinities { get; set; } = AffinityCatalog.CreateDefault();
         public FoodCatalog Foods { get; set; } = FoodCatalog.CreateDefault();
+        public SpatialSkillCatalog SpatialSkills { get; set; } = SpatialSkillCatalog.CreateDefault();
 
         public NpcTemplate? FindTemplate(string id)
         {
@@ -481,6 +482,9 @@ namespace Game.Core
             if (Foods == null) Foods = FoodCatalog.CreateDefault();
             var foodErr = Foods.Validate();
             if (foodErr != null) return foodErr;
+            if (SpatialSkills == null) SpatialSkills = SpatialSkillCatalog.CreateDefault();
+            var spErr = SpatialSkills.Validate();
+            if (spErr != null) return spErr;
 
             if (Affinities == null)
             {

@@ -319,6 +319,7 @@ namespace Game.Core
         public int Depth { get; set; } = 1;
         public bool ChestOpened { get; set; }
         public List<Chest> Chests { get; set; } = new List<Chest>();
+        public List<ActiveTileEffect> TileEffects { get; set; } = new List<ActiveTileEffect>();
         public List<MonsterSpawn> Monsters { get; set; } = new List<MonsterSpawn>();
         public List<Item> GroundItems { get; set; } = new List<Item>();
         public int GroundGold { get; set; }

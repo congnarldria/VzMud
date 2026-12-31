@@ -41,6 +41,7 @@ namespace Game.Server
 
         private readonly ServerLaunchOptions? _launch;
         private readonly HashSet<string> _localTrusted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, List<string>> _trustedAddresses = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         private ContentWatcher? _contentWatcher;
         private BridgeService? _bridge;
         private RulesWatcher? _rulesWatcher;
@@ -79,6 +80,7 @@ namespace Game.Server
             if (launch != null)
             {
                 foreach (var name in launch.LocalTrusted) _localTrusted.Add(name);
+                if (launch.TrustedAddresses != null) { foreach (var kv in launch.TrustedAddresses) _trustedAddresses[kv.Key] = new List<string>(kv.Value ?? new List<string>()); }
             }
 
             if (launch != null && launch.EnableLiveServices)
@@ -253,12 +255,16 @@ namespace Game.Server
                     var name = await PromptAsync(telnet, Loc.T("en", "login.name"), true, ct);
                     if (name == null) return;
                     name = name.Trim();
-                    if (name.Length == 0 && _trustLoopback && LocalLogin.IsLoopback(remote) && _localTrusted.Count == 1)
+                    if (name.Length == 0)
                     {
-                        name = _localTrusted.First();
+                        var byIp = LocalLogin.FindTrustedNameForAddress(remote, _trustedAddresses);
+                        if (!string.IsNullOrEmpty(byIp)) name = byIp;
+                        else if (_trustLoopback && LocalLogin.IsLoopback(remote) && _localTrusted.Count == 1) name = _localTrusted.First();
                     }
 
-                    var trustedLocal = LocalLogin.CanSkipPassword(remote, name, _localTrusted, _trustLoopback, true);
+                    var trustedByIp = LocalLogin.IsTrustedAddress(remote, name, _trustedAddresses);
+                    var trustedLocal = trustedByIp || LocalLogin.CanSkipPassword(remote, name, _localTrusted, _trustLoopback, true);
+                    if (trustedByIp) Console.WriteLine("Trusted device login (telnet): " + name + " from " + (remote?.ToString() ?? "unknown") + ".");
                     var password = "";
                     if (!trustedLocal)
                     {

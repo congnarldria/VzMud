@@ -60,6 +60,7 @@ namespace Game.Core
             string spellName;
             string targetName;
             SplitFirst(argument ?? "", out spellName, out targetName);
+            if (TryCastSpatial(result, player, spellName, targetName)) return;
             var spell = EffectCatalog.Enchantments.FindSpell(spellName);
             if (spell == null)
             {

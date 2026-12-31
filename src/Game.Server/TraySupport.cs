@@ -34,6 +34,7 @@ namespace Game.Server
         public List<string> Admins { get; set; } = new List<string>();
         public List<string> BotPlayers { get; set; } = new List<string>();
         public List<string> LocalTrusted { get; set; } = new List<string>();
+        public Dictionary<string, List<string>> TrustedAddresses { get; set; } = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         public bool EnableLiveServices { get; set; }
 
         public const string DefaultBotWebhook = "https://api2.cursor.sh/automations/webhook/c6b522ce-421d-5cfd-a100-d7141cfaf896";
@@ -84,6 +85,7 @@ namespace Game.Server
                 else if (args[i] == "--admins" && i + 1 < args.Length) options.Admins = SplitNames(args[++i]);
                 else if (args[i] == "--bot-players" && i + 1 < args.Length) options.BotPlayers = SplitNames(args[++i]);
                 else if (args[i] == "--local-trusted" && i + 1 < args.Length) options.LocalTrusted = SplitNames(args[++i]);
+                else if (args[i] == "--trusted-addresses" && i + 1 < args.Length) options.TrustedAddresses = ParseTrustedAddresses(args[++i]);
             }
 
             if (string.IsNullOrWhiteSpace(options.ContentDir))
@@ -166,6 +168,8 @@ namespace Game.Server
             SetBind(Environment.GetEnvironmentVariable("VZMUD_TELNET_BIND"), v => options.TelnetBind = v);
             SetBind(Environment.GetEnvironmentVariable("VZMUD_JSON_BIND"), v => options.JsonBind = v);
             SetBind(Environment.GetEnvironmentVariable("VZMUD_WEB_BIND"), v => options.WebBind = v);
+            var envTrusted = Environment.GetEnvironmentVariable("VZMUD_TRUSTED_ADDRESSES");
+            if (!string.IsNullOrWhiteSpace(envTrusted)) options.TrustedAddresses = ParseTrustedAddresses(envTrusted);
 
             var trust = Environment.GetEnvironmentVariable("VZMUD_TRUST_LOOPBACK");
             if (!string.IsNullOrWhiteSpace(trust))
@@ -184,6 +188,21 @@ namespace Game.Server
             {
                 options.WebCertPassword = certPassword;
             }
+        }
+
+        public static Dictionary<string, List<string>> ParseTrustedAddresses(string? spec)
+        {
+            var map = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrWhiteSpace(spec)) return map;
+            foreach (var entry in spec.Split(';', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var eq = entry.IndexOf('=');
+                if (eq <= 0) continue;
+                var name = entry.Substring(0, eq).Trim();
+                var ips = entry.Substring(eq + 1).Split(',', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
+                if (name.Length > 0 && ips.Count > 0) map[name] = ips;
+            }
+            return map;
         }
 
         private static void SetBind(string? value, Action<string> set)
@@ -233,6 +252,7 @@ namespace Game.Server
                 if (cfg.WebTokenDays.HasValue && cfg.WebTokenDays.Value > 0) options.WebTokenDays = cfg.WebTokenDays.Value;
                 if (!string.IsNullOrWhiteSpace(cfg.WebCertPath)) options.WebCertPath = cfg.WebCertPath.Trim();
                 if (cfg.WebCertPassword != null) options.WebCertPassword = cfg.WebCertPassword;
+                if (cfg.TrustedAddresses != null) { options.TrustedAddresses = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase); foreach (var kv in cfg.TrustedAddresses) options.TrustedAddresses[kv.Key] = kv.Value ?? new List<string>(); }
             }
             catch (Exception ex)
             {
@@ -296,6 +316,7 @@ namespace Game.Server
             public int? WebTokenDays { get; set; }
             public string? WebCertPath { get; set; }
             public string? WebCertPassword { get; set; }
+            public Dictionary<string, List<string>>? TrustedAddresses { get; set; }
         }
 
         public static bool IsTruthy(string? value)

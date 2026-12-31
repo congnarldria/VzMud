@@ -189,4 +189,59 @@ public class WebAndSecurityTests
         }
         Assert.True(gotState);
     }
+
+    [Fact]
+    public async Task Trusted_device_address_allows_passwordless_web_login_only_for_exact_socket_ip()
+    {
+        var map = ServerLaunchOptions.ParseTrustedAddresses("cc=100.100.217.10");
+        Assert.True(LocalLogin.IsTrustedAddress(IPAddress.Parse("100.100.217.10"), "cc", map));
+        Assert.True(LocalLogin.IsTrustedAddress(IPAddress.Parse("::ffff:100.100.217.10"), "CC", map));
+        Assert.False(LocalLogin.IsTrustedAddress(IPAddress.Parse("100.100.217.11"), "cc", map));
+        Assert.False(LocalLogin.IsTrustedAddress(IPAddress.Loopback, "cc", map));
+        Assert.Equal("cc", LocalLogin.FindTrustedNameForAddress(IPAddress.Parse("100.100.217.10"), map));
+
+        // 1) When 127.0.0.1 is NOT in TrustedAddresses, web op:"trusted" MUST fail (even with LocalTrusted=["cc"])
+        int port1;
+        using (var p = new TcpListener(IPAddress.Loopback, 0)) { p.Start(); port1 = ((IPEndPoint)p.LocalEndpoint).Port; }
+        await using (var host1 = new GameServerHost(0, 0, NewDir("trust-deny"), seed: 403, launch: new ServerLaunchOptions
+        {
+            WebPort = port1, WebBind = "127.0.0.1", TrustLoopback = true,
+            LocalTrusted = new List<string> { "cc" },
+            TrustedAddresses = map
+        }))
+        {
+            await host1.StartAsync();
+            using var ws = new ClientWebSocket();
+            await ws.ConnectAsync(new Uri($"ws://127.0.0.1:{host1.WebPort}/ws"), CancellationToken.None);
+            var hello = await ReceiveWsTextAsync(ws);
+            Assert.Contains("\"trustedName\":\"\"", hello);
+            await SendWsJsonAsync(ws, new { op = "trusted" });
+            var resp = await ReceiveWsTextAsync(ws);
+            Assert.Contains("\"ok\":false", resp);
+        }
+
+        // 2) When 127.0.0.1 IS explicitly in TrustedAddresses["cc"], web op:"trusted" succeeds
+        int port2;
+        using (var p = new TcpListener(IPAddress.Loopback, 0)) { p.Start(); port2 = ((IPEndPoint)p.LocalEndpoint).Port; }
+        await using (var host2 = new GameServerHost(0, 0, NewDir("trust-ok"), seed: 404, launch: new ServerLaunchOptions
+        {
+            WebPort = port2, WebBind = "127.0.0.1", TrustLoopback = false,
+            TrustedAddresses = new Dictionary<string, List<string>> { ["cc"] = new List<string> { "127.0.0.1" } }
+        }))
+        {
+            await host2.StartAsync();
+            using var ws = new ClientWebSocket();
+            await ws.ConnectAsync(new Uri($"ws://127.0.0.1:{host2.WebPort}/ws"), CancellationToken.None);
+            var hello = await ReceiveWsTextAsync(ws);
+            Assert.Contains("\"trustedName\":\"cc\"", hello);
+            await SendWsJsonAsync(ws, new { op = "trusted" });
+            var ok = false;
+            for (var i = 0; i < 6; i++)
+            {
+                var msg = await ReceiveWsTextAsync(ws);
+                if (msg.Contains("\"type\":\"auth\"") && msg.Contains("\"ok\":true") && msg.Contains("\"trusted\":true")) { ok = true; break; }
+            }
+            Assert.True(ok);
+        }
+    }
 }

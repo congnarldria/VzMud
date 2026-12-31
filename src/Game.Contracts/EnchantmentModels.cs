@@ -272,6 +272,7 @@ namespace Game.Core
         public static QualityCatalog Quality { get; private set; } = QualityCatalog.CreateDefault();
         public static UpgradeCatalog Upgrades { get; private set; } = UpgradeCatalog.CreateDefault();
         public static FoodCatalog Foods { get; private set; } = FoodCatalog.CreateDefault();
+        public static SpatialSkillCatalog SpatialSkills { get; private set; } = SpatialSkillCatalog.CreateDefault();
         public static SkillCatalog Skills { get; private set; } = SkillCatalog.CreateDefault();
     }
 }
