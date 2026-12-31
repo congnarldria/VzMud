@@ -198,7 +198,7 @@ namespace Game.Core
         {
             var now = _state.Clock.NowMs;
             var afkMs = Math.Max(1, _state.Content.World?.AfkIdleMinutes ?? 5) * 60_000L;
-            var ldMs = Math.Max(1, _state.Content.World?.LinkDeadSeconds ?? 120) * 1000L;
+            var defaultLdMs = Math.Max(1, _state.Content.World?.LinkDeadSeconds ?? 120) * 1000L;
             var toRemove = new List<string>();
 
             foreach (var p in _state.Players.Values)
@@ -206,6 +206,7 @@ namespace Game.Core
                 if (!p.Online) continue;
                 if (p.IsLinkDead)
                 {
+                    var ldMs = p.LinkDeadGraceSeconds > 0 ? p.LinkDeadGraceSeconds * 1000L : defaultLdMs;
                     if (now - p.LinkDeadSinceMs >= ldMs)
                     {
                         toRemove.Add(p.Name);

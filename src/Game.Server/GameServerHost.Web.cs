@@ -306,6 +306,27 @@ namespace Game.Server
                         var root = doc.RootElement;
                         var op = root.TryGetProperty("op", out var opEl) ? (opEl.GetString() ?? "") : "";
 
+                        Interlocked.Exchange(ref client.LastReceived, Environment.TickCount64);
+
+                        if (client.Replaced)
+                        {
+                            break;
+                        }
+
+                        if (op == "ping")
+                        {
+                            if (root.TryGetProperty("heartbeat", out var hb) && hb.ValueKind == JsonValueKind.True)
+                                client.Heartbeat = true;
+                            await link.SendAsync("{\"type\":\"pong\"}", ct);
+                            continue;
+                        }
+
+                        if (client.PlayerName == null && (op == "login" || op == "resume" || op == "trusted"))
+                        {
+                            ReadWebResumeCursor(client, root);
+                            if (client.ReplayProtocol) client.Heartbeat = true;
+                        }
+
                         if (client.PlayerName == null)
                         {
                             if (op == "trusted")
@@ -325,7 +346,7 @@ namespace Game.Server
                                     continue;
                                 }
 
-                                await link.SendAsync(JsonSerializer.Serialize(new { type = "auth", ok = true, name = client.PlayerName, trusted = true }, _jsonOptions), ct);
+                                await FinishWebResumeAsync(client, new Dictionary<string, object?> { ["type"] = "auth", ["ok"] = true, ["name"] = client.PlayerName, ["trusted"] = true }, ct);
                                 continue;
                             }
 
@@ -334,7 +355,10 @@ namespace Game.Server
                                 var token = root.TryGetProperty("token", out var tokEl) ? (tokEl.GetString() ?? "") : "";
                                 if (!await LoginByTokenAsync(client, token, remote, ct))
                                 {
-                                    await link.SendAsync(JsonSerializer.Serialize(new { type = "auth", ok = false, clearToken = true, text = Loc.T("en", "login.wrongPassword") }, _jsonOptions), ct);
+                                    var resumeError = client.TokenRejected
+                                        ? "Your saved session has expired. Please log in again. / 儲存的登入已失效，請重新登入。"
+                                        : "Could not resume the session yet. / 暫時無法恢復連線。";
+                                    await link.SendAsync(JsonSerializer.Serialize(new { type = "auth", ok = false, clearToken = client.TokenRejected, retryable = !client.TokenRejected, text = resumeError }, _jsonOptions), ct);
                                 }
                                 continue;
                             }
@@ -360,10 +384,20 @@ namespace Game.Server
                             if (client.PlayerName != null && root.TryGetProperty("timezone", out var tzEl) && tzEl.ValueKind == JsonValueKind.String)
                             {
                                 var tzVal = (tzEl.GetString() ?? "").Trim();
-                                if (!string.IsNullOrEmpty(tzVal)) _world.ExecuteText(client.PlayerName, "timezone " + tzVal);
+                                if (!string.IsNullOrEmpty(tzVal))
+                                {
+                                    lock (_worldSync)
+                                    {
+                                        if (client.PlayerName != null && !client.Replaced)
+                                            _world.ExecuteText(client.PlayerName, "timezone " + tzVal);
+                                    }
+                                }
                             }
                             var issued = remember && client.PlayerName != null ? _store.IssueWebToken(client.PlayerName) : "";
-                            await link.SendAsync(JsonSerializer.Serialize(new { type = "auth", ok = true, name = client.PlayerName, token = issued }, _jsonOptions), ct);
+                            var auth = new Dictionary<string, object?> { ["type"] = "auth", ["ok"] = true, ["name"] = client.PlayerName, ["token"] = issued };
+                            if (!remember && client.ReplayProtocol && client.PlayerName != null)
+                                auth["reconnectToken"] = IssueEphemeralWebToken(client.PlayerName);
+                            await FinishWebResumeAsync(client, auth, ct);
                             continue;
                         }
 
@@ -373,18 +407,16 @@ namespace Game.Server
                             continue;
                         }
 
-                        if (op == "ping")
-                        {
-                            await link.SendAsync("{\"type\":\"pong\"}", ct);
-                            continue;
-                        }
-
                         var text = op == "cmd" && root.TryGetProperty("text", out var tEl)
                             ? (tEl.GetString() ?? "")
                             : raw;
                         var quit = await ExecuteAndDeliverAsync(client, text, ct);
                         if (quit)
                         {
+                            if (!client.Replaced && client.PlayerName == null)
+                            {
+                                await link.SendAsync("{\"type\":\"loggedOut\"}", ct);
+                            }
                             break;
                         }
                     }
@@ -399,47 +431,65 @@ namespace Game.Server
             catch (OperationCanceledException)
             {
             }
+            catch (ObjectDisposedException)
+            {
+            }
             finally
             {
-                await link.CloseAsync();
                 await DisconnectAsync(client);
+                if (!client.Replaced)
+                {
+                    await link.CloseAsync();
+                }
             }
         }
 
         private async Task<bool> LoginByTokenAsync(ConnectedClient client, string token, IPAddress? remote, CancellationToken ct)
         {
+            client.TokenRejected = false;
             if (_loginGuard.IsBlocked(remote, "_token", out var wait))
             {
                 await SendToAsync(client, Loc.T("en", "login.locked"), ct);
                 return false;
             }
 
-            if (!_store.TryLoginByToken(token, out var character, out var message))
+            Character character = new Character();
+            string message = "";
+            var authenticated = client.Web != null && TryEphemeralWebLogin(token, out character, out message);
+            if (!authenticated)
             {
+                authenticated = _store.TryLoginByToken(token, out character, out message);
+            }
+            if (!authenticated)
+            {
+                client.TokenRejected = true;
                 _loginGuard.Fail(remote, "_token");
                 return false;
             }
 
             _loginGuard.Success(remote, "_token");
 
-            CommandResult join;
-            lock (_worldSync)
-            {
-                join = _world.Join(character);
-            }
+            CommandResult join = await AttachCharacterAsync(client, character);
             if (!join.Ok)
             {
                 await DeliverAsync(join, ct);
                 return false;
             }
 
-            client.PlayerName = character.Name;
-            if (client.Web != null)
+            if (client.Web != null && !client.ReplayProtocol)
             {
-                await client.Web.SendAsync(JsonSerializer.Serialize(new { type = "auth", ok = true, name = character.Name, resumed = true }, _jsonOptions), ct);
+                await CompleteWebAuthAsync(client, new Dictionary<string, object?> { ["type"] = "auth", ["ok"] = true, ["name"] = character.Name, ["resumed"] = true }, ct);
             }
-            await SendToAsync(client, message, ct);
+            if (!(client.Staged && client.ResumedStream))
+            {
+                await SendToAsync(client, message, ct);
+            }
             await DeliverAsync(join, ct);
+            if (client.Web != null && client.ReplayProtocol)
+            {
+                await CompleteWebAuthAsync(client, new Dictionary<string, object?> { ["type"] = "auth", ["ok"] = true, ["name"] = character.Name, ["resumed"] = true }, ct);
+            }
+            if (client.Replaced) return true;
             await DeliverBridgeAsync(character.Name, ct);
             await BroadcastStatesAsync(ct);
             await SendChatHistoryAsync(client, ct);
@@ -524,6 +574,7 @@ namespace Game.Server
             if (verb == "logout" && parts.Length >= 2 && parts[1].Trim().Equals("all", StringComparison.OrdinalIgnoreCase))
             {
                 _store.RevokeWebTokens(client.PlayerName);
+                RevokeEphemeralWebTokens(client.PlayerName);
                 DisconnectOtherSessions(client);
                 result.Messages.Add(new GameMessage { Scope = MessageScope.Self, ActorName = client.PlayerName, Text = Loc.T(lang, "ok.logoutAll") });
                 return true;

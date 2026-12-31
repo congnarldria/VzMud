@@ -443,19 +443,17 @@ namespace Game.Server
                 Console.WriteLine("Trusted local login: " + character.Name + " from " + (remote?.ToString() ?? "unknown") + ".");
             }
 
-            CommandResult join;
-            lock (_worldSync)
-            {
-                join = _world.Join(character);
-            }
+            CommandResult join = await AttachCharacterAsync(client, character);
             if (!join.Ok)
             {
                 await DeliverAsync(join, ct);
                 return false;
             }
 
-            client.PlayerName = character.Name;
-            await SendToAsync(client, message, ct);
+            if (!(client.Staged && client.ResumedStream))
+            {
+                await SendToAsync(client, message, ct);
+            }
             await DeliverAsync(join, ct);
             await DeliverBridgeAsync(character.Name, ct);
             await BroadcastStatesAsync(ct);
@@ -465,7 +463,7 @@ namespace Game.Server
 
         private async Task<bool> ExecuteAndDeliverAsync(ConnectedClient client, string line, CancellationToken ct)
         {
-            if (client.PlayerName == null)
+            if (client.PlayerName == null || client.Replaced)
             {
                 return true;
             }
@@ -479,6 +477,7 @@ namespace Game.Server
             CommandResult result;
             lock (_worldSync)
             {
+                if (client.PlayerName == null || client.Replaced) return true;
                 result = _world.ExecuteText(client.PlayerName, line);
             }
             SaveOnline();
@@ -488,11 +487,16 @@ namespace Game.Server
             if (result.Disconnect)
             {
                 CommandResult leave;
+                string? leaving;
                 lock (_worldSync)
                 {
-                    leave = _world.Leave(client.PlayerName);
+                    leaving = client.PlayerName;
+                    if (leaving == null || client.Replaced) return true;
+                    leave = _world.Leave(leaving);
+                    EndWebStream(client);
+                    if (client.Web != null) RevokeEphemeralWebTokens(leaving);
                 }
-                SaveNamed(client.PlayerName);
+                SaveNamed(leaving);
                 await DeliverAsync(leave, ct);
                 client.PlayerName = null;
                 return true;
@@ -524,6 +528,7 @@ namespace Game.Server
 
                     if ((DateTime.UtcNow - lastAuto).TotalMilliseconds >= 1200)
                     {
+                        await MaintainWebSessionsAsync(ct);
                         lastAuto = DateTime.UtcNow;
                         CommandResult tick;
                         lock (_worldSync)
@@ -568,7 +573,7 @@ namespace Game.Server
         {
             lock (_clientSync)
             {
-                var online = _clients.Where(c => c.PlayerName != null).ToList();
+                var online = MessageRecipientsLocked();
                 switch (msg.Scope)
                 {
                     case MessageScope.All:
@@ -619,6 +624,27 @@ namespace Game.Server
 
         private async Task SendToAsync(ConnectedClient client, string text, CancellationToken ct)
         {
+            if (client.Stream != null)
+            {
+                var stream = client.Stream;
+                var player = _world.GetPlayer(stream.Name);
+                var enabled = player == null || player.Character.ColorEnabled;
+                var colored = ColorMarkup.ToAnsi(text, enabled);
+                if (stream.Removed)
+                {
+                    // The final goodbye of an explicit logout still belongs to that connection.
+                    if (!client.Replaced && client.Web != null)
+                    {
+                        await client.Web.SendAsync(JsonSerializer.Serialize(new { type = "text", text = colored }, _jsonOptions), ct);
+                    }
+                    return;
+                }
+                RecordWebText(stream, colored);
+                return;
+            }
+
+            if (client.Replaced) return;
+
             if (client.Telnet != null)
             {
                 var colored = text;
@@ -661,7 +687,8 @@ namespace Game.Server
 
         private async Task SendStateAsync(ConnectedClient client, CancellationToken ct)
         {
-            if (client.PlayerName == null)
+            var playerName = client.PlayerName;
+            if (playerName == null || client.Replaced)
             {
                 return;
             }
@@ -670,8 +697,8 @@ namespace Game.Server
             PlayContext play;
             lock (_worldSync)
             {
-                snap = _world.BuildSnapshot(client.PlayerName);
-                play = _world.BuildPlayContext(client.PlayerName);
+                snap = _world.BuildSnapshot(playerName);
+                play = _world.BuildPlayContext(playerName);
             }
 
             if (client.JsonWriter != null)
@@ -702,14 +729,44 @@ namespace Game.Server
 
         private async Task DisconnectAsync(ConnectedClient client)
         {
-            if (client.PlayerName != null)
+            CommandResult? leave = null;
+            var detached = false;
+            lock (_worldSync)
             {
-                CommandResult leave;
-                lock (_worldSync)
+                var name = client.PlayerName;
+                if (name != null && !client.Replaced)
                 {
-                    leave = _world.Leave(client.PlayerName);
+                    var player = _world.GetPlayer(name);
+                    if (client.Web != null && client.Stream != null && !client.Stream.Removed &&
+                        !_cts.IsCancellationRequested && player != null && player.Online)
+                    {
+                        // A dropped web connection is not a logout. Keep the character in place.
+                        _world.MarkLinkDead(name);
+                        lock (_state.Sync) player.LinkDeadGraceSeconds = WebLinkDeadSeconds;
+                        SaveNamed(name);
+                        lock (_clientSync)
+                        {
+                            var stream = client.Stream;
+                            stream.Active = null;
+                            stream.Detached = true;
+                            stream.DetachedAt = _state.Clock.NowMs;
+                            stream.Announced = false;
+                        }
+                        detached = true;
+                    }
+                    else
+                    {
+                        leave = _world.Leave(name);
+                        SaveNamed(name);
+                        EndWebStream(client);
+                    }
+                    client.PlayerName = null;
                 }
-                SaveNamed(client.PlayerName);
+                RemoveClient(client);
+            }
+
+            if (leave != null)
+            {
                 try
                 {
                     await DeliverAsync(leave, CancellationToken.None);
@@ -717,11 +774,12 @@ namespace Game.Server
                 catch (IOException)
                 {
                 }
-
-                client.PlayerName = null;
             }
-
-            RemoveClient(client);
+            if (detached)
+            {
+                try { await BroadcastStatesAsync(CancellationToken.None); }
+                catch (IOException) { }
+            }
         }
 
         private async Task DeliverBridgeInboxAsync(CancellationToken ct)
@@ -774,7 +832,7 @@ namespace Game.Server
             ConnectedClient? target = null;
             lock (_clientSync)
             {
-                target = _clients.FirstOrDefault(c => string.Equals(c.PlayerName, player, StringComparison.OrdinalIgnoreCase));
+                target = MessageRecipientsLocked().FirstOrDefault(c => string.Equals(c.PlayerName, player, StringComparison.OrdinalIgnoreCase));
             }
 
             if (target != null)
@@ -824,6 +882,19 @@ namespace Game.Server
             public WebSocketLink? Web { get; set; }
             public TcpClient? Tcp { get; set; }
             public IPAddress? Remote { get; set; }
+            public WebStream? Stream { get; set; }
+            public volatile bool Replaced;
+            public bool CaptureOnly;
+            public bool ReplayProtocol;
+            public bool Staged;
+            public bool TookOver;
+            public bool ResumedStream;
+            public bool Heartbeat;
+            public string? ResumeSession;
+            public long ResumeSeq = -1;
+            public long ReplayFrom;
+            public long LastReceived = Environment.TickCount64;
+            public bool TokenRejected;
         }
     }
 }

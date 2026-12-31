@@ -78,3 +78,11 @@ Used by the built-in Android phone web client. Same JSON messages as above, plus
 - `{"op":"login","name":"...","password":"...","remember":true}` returns `{"type":"auth","ok":true,"name":"...","token":"..."}`
 - `{"op":"resume","token":"..."}` resumes a remembered session
 - Server sends `{"type":"text","text":"<ANSI-coloured string>"}` and `{"type":"state","state":...,"play":...}`
+
+- Web clients can include the `replay: true` field in `login`, `resume`, or `trusted`. Successful authentication then includes a session id, and game text includes an increasing `seq`.
+- To replay missed output, reconnect with the previous `session` and `lastSeq`. The server retains a bounded buffer for each web session.
+- Authenticated web reconnection takes over the existing character and closes the previous connection. The previous web client receives a `replaced` message.
+- Send `ping` with `heartbeat: true` to receive `pong`.
+- A dropped web connection keeps the character in place for `webLinkDeadSeconds` (default 600) in `config/server.json`. Explicit `quit` or `exit` logs the character out immediately.
+
+中文：網頁重新連線時會傳送上次收到的訊息序號，伺服器會補送錯過的訊息。網頁連線中斷後，角色預設會在原地保留 600 秒，可用 `config/server.json` 的 `webLinkDeadSeconds` 調整。

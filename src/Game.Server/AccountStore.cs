@@ -257,6 +257,17 @@ namespace Game.Server
             return false;
         }
 
+        public string GetCredentialFingerprint(string name)
+        {
+            lock (_sync)
+            {
+                var path = FindAccountPath(name);
+                if (path == null || !File.Exists(path)) return "";
+                var record = Read(path);
+                return record == null ? "" : record.Salt + ":" + record.PasswordHash;
+            }
+        }
+
         public void RevokeWebTokens(string name)
         {
             lock (_sync)

@@ -22,6 +22,8 @@ namespace Game.Server
         public int LoginMaxFailures { get; set; } = 5;
         public int LoginLockSeconds { get; set; } = 30;
         public int WebTokenDays { get; set; } = 30;
+        /// <summary>Seconds a disconnected web character remains in the world. Configurable as webLinkDeadSeconds in server.json.</summary>
+        public int WebLinkDeadSeconds { get; set; } = 600;
         public string WebCertPath { get; set; } = "";
         public string WebCertPassword { get; set; } = "";
         public string DataDir { get; set; } = DefaultDataDir();
@@ -251,6 +253,7 @@ namespace Game.Server
                 if (cfg.LoginMaxFailures.HasValue && cfg.LoginMaxFailures.Value > 0) options.LoginMaxFailures = cfg.LoginMaxFailures.Value;
                 if (cfg.LoginLockSeconds.HasValue && cfg.LoginLockSeconds.Value > 0) options.LoginLockSeconds = cfg.LoginLockSeconds.Value;
                 if (cfg.WebTokenDays.HasValue && cfg.WebTokenDays.Value > 0) options.WebTokenDays = cfg.WebTokenDays.Value;
+                if (cfg.WebLinkDeadSeconds.HasValue && cfg.WebLinkDeadSeconds.Value > 0) options.WebLinkDeadSeconds = cfg.WebLinkDeadSeconds.Value;
                 if (!string.IsNullOrWhiteSpace(cfg.WebCertPath)) options.WebCertPath = cfg.WebCertPath.Trim();
                 if (cfg.WebCertPassword != null) options.WebCertPassword = cfg.WebCertPassword;
                 if (cfg.TrustedAddresses != null) { options.TrustedAddresses = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase); foreach (var kv in cfg.TrustedAddresses) options.TrustedAddresses[kv.Key] = kv.Value ?? new List<string>(); }
@@ -315,6 +318,7 @@ namespace Game.Server
             public int? LoginMaxFailures { get; set; }
             public int? LoginLockSeconds { get; set; }
             public int? WebTokenDays { get; set; }
+            public int? WebLinkDeadSeconds { get; set; }
             public string? WebCertPath { get; set; }
             public string? WebCertPassword { get; set; }
             public Dictionary<string, List<string>>? TrustedAddresses { get; set; }

@@ -541,6 +541,7 @@ namespace Game.Core
         public string AfkMessage { get; set; } = "";
         public bool IsLinkDead { get; set; }
         public long LinkDeadSinceMs { get; set; }
+        public int LinkDeadGraceSeconds { get; set; }
         public bool PassingThrough { get; set; }
         public long PassingThroughSinceMs { get; set; }
         public int PassingThroughFromX { get; set; }

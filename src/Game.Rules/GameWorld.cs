@@ -97,6 +97,7 @@ namespace Game.Core
                     {
                         existing.IsLinkDead = false;
                         existing.LinkDeadSinceMs = 0;
+                        existing.LinkDeadGraceSeconds = 0;
                         existing.LastInputMs = _state.Clock.NowMs;
                         result.Add(existing.Name, Loc.IsChinese(Lang(existing)) ? "連線已恢復，回到原位置。" : "Reconnected seamlessly.");
                         AppendLook(result, existing);
@@ -114,6 +115,7 @@ namespace Game.Core
                 state.Online = true;
                 state.IsLinkDead = false;
                 state.LinkDeadSinceMs = 0;
+                state.LinkDeadGraceSeconds = 0;
                 state.LastInputMs = _state.Clock.NowMs;
                 state.BattleId = null;
                 state.PartyId = null;

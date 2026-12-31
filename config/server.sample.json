@@ -1,5 +1,6 @@
 {
   "admins": [ "cc" ],
+  "webLinkDeadSeconds": 600,
   "botPlayers": [ "cc" ],
   "localTrusted": [ "cc" ],
   "botWebhook": "https://api2.cursor.sh/automations/webhook/c6b522ce-421d-5cfd-a100-d7141cfaf896",
