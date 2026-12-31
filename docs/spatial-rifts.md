@@ -9,8 +9,16 @@ Default values in `content/world.json` under `spatialRift`:
 | `rollingWindowMs` | 6000 |
 | `baseOverloadThreshold` | 2000 |
 | `perDepthThreshold` | 0 |
+| `riftTickMs` | 4000 |
+| `baseMaxHpDamageFraction` | 0.08 |
 
 The threshold is `baseOverloadThreshold + depth * perDepthThreshold`, so by default it is 2000 at every depth. Previously it was 60 + 15 × depth (90 at depth 2). The values can be changed in content without changing code.
+
+## Damage accounting and rift ticks
+
+Combat messages show the post-mitigation damage of the attack. God mode absorbs the full incoming hit and restores the player; both the displayed message and the rift accumulator use that full amount. Healing and god-mode restoration do not add damage.
+
+Rifts deal damage for the first time one `riftTickMs` interval after opening, and then once per interval. The default is 4000 ms, slower than the normal 1800 ms attack interval. Values that are not slower than the normal attack interval are raised to at least 250 ms above it. A nonpositive value uses the default of 4000 ms. Each target is affected at most once per interval, including when rifts overlap. The base damage remains 8% of maximum HP per tick, modified by rift size, distance, and protection. Expiration is still checked on every server poll.
 
 ## Derivation
 

@@ -189,7 +189,44 @@ namespace Game.Core
             }
         }
 
+        private sealed class RiftTargetClock
+        {
+            public long? LastDamageMs;
+        }
+
+        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, RiftTargetClock> _riftTargetClocks =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<object, RiftTargetClock>();
+
+        private long EffectiveRiftTickMs(SpatialRiftConfig cfg)
+        {
+            long configured = cfg.RiftTickMs > 0 ? cfg.RiftTickMs : 4000;
+            // Rift damage must be slower than a normal attack, even if the content value is too small.
+            long minimum = Math.Max(200L, (long)CombatIntervalMs) + 250L;
+            return Math.Max(configured, minimum);
+        }
+
+        private static bool RiftDamageDue(SpatialRiftState rift, long now, long interval)
+        {
+            return now - (rift.LastDamageMs ?? rift.CreatedAtMs) >= interval;
+        }
+
+        private bool AllowRiftTargetDamage(object target, long now, long interval)
+        {
+            var clock = _riftTargetClocks.GetValue(target, _ => new RiftTargetClock());
+            if (clock.LastDamageMs.HasValue && now - clock.LastDamageMs.Value < interval)
+            {
+                return false;
+            }
+            clock.LastDamageMs = now;
+            return true;
+        }
+
         public double GetRiftDamageFactorAt(int x, int y, out SpatialRiftState? strongestRift)
+        {
+            return GetRiftDamageFactor(x, y, out strongestRift, null);
+        }
+
+        private double GetRiftDamageFactor(int x, int y, out SpatialRiftState? strongestRift, HashSet<SpatialRiftState>? due)
         {
             strongestRift = null;
             var best = 0.0;
@@ -199,6 +236,7 @@ namespace Game.Core
             foreach (var rift in _rifts.Values)
             {
                 if (rift.ExpiresAtMs <= now) continue;
+                if (due != null && !due.Contains(rift)) continue;
                 var dist = Math.Abs(rift.CenterX - x) + Math.Abs(rift.CenterY - y);
                 var rad = rift.Radius(cfg);
                 if (dist > rad) continue; // Edge walls do NOT block rift damage!
@@ -243,50 +281,60 @@ namespace Game.Core
             }
             if (_rifts.Count == 0) return;
 
+            var interval = EffectiveRiftTickMs(cfg);
+            var due = new HashSet<SpatialRiftState>(_rifts.Values.Where(r => RiftDamageDue(r, now, interval)));
+            if (due.Count == 0) return;
+            // Apply one tick after a delayed poll; never burst through missed ticks.
+            foreach (var r in due) r.LastDamageMs = now;
+
             // 1. Damage players & companions in any active rift field
             foreach (var p in _state.Players.Values)
             {
                 if (!p.Online || p.Character.Area != AreaKind.Dungeon) continue;
-                var factor = GetRiftDamageFactorAt(p.Character.X, p.Character.Y, out var rift);
+                var factor = GetRiftDamageFactor(p.Character.X, p.Character.Y, out var rift, due);
                 if (factor <= 0 || rift == null) continue;
 
-                // Trigger mystery skill 'rift-resonance' inside a large rift!
-                if (rift.Size >= cfg.Radius1SizeThreshold)
+                if (AllowRiftTargetDamage(p, now, interval))
                 {
-                    TryRevealMysterySkill(result, p, "large-rift");
-                }
+                    // Trigger mystery skill 'rift-resonance' inside a large rift!
+                    if (rift.Size >= cfg.Radius1SizeThreshold)
+                    {
+                        TryRevealMysterySkill(result, p, "large-rift");
+                    }
 
-                // Passive Rift Ward reduction + active Stabilize Space tile shield
-                var wardLv = EffectiveSkillLevel(p.Character, "rift-ward");
-                var wardMul = 1.0 - Math.Min(0.70, wardLv * 0.12);
-                var tileKey = DungeonMap.Key(p.Character.X, p.Character.Y);
-                if (_stabilizeShieldUntilMs.TryGetValue(tileKey, out var shieldUntil) && shieldUntil > now)
-                {
-                    wardMul *= 0.50;
-                }
+                    // Passive Rift Ward reduction + active Stabilize Space tile shield
+                    var wardLv = EffectiveSkillLevel(p.Character, "rift-ward");
+                    var wardMul = 1.0 - Math.Min(0.70, wardLv * 0.12);
+                    var tileKey = DungeonMap.Key(p.Character.X, p.Character.Y);
+                    if (_stabilizeShieldUntilMs.TryGetValue(tileKey, out var shieldUntil) && shieldUntil > now)
+                    {
+                        wardMul *= 0.50;
+                    }
 
-                var dmg = Math.Max(1, (int)Math.Round(p.Character.MaxHp * factor * wardMul));
-                if (HasQuirkyStatus(p.Character, "rift-touched"))
-                {
-                    p.Character.Hp = Math.Min(p.Character.MaxHp, p.Character.Hp + dmg);
+                    var dmg = Math.Max(1, (int)Math.Round(p.Character.MaxHp * factor * wardMul));
+                    if (HasQuirkyStatus(p.Character, "rift-touched"))
+                    {
+                        p.Character.Hp = Math.Min(p.Character.MaxHp, p.Character.Hp + dmg);
+                    }
+                    else
+                    {
+                        p.Character.Hp = Math.Max(1, p.Character.Hp - dmg);
+                        // Rift damage does not feed back into the rift accumulator.
+                        RestoreGod(p);
+                    }
+                    var zh = Loc.IsChinese(Lang(p));
+                    result.Add(p.Name, ColorMarkup.Wrap("map.rift", zh
+                        ? $"空間裂縫的撕裂力量對你造成 {dmg} 點傷害！(HP {p.Character.Hp}/{p.Character.MaxHp})"
+                        : $"The Spatial Rift tears at you for {dmg} damage! (HP {p.Character.Hp}/{p.Character.MaxHp})"));
+
                 }
-                else
-                {
-                    p.Character.Hp = Math.Max(1, p.Character.Hp - dmg);
-                    // Rift damage does not feed back into the rift accumulator.
-                    RestoreGod(p);
-                }
-                var zh = Loc.IsChinese(Lang(p));
-                result.Add(p.Name, ColorMarkup.Wrap("map.rift", zh
-                    ? $"空間裂縫的撕裂力量對你造成 {dmg} 點傷害！(HP {p.Character.Hp}/{p.Character.MaxHp})"
-                    : $"The Spatial Rift tears at you for {dmg} damage! (HP {p.Character.Hp}/{p.Character.MaxHp})"));
 
                 foreach (var c in p.Companions)
                 {
                     if (c.Area == AreaKind.Dungeon && c.Hp > 0)
                     {
-                        var cf = GetRiftDamageFactorAt(c.X, c.Y, out _);
-                        if (cf > 0) c.Hp = Math.Max(0, c.Hp - Math.Max(1, (int)Math.Round(c.MaxHp * cf)));
+                        var cf = GetRiftDamageFactor(c.X, c.Y, out _, due);
+                        if (cf > 0 && AllowRiftTargetDamage(c, now, interval)) c.Hp = Math.Max(0, c.Hp - Math.Max(1, (int)Math.Round(c.MaxHp * cf)));
                     }
                 }
                 p.Companions.RemoveAll(c => c.Hp <= 0);
@@ -299,15 +347,17 @@ namespace Game.Core
                 {
                     var dt = Map[x, y];
                     if (dt.Monsters.Count == 0 && dt.Npcs.Count == 0) continue;
-                    var factor = GetRiftDamageFactorAt(x, y, out _);
+                    var factor = GetRiftDamageFactor(x, y, out _, due);
                     if (factor <= 0) continue;
                     foreach (var m in dt.Monsters)
                     {
-                        m.Hp = Math.Max(1, m.Hp - Math.Max(1, (int)Math.Round(m.MaxHp * factor)));
+                        if (AllowRiftTargetDamage(m, now, interval))
+                            m.Hp = Math.Max(1, m.Hp - Math.Max(1, (int)Math.Round(m.MaxHp * factor)));
                     }
                     foreach (var n in dt.Npcs)
                     {
-                        n.Hp = Math.Max(1, n.Hp - Math.Max(1, (int)Math.Round(n.MaxHp * factor)));
+                        if (AllowRiftTargetDamage(n, now, interval))
+                            n.Hp = Math.Max(1, n.Hp - Math.Max(1, (int)Math.Round(n.MaxHp * factor)));
                     }
                 }
             }

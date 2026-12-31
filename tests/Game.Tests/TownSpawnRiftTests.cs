@@ -173,6 +173,10 @@ namespace Game.Tests
 
             _clock.Advance(1000);
             foreach (var u in battle.Units) u.NextAttackMs = long.MaxValue;
+            _world.TickCombat();
+            Assert.Equal(guestHp, _guest.Hp);
+
+            _clock.Advance(_world.Content.World!.SpatialRift.RiftTickMs - 1000);
             var tick = _world.TickCombat();
 
             Assert.True(_guest.Hp < guestHp, Text(tick));

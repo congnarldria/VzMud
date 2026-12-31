@@ -114,6 +114,7 @@ namespace Game.Tests
             Assert.Equal(2, world.ActiveRifts["1,1"].Size);
 
             // Tick damages EVERYONE (players AND monsters!), and Rift Ward reduces damage for p2!
+            clock.Advance(cfg.RiftTickMs);
             world.TickCombat();
             Assert.True(p1.Hp < 100);
             Assert.True(p2.Hp > p1.Hp); // Rift Ward reduced damage
@@ -130,6 +131,7 @@ namespace Game.Tests
             // Moving out of radius escapes damage
             p1.X = 3; p1.Y = 1;
             var hpBefore = p1.Hp;
+            clock.Advance(cfg.RiftTickMs);
             world.TickCombat();
             Assert.Equal(hpBefore, p1.Hp);
 

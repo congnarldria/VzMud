@@ -26,6 +26,7 @@ namespace Game.Core
         // See docs/spatial-rifts.md. No level gate: every source of recorded damage counts.
         public int BaseOverloadThreshold { get; set; } = 2000;
         public int PerDepthThreshold { get; set; } = 0;
+        public int RiftTickMs { get; set; } = 4000;
         public double BaseMaxHpDamageFraction { get; set; } = 0.08;
         public int BaseDurationMs { get; set; } = 15000;
         public int Radius1SizeThreshold { get; set; } = 2;
@@ -49,6 +50,7 @@ namespace Game.Core
         public long CreatedAtMs { get; set; }
         public long ExpiresAtMs { get; set; }
         public long LastOverloadMs { get; set; }
+        public long? LastDamageMs { get; set; }
 
         public int Radius(SpatialRiftConfig cfg)
         {

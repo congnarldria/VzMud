@@ -561,7 +561,7 @@ namespace Game.Core
             var before = defender.Hp;
             var defenderGod = IsGodUnit(defender);
             BattleEngine.ResolveAttack(battle, attacker, defender, "en", defenderGod, out var dealt);
-            // Preserve the displayed hit amount while recording the full incoming damage to a god player.
+            // Keep existing on-hit and critical-hit calculations for god players.
             var dmg = defenderGod ? Math.Min(Math.Max(0, before), dealt) : dealt;
             RecordBattleDamage(result, battle, dealt, attacker);
 
@@ -583,12 +583,14 @@ namespace Game.Core
             }
 
             var crit = _state.Rng.Next(100) < 8 + (attackerPlayer != null ? attackerPlayer.Character.Luk / 4 : 0) + critBonus;
+            var shownDamage = defenderGod ? dealt : dmg;
             if (crit && defender.Alive)
             {
                 var bonus = Math.Max(1, dmg / 2);
                 var defenderBeforeCrit = defender.Hp;
                 defender.Hp = Math.Max(0, defender.Hp - bonus);
                 dmg += bonus;
+                shownDamage = defenderGod ? (int)Math.Min(int.MaxValue, (long)dealt + bonus) : dmg;
                 RecordBattleDamage(result, battle, defenderGod ? bonus : Math.Max(0, defenderBeforeCrit - defender.Hp), attacker);
                 RestoreGodUnit(defender);
             }
@@ -612,7 +614,7 @@ namespace Game.Core
             {
                 var viewer = Find(name);
                 var lang = viewer != null ? Lang(viewer) : "en";
-                var text = Loc.F(lang, "battle.hit", BattleEngine.Display(attacker, lang), BattleEngine.Display(defender, lang), dmg);
+                var text = Loc.F(lang, "battle.hit", BattleEngine.Display(attacker, lang), BattleEngine.Display(defender, lang), shownDamage);
                 if (!string.IsNullOrWhiteSpace(extra))
                 {
                     text += extra;

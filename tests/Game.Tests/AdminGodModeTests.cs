@@ -114,6 +114,7 @@ namespace Game.Tests
             var result = new CommandResult();
 
             f.World.RecordTileDamage(result, f.Character.X, f.Character.Y, 60);
+            f.Clock.Advance(f.Rift.RiftTickMs);
             f.Invoke("TickSpatialRifts", result);
             Assert.Contains("Spatial Rift tears", Text(result));
             AssertFull(f, battle);

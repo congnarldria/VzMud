@@ -138,35 +138,44 @@ namespace Game.Core
                     rift.LastOverloadMs = now;
                 }
 
+                var interval = EffectiveRiftTickMs(cfg);
+                if (!RiftDamageDue(rift, now, interval)) continue;
+                rift.LastDamageMs = now;
+
                 var factor = cfg.BaseMaxHpDamageFraction * (1.0 + (rift.Size - 1) * 0.25);
                 foreach (var p in _state.Players.Values.Where(p => p.Online && InTown(p, room)).ToList())
                 {
-                    if (rift.Size >= cfg.Radius1SizeThreshold)
+                    if (AllowRiftTargetDamage(p, now, interval))
                     {
-                        TryRevealMysterySkill(result, p, "large-rift");
-                    }
+                        if (rift.Size >= cfg.Radius1SizeThreshold)
+                        {
+                            TryRevealMysterySkill(result, p, "large-rift");
+                        }
 
-                    var wardLv = EffectiveSkillLevel(p.Character, "rift-ward");
-                    var wardMul = 1.0 - Math.Min(0.70, wardLv * 0.12);
-                    if (town.ShieldUntilMs > now) wardMul *= 0.50;
-                    var dmg = Math.Max(1, (int)Math.Round(p.Character.MaxHp * factor * wardMul));
-                    if (HasQuirkyStatus(p.Character, "rift-touched"))
-                    {
-                        p.Character.Hp = Math.Min(p.Character.MaxHp, p.Character.Hp + dmg);
-                    }
-                    else
-                    {
-                        p.Character.Hp = Math.Max(1, p.Character.Hp - dmg);
-                        RestoreGod(p);
-                    }
+                        var wardLv = EffectiveSkillLevel(p.Character, "rift-ward");
+                        var wardMul = 1.0 - Math.Min(0.70, wardLv * 0.12);
+                        if (town.ShieldUntilMs > now) wardMul *= 0.50;
+                        var dmg = Math.Max(1, (int)Math.Round(p.Character.MaxHp * factor * wardMul));
+                        if (HasQuirkyStatus(p.Character, "rift-touched"))
+                        {
+                            p.Character.Hp = Math.Min(p.Character.MaxHp, p.Character.Hp + dmg);
+                        }
+                        else
+                        {
+                            p.Character.Hp = Math.Max(1, p.Character.Hp - dmg);
+                            RestoreGod(p);
+                        }
 
-                    var zh = Loc.IsChinese(Lang(p));
-                    result.Add(p.Name, ColorMarkup.Wrap("map.rift", zh
-                        ? $"空間裂縫的撕裂力量對你造成 {dmg} 點傷害！(HP {p.Character.Hp}/{p.Character.MaxHp})"
-                        : $"The Spatial Rift tears at you for {dmg} damage! (HP {p.Character.Hp}/{p.Character.MaxHp})"));
+                        var zh = Loc.IsChinese(Lang(p));
+                        result.Add(p.Name, ColorMarkup.Wrap("map.rift", zh
+                            ? $"空間裂縫的撕裂力量對你造成 {dmg} 點傷害！(HP {p.Character.Hp}/{p.Character.MaxHp})"
+                            : $"The Spatial Rift tears at you for {dmg} damage! (HP {p.Character.Hp}/{p.Character.MaxHp})"));
+
+                    }
 
                     foreach (var companion in p.Companions.Where(c => c.Area == AreaKind.Town && c.Hp > 0))
                     {
+                        if (!AllowRiftTargetDamage(companion, now, interval)) continue;
                         companion.Hp = Math.Max(0, companion.Hp -
                             Math.Max(1, (int)Math.Round(companion.MaxHp * factor)));
                     }
@@ -176,6 +185,7 @@ namespace Game.Core
 
                 foreach (var m in town.Tile.Monsters)
                 {
+                    if (!AllowRiftTargetDamage(m, now, interval)) continue;
                     m.Hp = Math.Max(1, m.Hp - Math.Max(1, (int)Math.Round(m.MaxHp * factor)));
                 }
 
@@ -184,7 +194,8 @@ namespace Game.Core
                 {
                     foreach (var npc in NpcsHere(viewer))
                     {
-                        npc.Hp = Math.Max(1, npc.Hp - Math.Max(1, (int)Math.Round(npc.MaxHp * factor)));
+                        if (AllowRiftTargetDamage(npc, now, interval))
+                            npc.Hp = Math.Max(1, npc.Hp - Math.Max(1, (int)Math.Round(npc.MaxHp * factor)));
                     }
                 }
             }
