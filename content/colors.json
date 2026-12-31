@@ -24,6 +24,7 @@
     "map.effect": "93",
     "map.magic": "95",
     "status.afk": "2;90",
-    "map.rift": "1;95"
+    "map.rift": "1;95",
+    "quirky": "1;36"
   }
 }

@@ -35,6 +35,7 @@ namespace Game.Core
         public bool EffectsRolled { get; set; }
         public bool Warped { get; set; }
         public bool Anomaly { get; set; }
+        public ItemQuirkyProperty? QuirkyProperty { get; set; }
         /// <summary>Anomaly skills. Present only while the item is Anomaly.</summary>
         public List<string> Skills { get; set; } = new List<string>();
         public string GearType { get; set; } = "";
@@ -245,6 +246,7 @@ namespace Game.Core
         public Dictionary<string, int> SkillLevels { get; set; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         public HashSet<string> RevealedMysterySkills { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, int> SkillInsightStacks { get; set; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public string TimeZoneId { get; set; } = "Asia/Taipei";
         public string PromptFormat { get; set; } = "<HP %h/%H MP %m/%M EXP %x>";
         public Dictionary<string, string> Aliases { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 

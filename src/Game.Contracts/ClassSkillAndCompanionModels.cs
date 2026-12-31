@@ -24,6 +24,8 @@ namespace Game.Core
         public int ManaCost { get; set; }
         public int CooldownMs { get; set; }
         public List<string> Tags { get; set; } = new List<string>();
+        public int DurationMs { get; set; }
+        public List<string> AllowedTimeWindows { get; set; } = new List<string>();
         public SkillCastFlavour Flavour { get; set; } = new SkillCastFlavour();
     }
 

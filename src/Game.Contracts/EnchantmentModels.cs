@@ -253,6 +253,7 @@ namespace Game.Core
     /// <summary>Live catalogs used by labels and combat. The host content pack replaces them on reload.</summary>
     public static class EffectCatalog
     {
+        public static QuirkyStatusCatalog QuirkyStatuses { get; set; } = QuirkyStatusCatalog.CreateDefault();
         public static ModifierCatalog Modifiers { get; private set; } = ModifierCatalog.CreateDefault();
         public static EnchantmentCatalog Enchantments { get; private set; } = EnchantmentCatalog.CreateDefault();
 

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Game.Core
 {
-    /// <summary>6-line bilingual skill cast flavour (caster / room / target x success / failure), hot-reloadable.</summary>
     public sealed class SkillCastFlavour
     {
         public string CasterOkEn { get; set; } = "";
@@ -12,6 +11,7 @@ namespace Game.Core
         public string RoomOkZh { get; set; } = "";
         public string TargetOkEn { get; set; } = "";
         public string TargetOkZh { get; set; } = "";
+
         public string CasterFailEn { get; set; } = "";
         public string CasterFailZh { get; set; } = "";
         public string RoomFailEn { get; set; } = "";
@@ -40,6 +40,26 @@ namespace Game.Core
         public double BacklashManaBurnFraction { get; set; } = 0.25;
     }
 
+    public sealed class QuirkyTriggerDef
+    {
+        public string Id { get; set; } = "";
+        public string HintEn { get; set; } = "";
+        public string HintZh { get; set; } = "";
+    }
+
+    public sealed class ItemQuirkyProperty
+    {
+        public string StatusId { get; set; } = "";
+        /// <summary>"triggered" (passive on condition) or "active" (invoke command).</summary>
+        public string Mode { get; set; } = "triggered";
+        /// <summary>Public trigger condition id when Mode == "triggered".</summary>
+        public string Trigger { get; set; } = "";
+        public bool TargetSelf { get; set; } = true;
+        public int CooldownMs { get; set; } = 30000;
+        public long LastUsedAtMs { get; set; } = -1;
+        public bool IsEvilOrMighty { get; set; }
+    }
+
     public sealed class QuirkyStatusDef
     {
         public string Id { get; set; } = "";
@@ -47,7 +67,7 @@ namespace Game.Core
         public string Zh { get; set; } = "";
         public string DescEn { get; set; } = "";
         public string DescZh { get; set; } = "";
-        public string ColorKey { get; set; } = "anomaly";
+        public string ColorKey { get; set; } = "quirky";
         public int DefaultDurationMs { get; set; } = 45000;
         public bool Rare { get; set; } = true;
     }
@@ -55,12 +75,21 @@ namespace Game.Core
     public sealed class QuirkyStatusCatalog
     {
         public List<QuirkyStatusDef> Statuses { get; set; } = new List<QuirkyStatusDef>();
+        public List<QuirkyTriggerDef> Triggers { get; set; } = new List<QuirkyTriggerDef>();
 
         public QuirkyStatusDef? Find(string id)
         {
             if (string.IsNullOrWhiteSpace(id)) return null;
             for (var i = 0; i < Statuses.Count; i++)
                 if (string.Equals(Statuses[i].Id, id, StringComparison.OrdinalIgnoreCase)) return Statuses[i];
+            return null;
+        }
+
+        public QuirkyTriggerDef? FindTrigger(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id)) return null;
+            for (var i = 0; i < Triggers.Count; i++)
+                if (string.Equals(Triggers[i].Id, id, StringComparison.OrdinalIgnoreCase)) return Triggers[i];
             return null;
         }
 

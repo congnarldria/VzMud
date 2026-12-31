@@ -357,6 +357,11 @@ namespace Game.Server
                                 continue;
                             }
 
+                            if (client.PlayerName != null && root.TryGetProperty("timezone", out var tzEl) && tzEl.ValueKind == JsonValueKind.String)
+                            {
+                                var tzVal = (tzEl.GetString() ?? "").Trim();
+                                if (!string.IsNullOrEmpty(tzVal)) _world.ExecuteText(client.PlayerName, "timezone " + tzVal);
+                            }
                             var issued = remember && client.PlayerName != null ? _store.IssueWebToken(client.PlayerName) : "";
                             await link.SendAsync(JsonSerializer.Serialize(new { type = "auth", ok = true, name = client.PlayerName, token = issued }, _jsonOptions), ct);
                             continue;

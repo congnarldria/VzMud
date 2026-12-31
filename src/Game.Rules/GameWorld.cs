@@ -178,6 +178,17 @@ namespace Game.Core
                 var expanded = ExpandAlias(player, line ?? "");
                 RememberHistory(player, line ?? "");
                 SyncBattleHp(player);
+                var trimmed = (expanded ?? "").Trim();
+                if (trimmed.Equals("timezone", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("timezone ", StringComparison.OrdinalIgnoreCase))
+                {
+                    HandleTimezoneCommand(result, player, trimmed.Length > 8 ? trimmed.Substring(8).Trim() : "");
+                    return result;
+                }
+                if (trimmed.Equals("invoke", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("invoke ", StringComparison.OrdinalIgnoreCase))
+                {
+                    HandleInvokeItem(result, player, trimmed.Length > 6 ? trimmed.Substring(6).Trim() : "");
+                    return result;
+                }
                 Dispatch(result, player, CommandParser.Parse(expanded));
                 return result;
             }

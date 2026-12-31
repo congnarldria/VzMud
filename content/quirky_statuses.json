@@ -6,7 +6,7 @@
       "zh": "迴響",
       "descEn": "Your actions faintly repeat a moment later with softer force.",
       "descZh": "你的行動會在片刻後以較弱的力道再度重演。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 45000,
       "rare": true
     },
@@ -16,7 +16,7 @@
       "zh": "方向錯亂",
       "descEn": "Your sense of compass direction is flipped upside down.",
       "descZh": "你的方向感完全顛倒，前後左右相反。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 30000,
       "rare": true
     },
@@ -26,7 +26,7 @@
       "zh": "幸運四葉草",
       "descEn": "Drops and upgrade odds feel noticeably kinder for a while.",
       "descZh": "掉落與強化似乎暫時變得格外眷顧你。",
-      "colorKey": "positive",
+      "colorKey": "quirky",
       "defaultDurationMs": 60000,
       "rare": true
     },
@@ -36,7 +36,7 @@
       "zh": "厄運纏身",
       "descEn": "Fortune turns sour and little mishaps dog your heels.",
       "descZh": "好運暫時離你而去，倒楣事接連上門。",
-      "colorKey": "negative",
+      "colorKey": "quirky",
       "defaultDurationMs": 45000,
       "rare": true
     },
@@ -46,7 +46,7 @@
       "zh": "輕盈如羽",
       "descEn": "Your body feels weightless, softening heavy impacts and bashes.",
       "descZh": "身軀輕盈如羽，大幅緩衝沉重撞擊與跌落傷害。",
-      "colorKey": "positive",
+      "colorKey": "quirky",
       "defaultDurationMs": 45000,
       "rare": true
     },
@@ -56,7 +56,7 @@
       "zh": "黃金熱",
       "descEn": "Coins scatter when you are struck, yet foes drop richer coin.",
       "descZh": "挨打時會散落少許金幣，但擊倒魔物時收穫更豐。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 60000,
       "rare": true
     },
@@ -66,7 +66,7 @@
       "zh": "玻璃之軀",
       "descEn": "Both the blows you deal and the blows you suffer feel razor-sharp.",
       "descZh": "你造成的與承受的傷害都變得異常劇烈。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 40000,
       "rare": true
     },
@@ -76,7 +76,7 @@
       "zh": "幽魂化",
       "descEn": "You drift easily through crowded tiles and fade from sight, but cannot pry open chests.",
       "descZh": "你能輕鬆穿過擁擠人群且難以察覺，卻無法伸手開啟寶箱。",
-      "colorKey": "dim",
+      "colorKey": "quirky",
       "defaultDurationMs": 40000,
       "rare": true
     },
@@ -86,7 +86,7 @@
       "zh": "胡言亂語",
       "descEn": "Whatever you try to say tumbles out as cheerful gibberish.",
       "descZh": "你想說的話全都會變成語無倫次的怪語。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 35000,
       "rare": true
     },
@@ -96,7 +96,7 @@
       "zh": "鏡像之魂",
       "descEn": "Your spirit briefly reflects the last status that touched you.",
       "descZh": "靈魂會短暫映照並複製最後碰觸你的狀態。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 45000,
       "rare": true
     },
@@ -106,7 +106,7 @@
       "zh": "時間延遲",
       "descEn": "Your strikes arrive a beat late, yet land with heavier momentum.",
       "descZh": "你的出手慢上半拍，但落點更加沉重有力。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 40000,
       "rare": true
     },
@@ -116,7 +116,7 @@
       "zh": "獸語通曉",
       "descEn": "Oddly, you can understand the grumbles and mutterings of monsters.",
       "descZh": "你竟奇異地聽得懂魔物口中的喃喃自語。",
-      "colorKey": "positive",
+      "colorKey": "quirky",
       "defaultDurationMs": 60000,
       "rare": true
     },
@@ -126,7 +126,7 @@
       "zh": "裂隙眷顧",
       "descEn": "Spatial Rifts mend your wounds, though ordinary air slowly drains you.",
       "descZh": "空間裂縫反而能治癒你，但身處裂縫之外時生命會緩緩流失。",
-      "colorKey": "map.rift",
+      "colorKey": "quirky",
       "defaultDurationMs": 45000,
       "rare": true
     },
@@ -136,7 +136,7 @@
       "zh": "藤蔓纏身",
       "descEn": "Tiny vines sprout around you, gently mending you while leaving obvious trails.",
       "descZh": "身旁長出嫩綠藤蔓，帶來微弱回復卻也更容易留下蹤跡。",
-      "colorKey": "positive",
+      "colorKey": "quirky",
       "defaultDurationMs": 50000,
       "rare": true
     },
@@ -146,7 +146,7 @@
       "zh": "無名者",
       "descEn": "Your name blurs into ??? in the eyes of onlookers.",
       "descZh": "在旁人眼中，你的名字模糊成了 ???。",
-      "colorKey": "dim",
+      "colorKey": "quirky",
       "defaultDurationMs": 45000,
       "rare": true
     },
@@ -156,7 +156,7 @@
       "zh": "靜電炸毛",
       "descEn": "Crackling static makes your hair stand on end and sparks lightly when hit.",
       "descZh": "噼啪靜電令頭髮豎起，挨打時會迸出細小火花。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 40000,
       "rare": true
     },
@@ -166,7 +166,7 @@
       "zh": "滑步之靴",
       "descEn": "Your soles feel impossibly slick — turning is brisk though footing is silly.",
       "descZh": "鞋底滑溜得像抹了肥皂，轉身飛快卻站不太穩。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 35000,
       "rare": true
     },
@@ -176,7 +176,7 @@
       "zh": "鐵桶回音",
       "descEn": "Every word you speak rings with a metallic echo.",
       "descZh": "你說的每句話都帶著清脆的鐵桶回音。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 35000,
       "rare": true
     },
@@ -186,7 +186,7 @@
       "zh": "燭火頂冠",
       "descEn": "A harmless warm flame hovers above your crown, warding off chills.",
       "descZh": "頭頂懸浮著一簇無害的溫暖燭火，驅散周遭寒意。",
-      "colorKey": "positive",
+      "colorKey": "quirky",
       "defaultDurationMs": 50000,
       "rare": true
     },
@@ -196,9 +196,46 @@
       "zh": "倒置口袋",
       "descEn": "Your pockets feel mysteriously inverted, jingling with unpredictable luck.",
       "descZh": "口袋彷彿神秘倒置，走起路來叮噹作響且運氣起伏不定。",
-      "colorKey": "anomaly",
+      "colorKey": "quirky",
       "defaultDurationMs": 45000,
       "rare": true
+    }
+  ],
+  "triggers": [
+    {
+      "id": "on-crit",
+      "hintEn": "stirs when you land a critical blow",
+      "hintZh": "會在會心一擊時浮現"
+    },
+    {
+      "id": "low-hp",
+      "hintEn": "awakens when your vitality runs dangerously thin",
+      "hintZh": "會在生命垂危時甦醒"
+    },
+    {
+      "id": "in-rift",
+      "hintEn": "resonates when you stand inside a spatial rift",
+      "hintZh": "會在空間裂縫中產生共鳴"
+    },
+    {
+      "id": "at-night",
+      "hintEn": "stirs under the cover of your local night",
+      "hintZh": "會在你所在地的夜晚悄然甦醒"
+    },
+    {
+      "id": "when-crowded",
+      "hintEn": "flares when too many bodies press onto one tile",
+      "hintZh": "會在格子擁擠時躁動"
+    },
+    {
+      "id": "on-kill",
+      "hintEn": "ripples the moment a foe falls by your hand",
+      "hintZh": "會在擊倒敵人的瞬間湧現"
+    },
+    {
+      "id": "when-hit-by-status",
+      "hintEn": "answers back whenever an affliction touches you",
+      "hintZh": "會在受到狀態影響時反響"
     }
   ]
 }

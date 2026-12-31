@@ -201,5 +201,214 @@ namespace Game.Core
             }
             return true;
         }
+
+        // =====================================================================
+        // Anomaly Item Quirky Status Properties (Triggered Passive + Active Invoke)
+        // =====================================================================
+
+        public static ItemQuirkyProperty? RollAnomalyQuirkyProperty(Random rng, QuirkyStatusCatalog? catalog)
+        {
+            if (catalog == null || catalog.Statuses.Count == 0) return null;
+            var picked = catalog.Statuses[rng.Next(catalog.Statuses.Count)];
+            var activeMode = rng.Next(2) == 0;
+            var isEvilOrMighty = string.Equals(picked.Id, "cursed-luck", StringComparison.OrdinalIgnoreCase) ||
+                                 string.Equals(picked.Id, "glass-body", StringComparison.OrdinalIgnoreCase) ||
+                                 string.Equals(picked.Id, "rift-touched", StringComparison.OrdinalIgnoreCase);
+
+            if (activeMode)
+            {
+                return new ItemQuirkyProperty
+                {
+                    StatusId = picked.Id,
+                    Mode = "active",
+                    Trigger = "",
+                    TargetSelf = true,
+                    CooldownMs = 30_000,
+                    IsEvilOrMighty = isEvilOrMighty
+                };
+            }
+
+            var triggerId = catalog.Triggers.Count > 0
+                ? catalog.Triggers[rng.Next(catalog.Triggers.Count)].Id
+                : "on-crit";
+            return new ItemQuirkyProperty
+            {
+                StatusId = picked.Id,
+                Mode = "triggered",
+                Trigger = triggerId,
+                TargetSelf = true,
+                CooldownMs = 0,
+                IsEvilOrMighty = isEvilOrMighty
+            };
+        }
+
+        public bool TriggerEquippedQuirkyPassives(CommandResult result, PlayerState player, string triggerCondition, DateTimeOffset? utcNow = null)
+        {
+            if (string.Equals(triggerCondition, "at-night", StringComparison.OrdinalIgnoreCase) &&
+                !IsPlayerAtNight(player.Character, utcNow))
+            {
+                return false;
+            }
+
+            var triggered = false;
+            var zh = Loc.IsChinese(Lang(player));
+            var items = new[] { player.Character.Weapon, player.Character.Armor };
+            foreach (var item in items)
+            {
+                var prop = item?.QuirkyProperty;
+                if (prop == null || !string.Equals(prop.Mode, "triggered", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!string.Equals(prop.Trigger, triggerCondition, StringComparison.OrdinalIgnoreCase)) continue;
+
+                ApplyQuirkyStatus(player, prop.StatusId);
+                var def = _state.Content.QuirkyStatuses?.Find(prop.StatusId);
+                var sName = def != null ? (zh ? def.Zh : def.En) : prop.StatusId;
+                result.Add(player.Name, ColorMarkup.Wrap("quirky", zh
+                    ? $"{item!.Name} 上的奇葩特質甦醒了：[{sName}]！"
+                    : $"The quirky essence of {item!.Name} stirs: [{sName}]!"));
+                triggered = true;
+            }
+            return triggered;
+        }
+
+        public bool HandleInvokeItem(CommandResult result, PlayerState player, string argument, bool? forceSuccess = null)
+        {
+            var zh = Loc.IsChinese(Lang(player));
+            var tokens = (argument ?? "").Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length == 0)
+            {
+                result.Add(player.Name, zh ? "用法：invoke <物品名稱> [目標]" : "Usage: invoke <item> [target]");
+                result.Ok = false;
+                return false;
+            }
+
+            var itemName = tokens[0];
+            var targetName = tokens.Length > 1 ? tokens[1] : "";
+            var item = FindOwned(player, itemName);
+            if (item == null || item.QuirkyProperty == null || !string.Equals(item.QuirkyProperty.Mode, "active", StringComparison.OrdinalIgnoreCase))
+            {
+                result.Add(player.Name, zh ? "這件物品沒有可主動喚起的奇葩狀態。" : "That item has no active quirky status to invoke.");
+                result.Ok = false;
+                return false;
+            }
+
+            var prop = item.QuirkyProperty;
+            var now = _state.Clock.NowMs;
+            if (prop.LastUsedAtMs >= 0 && now - prop.LastUsedAtMs < prop.CooldownMs)
+            {
+                result.Add(player.Name, zh ? "這件物品的奇葩氣息尚未平復，暫時無法再次喚起。" : "The item's quirky resonance has not yet settled.");
+                result.Ok = false;
+                return false;
+            }
+
+            prop.LastUsedAtMs = now;
+            var tags = prop.IsEvilOrMighty ? new List<string> { "evil" } : new List<string>();
+            var succeeded = ResolveSkillCastOutcome(result, player, "invoke:" + prop.StatusId, manaCost: 6, tags: tags, flavour: null, targetName: targetName, forceSuccess: forceSuccess);
+            if (!succeeded) return false;
+
+            var targetPlayer = (!string.IsNullOrWhiteSpace(targetName) ? Find(targetName) : null) ?? player;
+            ApplyQuirkyStatus(targetPlayer, prop.StatusId);
+            var def = _state.Content.QuirkyStatuses?.Find(prop.StatusId);
+            var sName = def != null ? (zh ? def.Zh : def.En) : prop.StatusId;
+            result.Add(player.Name, ColorMarkup.Wrap("quirky", zh
+                ? $"你喚起了 {item.Name} 的奇葩之力，[{sName}] 降臨在 {targetPlayer.Name} 身上！"
+                : $"You invoke {item.Name}, wrapping {targetPlayer.Name} in [{sName}]!"));
+            return true;
+        }
+
+        // =====================================================================
+        // Per-Player Real-Time Timezone & Real-Time Usable Windows
+        // =====================================================================
+
+        public static TimeZoneInfo ResolvePlayerTimeZone(Character ch)
+        {
+            var id = string.IsNullOrWhiteSpace(ch?.TimeZoneId) ? "Asia/Taipei" : ch!.TimeZoneId.Trim();
+            try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+            catch
+            {
+                try { return TimeZoneInfo.FindSystemTimeZoneById("Asia/Taipei"); }
+                catch { return TimeZoneInfo.Utc; }
+            }
+        }
+
+        public static DateTimeOffset GetPlayerLocalTime(Character ch, DateTimeOffset? utcNow = null)
+        {
+            var now = utcNow ?? DateTimeOffset.UtcNow;
+            var tz = ResolvePlayerTimeZone(ch);
+            return TimeZoneInfo.ConvertTime(now, tz);
+        }
+
+        public static string GetPlayerTimeOfDay(Character ch, DateTimeOffset? utcNow = null)
+        {
+            var hour = GetPlayerLocalTime(ch, utcNow).Hour;
+            if (hour >= 5 && hour < 8) return "dawn";
+            if (hour >= 8 && hour < 17) return "day";
+            if (hour >= 17 && hour < 20) return "dusk";
+            return "night";
+        }
+
+        public static bool IsPlayerAtNight(Character ch, DateTimeOffset? utcNow = null)
+            => string.Equals(GetPlayerTimeOfDay(ch, utcNow), "night", StringComparison.OrdinalIgnoreCase);
+
+        public static bool IsSkillAllowedInTimeWindow(Character ch, IList<string>? allowedWindows, DateTimeOffset? utcNow = null)
+        {
+            if (allowedWindows == null || allowedWindows.Count == 0) return true;
+            var tod = GetPlayerTimeOfDay(ch, utcNow);
+            return allowedWindows.Any(w => string.Equals(w, tod, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public static bool TrySetPlayerTimeZone(Character ch, string tzId)
+        {
+            if (string.IsNullOrWhiteSpace(tzId)) return false;
+            try
+            {
+                var tz = TimeZoneInfo.FindSystemTimeZoneById(tzId.Trim());
+                ch.TimeZoneId = tz.Id;
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public bool SetPlayerTimeZone(string playerName, string tzId)
+        {
+            lock (_state.Sync)
+            {
+                var p = Find(playerName);
+                if (p == null) return false;
+                return TrySetPlayerTimeZone(p.Character, tzId);
+            }
+        }
+
+        public void HandleTimezoneCommand(CommandResult result, PlayerState player, string argument)
+        {
+            var zh = Loc.IsChinese(Lang(player));
+            var arg = (argument ?? "").Trim();
+            if (string.IsNullOrEmpty(arg))
+            {
+                var local = GetPlayerLocalTime(player.Character);
+                var tod = GetPlayerTimeOfDay(player.Character);
+                result.Add(player.Name, zh
+                    ? $"目前時區：{player.Character.TimeZoneId}（當地時間 {local:HH:mm}，時段：{tod}）"
+                    : $"Current timezone: {player.Character.TimeZoneId} (local time {local:HH:mm}, window: {tod})");
+                return;
+            }
+
+            if (!TrySetPlayerTimeZone(player.Character, arg))
+            {
+                result.Add(player.Name, zh
+                    ? $"無法辨識的 IANA 時區：{arg}（範例：Asia/Taipei、America/New_York、UTC）。"
+                    : $"Unknown IANA timezone: {arg} (examples: Asia/Taipei, America/New_York, UTC).");
+                result.Ok = false;
+                return;
+            }
+
+            var updated = GetPlayerLocalTime(player.Character);
+            result.Add(player.Name, zh
+                ? $"已將你的時區更新為 {player.Character.TimeZoneId}（當地時間 {updated:HH:mm}）。"
+                : $"Timezone updated to {player.Character.TimeZoneId} (local time {updated:HH:mm}).");
+        }
+
     }
 }

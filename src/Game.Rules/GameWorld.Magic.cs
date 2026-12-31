@@ -257,6 +257,7 @@ namespace Game.Core
             player.Character.Gold -= fee;
             item.Anomaly = false;
             item.Warped = false;
+            item.QuirkyProperty = null;
             item.Skills = new List<string>();
             item.Classes = item.OriginalClasses != null ? new List<string>(item.OriginalClasses) : new List<string>();
             item.OriginalClasses = new List<string>();
@@ -379,6 +380,7 @@ namespace Game.Core
             gear.Warped = false;
             gear.Anomaly = true;
             gear.Skills = RollAnomalySkills();
+            gear.QuirkyProperty = RollAnomalyQuirkyProperty(_state.Rng, _state.Content.QuirkyStatuses);
             gear.Classes = EffectCatalog.Upgrades.RollAnomalyClasses(_state.Rng, ClassCatalogLive.Current);
         }
 

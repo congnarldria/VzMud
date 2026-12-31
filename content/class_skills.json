@@ -24,7 +24,9 @@
         "roomFailZh": "$n 試圖施展「追蹤痕跡」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Read Tracks aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「追蹤痕跡」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "far-sense",
@@ -50,7 +52,9 @@
         "roomFailZh": "$n 試圖施展「遠距感知」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Far Sense aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「遠距感知」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "beast-sense",
@@ -76,7 +80,9 @@
         "roomFailZh": "$n 試圖施展「野獸直覺」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Beast Sense aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「野獸直覺」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "treasure-nose",
@@ -102,7 +108,9 @@
         "roomFailZh": "$n 試圖施展「尋寶嗅覺」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Treasure Nose aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「尋寶嗅覺」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "scry",
@@ -130,7 +138,9 @@
         "roomFailZh": "$n 試圖施展「遠視占卜」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Scry aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「遠視占卜」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "reveal-map",
@@ -158,7 +168,9 @@
         "roomFailZh": "$n 試圖施展「顯現全圖」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Reveal Map aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「顯現全圖」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "blessed-hands",
@@ -184,7 +196,12 @@
         "roomFailZh": "$n 試圖施展「巧手」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Blessed Hands aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「巧手」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 60000,
+      "allowedTimeWindows": [
+        "dawn",
+        "day"
+      ]
     },
     {
       "id": "steady-ritual",
@@ -212,7 +229,9 @@
         "roomFailZh": "$n 試圖施展「穩定儀式」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Steady Ritual aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「穩定儀式」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "fate-nudge",
@@ -240,7 +259,9 @@
         "roomFailZh": "$n 試圖施展「命運微調」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Fate Nudge aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「命運微調」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "rift-ward",
@@ -266,7 +287,9 @@
         "roomFailZh": "$n 試圖施展「裂隙護體」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Rift Ward aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「裂隙護體」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 60000,
+      "allowedTimeWindows": []
     },
     {
       "id": "stabilize-space",
@@ -294,7 +317,9 @@
         "roomFailZh": "$n 試圖施展「穩定空間」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Stabilize Space aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「穩定空間」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 45000,
+      "allowedTimeWindows": []
     },
     {
       "id": "summon-spirit",
@@ -322,7 +347,9 @@
         "roomFailZh": "$n 施展「召喚元素」失手，竟召出一隻滿臉疑惑的雞，咯咯一聲後原地消失！",
         "targetFailEn": "$n tries to summon something against you, only to conjure a confused chicken that vanishes harmlessly.",
         "targetFailZh": "$n 試圖朝你召喚幫手，結果只召出一隻迷茫的雞，轉眼間無害消散。"
-      }
+      },
+      "durationMs": 120000,
+      "allowedTimeWindows": []
     },
     {
       "id": "tame-beast",
@@ -350,7 +377,9 @@
         "roomFailZh": "$n 試圖施展「馴服魔獸」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Tame Beast aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「馴服魔獸」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 120000,
+      "allowedTimeWindows": []
     },
     {
       "id": "raise-undead",
@@ -380,7 +409,9 @@
         "roomFailZh": "$n 施展「喚醒亡靈」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Raise Undead falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「喚醒亡靈」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 120000,
+      "allowedTimeWindows": []
     },
     {
       "id": "shield-bash",
@@ -408,7 +439,9 @@
         "roomFailZh": "$n 試圖施展「盾牌猛擊」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Shield Bash aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「盾牌猛擊」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 60000,
+      "allowedTimeWindows": []
     },
     {
       "id": "iron-stance",
@@ -434,7 +467,9 @@
         "roomFailZh": "$n 試圖施展「鋼鐵架勢」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Iron Stance aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「鋼鐵架勢」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "arcane-bolt",
@@ -462,7 +497,9 @@
         "roomFailZh": "$n 試圖施展「奧術箭」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Arcane Bolt aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「奧術箭」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "mana-flow",
@@ -488,7 +525,9 @@
         "roomFailZh": "$n 試圖施展「魔力湧流」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Mana Flow aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「魔力湧流」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "backstab",
@@ -516,7 +555,9 @@
         "roomFailZh": "$n 試圖施展「背刺」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Backstab aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「背刺」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "shadow-step",
@@ -546,7 +587,12 @@
         "roomFailZh": "$n 施展「影步」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Shadow Step falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「影步」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "night",
+        "dusk"
+      ]
     },
     {
       "id": "holy-mend",
@@ -574,7 +620,12 @@
         "roomFailZh": "$n 試圖施展「聖光治癒」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Holy Mend aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「聖光治癒」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "dawn",
+        "day"
+      ]
     },
     {
       "id": "sanctuary-ward",
@@ -602,7 +653,9 @@
         "roomFailZh": "$n 試圖施展「聖域庇護」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Sanctuary aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「聖域庇護」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 60000,
+      "allowedTimeWindows": []
     },
     {
       "id": "rift-resonance",
@@ -634,7 +687,9 @@
         "roomFailZh": "$n 試圖施展「無聲低鳴」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Silent Hum aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「無聲低鳴」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "wall-whisper",
@@ -666,7 +721,9 @@
         "roomFailZh": "$n 試圖施展「聽石者」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Stone Listener aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「聽石者」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "blight-pulse",
@@ -700,7 +757,9 @@
         "roomFailZh": "$n 施展「灰燼脈動」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Ashen Pulse falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「灰燼脈動」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "midnight-omen",
@@ -734,7 +793,12 @@
         "roomFailZh": "$n 施展「提燈之影」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Lantern's Shadow falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「提燈之影」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "night",
+        "dusk"
+      ]
     },
     {
       "id": "street-smarts",
@@ -760,7 +824,9 @@
         "roomFailZh": "$n 試圖施展「街頭求生」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Street Smarts aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「街頭求生」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "traveler-stride",
@@ -786,7 +852,9 @@
         "roomFailZh": "$n 試圖施展「旅人步伐」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Traveler's Stride aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「旅人步伐」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "warrior-arts",
@@ -814,7 +882,9 @@
         "roomFailZh": "$n 試圖施展「戰士奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Warrior's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「戰士奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "warrior-mastery",
@@ -840,7 +910,9 @@
         "roomFailZh": "$n 試圖施展「戰士心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Warrior's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「戰士心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "blood-frenzy",
@@ -868,7 +940,9 @@
         "roomFailZh": "$n 施展「血怒狂潮」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Blood Frenzy falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「血怒狂潮」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "unyielding-roar",
@@ -894,7 +968,9 @@
         "roomFailZh": "$n 試圖施展「不屈咆哮」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Unyielding Roar aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「不屈咆哮」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "warlord-arts",
@@ -922,7 +998,9 @@
         "roomFailZh": "$n 試圖施展「戰神奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Warlord's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「戰神奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "warlord-mastery",
@@ -948,7 +1026,9 @@
         "roomFailZh": "$n 試圖施展「戰神心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Warlord's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「戰神心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "titan-breaker-arts",
@@ -978,7 +1058,9 @@
         "roomFailZh": "$n 無法駕馭「碎泰坦者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Titan Breaker's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「碎泰坦者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "titan-breaker-mastery",
@@ -1006,7 +1088,9 @@
         "roomFailZh": "$n 無法駕馭「碎泰坦者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Titan Breaker's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「碎泰坦者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "crimson-marshal-arts",
@@ -1036,7 +1120,9 @@
         "roomFailZh": "$n 無法駕馭「緋紅元帥奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Crimson Marshal's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「緋紅元帥奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "crimson-marshal-mastery",
@@ -1064,7 +1150,9 @@
         "roomFailZh": "$n 無法駕馭「緋紅元帥心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Crimson Marshal's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「緋紅元帥心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "blade-dancer-arts",
@@ -1092,7 +1180,9 @@
         "roomFailZh": "$n 試圖施展「劍舞者奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Blade Dancer's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「劍舞者奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "blade-dancer-mastery",
@@ -1118,7 +1208,9 @@
         "roomFailZh": "$n 試圖施展「劍舞者心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Blade Dancer's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「劍舞者心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "storm-reaver-arts",
@@ -1148,7 +1240,9 @@
         "roomFailZh": "$n 無法駕馭「風暴掠奪者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Storm Reaver's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「風暴掠奪者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "storm-reaver-mastery",
@@ -1176,7 +1270,9 @@
         "roomFailZh": "$n 無法駕馭「風暴掠奪者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Storm Reaver's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「風暴掠奪者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "iron-duelist-arts",
@@ -1206,7 +1302,9 @@
         "roomFailZh": "$n 無法駕馭「鋼鐵決鬥家奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Iron Duelist's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「鋼鐵決鬥家奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "iron-duelist-mastery",
@@ -1234,7 +1332,9 @@
         "roomFailZh": "$n 無法駕馭「鋼鐵決鬥家心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Iron Duelist's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「鋼鐵決鬥家心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "knight-arts",
@@ -1262,7 +1362,12 @@
         "roomFailZh": "$n 試圖施展「騎士奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Knight's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「騎士奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "night",
+        "dusk"
+      ]
     },
     {
       "id": "knight-mastery",
@@ -1288,7 +1393,12 @@
         "roomFailZh": "$n 試圖施展「騎士心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Knight's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「騎士心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "night",
+        "dusk"
+      ]
     },
     {
       "id": "vanguard-arts",
@@ -1316,7 +1426,9 @@
         "roomFailZh": "$n 試圖施展「先鋒衛士奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Vanguard's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「先鋒衛士奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "vanguard-mastery",
@@ -1342,7 +1454,9 @@
         "roomFailZh": "$n 試圖施展「先鋒衛士心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Vanguard's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「先鋒衛士心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "bastion-lord-arts",
@@ -1372,7 +1486,9 @@
         "roomFailZh": "$n 無法駕馭「堡壘領主奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Bastion Lord's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「堡壘領主奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "bastion-lord-mastery",
@@ -1400,7 +1516,9 @@
         "roomFailZh": "$n 無法駕馭「堡壘領主心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Bastion Lord's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「堡壘領主心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "oathkeeper-arts",
@@ -1430,7 +1548,9 @@
         "roomFailZh": "$n 無法駕馭「誓言守護者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Oathkeeper's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「誓言守護者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "oathkeeper-mastery",
@@ -1458,7 +1578,9 @@
         "roomFailZh": "$n 無法駕馭「誓言守護者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Oathkeeper's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「誓言守護者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "aegis-vow",
@@ -1484,7 +1606,9 @@
         "roomFailZh": "$n 試圖施展「聖盾誓言」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Aegis Vow aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「聖盾誓言」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "radiant-lance",
@@ -1510,7 +1634,9 @@
         "roomFailZh": "$n 試圖施展「輝光長槍」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Radiant Lance aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「輝光長槍」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "sun-crusader-arts",
@@ -1540,7 +1666,9 @@
         "roomFailZh": "$n 無法駕馭「烈陽十字軍奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Sun Crusader's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「烈陽十字軍奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "sun-crusader-mastery",
@@ -1568,7 +1696,9 @@
         "roomFailZh": "$n 無法駕馭「烈陽十字軍心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Sun Crusader's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「烈陽十字軍心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "sovereign-guard-arts",
@@ -1598,7 +1728,9 @@
         "roomFailZh": "$n 無法駕馭「皇家禁衛奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Sovereign Guard's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「皇家禁衛奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "sovereign-guard-mastery",
@@ -1626,7 +1758,9 @@
         "roomFailZh": "$n 無法駕馭「皇家禁衛心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Sovereign Guard's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「皇家禁衛心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "mage-arts",
@@ -1654,7 +1788,9 @@
         "roomFailZh": "$n 試圖施展「法師奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Mage's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「法師奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "mage-mastery",
@@ -1680,7 +1816,9 @@
         "roomFailZh": "$n 試圖施展「法師心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Mage's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「法師心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "archmage-arts",
@@ -1708,7 +1846,9 @@
         "roomFailZh": "$n 試圖施展「大法師奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Archmage's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「大法師奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "archmage-mastery",
@@ -1734,7 +1874,9 @@
         "roomFailZh": "$n 試圖施展「大法師心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Archmage's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「大法師心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "elementalist-arts",
@@ -1762,7 +1904,9 @@
         "roomFailZh": "$n 試圖施展「元素使奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Elementalist's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「元素使奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "elementalist-mastery",
@@ -1788,7 +1932,9 @@
         "roomFailZh": "$n 試圖施展「元素使心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Elementalist's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「元素使心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "starfall",
@@ -1816,7 +1962,9 @@
         "roomFailZh": "$n 無法駕馭「星殞術」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Starfall collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「星殞術」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "astral-thread",
@@ -1844,7 +1992,9 @@
         "roomFailZh": "$n 無法駕馭「星界絲線」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Astral Thread collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「星界絲線」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "prismatic-sage-arts",
@@ -1874,7 +2024,9 @@
         "roomFailZh": "$n 無法駕馭「稜鏡賢者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Prismatic Sage's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「稜鏡賢者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "prismatic-sage-mastery",
@@ -1902,7 +2054,9 @@
         "roomFailZh": "$n 無法駕馭「稜鏡賢者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Prismatic Sage's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「稜鏡賢者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "temporal-slow",
@@ -1928,7 +2082,9 @@
         "roomFailZh": "$n 試圖施展「時間緩滯」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Temporal Slow aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「時間緩滯」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "chrono-haste",
@@ -1954,7 +2110,9 @@
         "roomFailZh": "$n 試圖施展「時空加速」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Chrono Haste aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「時空加速」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "rift-step",
@@ -1982,7 +2140,9 @@
         "roomFailZh": "$n 無法駕馭「裂隙瞬步」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Rift Step collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「裂隙瞬步」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "void-anchor",
@@ -2010,7 +2170,9 @@
         "roomFailZh": "$n 無法駕馭「虛空錨點」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Void Anchor collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「虛空錨點」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "astral-scholar-arts",
@@ -2040,7 +2202,9 @@
         "roomFailZh": "$n 無法駕馭「星界學者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Astral Scholar's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「星界學者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "astral-scholar-mastery",
@@ -2068,7 +2232,9 @@
         "roomFailZh": "$n 無法駕馭「星界學者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Astral Scholar's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「星界學者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "battlemage-arts",
@@ -2096,7 +2262,9 @@
         "roomFailZh": "$n 試圖施展「戰鬥法師奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Battlemage's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「戰鬥法師奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "battlemage-mastery",
@@ -2122,7 +2290,9 @@
         "roomFailZh": "$n 試圖施展「戰鬥法師心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Battlemage's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「戰鬥法師心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "runeblade-arts",
@@ -2150,7 +2320,9 @@
         "roomFailZh": "$n 試圖施展「符文劍士奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Runeblade's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「符文劍士奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "runeblade-mastery",
@@ -2176,7 +2348,9 @@
         "roomFailZh": "$n 試圖施展「符文劍士心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Runeblade's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「符文劍士心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "aether-knight-arts",
@@ -2206,7 +2380,12 @@
         "roomFailZh": "$n 無法駕馭「乙太騎士奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Aether Knight's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「乙太騎士奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "night",
+        "dusk"
+      ]
     },
     {
       "id": "aether-knight-mastery",
@@ -2234,7 +2413,12 @@
         "roomFailZh": "$n 無法駕馭「乙太騎士心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Aether Knight's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「乙太騎士心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "night",
+        "dusk"
+      ]
     },
     {
       "id": "spellwarden-arts",
@@ -2264,7 +2448,9 @@
         "roomFailZh": "$n 無法駕馭「魔導守衛奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Spellwarden's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「魔導守衛奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 60000,
+      "allowedTimeWindows": []
     },
     {
       "id": "spellwarden-mastery",
@@ -2292,7 +2478,9 @@
         "roomFailZh": "$n 無法駕馭「魔導守衛心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Spellwarden's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「魔導守衛心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 60000,
+      "allowedTimeWindows": []
     },
     {
       "id": "alchemist-arts",
@@ -2320,7 +2508,9 @@
         "roomFailZh": "$n 試圖施展「煉金術士奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Alchemist's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「煉金術士奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "alchemist-mastery",
@@ -2346,7 +2536,9 @@
         "roomFailZh": "$n 試圖施展「煉金術士心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Alchemist's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「煉金術士心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "transmuter-arts",
@@ -2376,7 +2568,9 @@
         "roomFailZh": "$n 無法駕馭「嬗變大師奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Transmuter's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「嬗變大師奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "transmuter-mastery",
@@ -2404,7 +2598,9 @@
         "roomFailZh": "$n 無法駕馭「嬗變大師心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Transmuter's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「嬗變大師心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "grand-artificer-arts",
@@ -2434,7 +2630,9 @@
         "roomFailZh": "$n 無法駕馭「大工匠師奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Grand Artificer's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「大工匠師奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "grand-artificer-mastery",
@@ -2462,7 +2660,9 @@
         "roomFailZh": "$n 無法駕馭「大工匠師心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Grand Artificer's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「大工匠師心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "rogue-arts",
@@ -2490,7 +2690,9 @@
         "roomFailZh": "$n 試圖施展「盜賊奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Rogue's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「盜賊奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "rogue-mastery",
@@ -2516,7 +2718,9 @@
         "roomFailZh": "$n 試圖施展「盜賊心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Rogue's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「盜賊心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "assassin-arts",
@@ -2544,7 +2748,9 @@
         "roomFailZh": "$n 試圖施展「刺客奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Assassin's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「刺客奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "assassin-mastery",
@@ -2570,7 +2776,9 @@
         "roomFailZh": "$n 試圖施展「刺客心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Assassin's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「刺客心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "nightblade-arts",
@@ -2598,7 +2806,12 @@
         "roomFailZh": "$n 試圖施展「夜刃奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Nightblade's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「夜刃奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "night",
+        "dusk"
+      ]
     },
     {
       "id": "nightblade-mastery",
@@ -2624,7 +2837,12 @@
         "roomFailZh": "$n 試圖施展「夜刃心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Nightblade's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「夜刃心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "night",
+        "dusk"
+      ]
     },
     {
       "id": "phantom-reaper-arts",
@@ -2655,7 +2873,9 @@
         "roomFailZh": "$n 施展「幽影死神奧義」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Phantom Reaper's Technique falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「幽影死神奧義」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "phantom-reaper-mastery",
@@ -2684,7 +2904,9 @@
         "roomFailZh": "$n 施展「幽影死神心法」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Phantom Reaper's Creed falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「幽影死神心法」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "eclipse-stalker-arts",
@@ -2714,7 +2936,9 @@
         "roomFailZh": "$n 無法駕馭「蝕月潛行者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Eclipse Stalker's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「蝕月潛行者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "eclipse-stalker-mastery",
@@ -2742,7 +2966,9 @@
         "roomFailZh": "$n 無法駕馭「蝕月潛行者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Eclipse Stalker's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「蝕月潛行者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "viper-coat",
@@ -2770,7 +2996,9 @@
         "roomFailZh": "$n 施展「毒蛇塗刃」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Viper Coat falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「毒蛇塗刃」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "noxious-cloud",
@@ -2798,7 +3026,9 @@
         "roomFailZh": "$n 施展「劇毒瘴霧」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Noxious Cloud falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「劇毒瘴霧」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "plague-fang-arts",
@@ -2829,7 +3059,9 @@
         "roomFailZh": "$n 施展「瘟疫毒牙奧義」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Plague Fang's Technique falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「瘟疫毒牙奧義」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "plague-fang-mastery",
@@ -2858,7 +3090,9 @@
         "roomFailZh": "$n 施展「瘟疫毒牙心法」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Plague Fang's Creed falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「瘟疫毒牙心法」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "venom-broker-arts",
@@ -2889,7 +3123,9 @@
         "roomFailZh": "$n 施展「毒霧仲介奧義」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Venom Broker's Technique falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「毒霧仲介奧義」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "venom-broker-mastery",
@@ -2918,7 +3154,9 @@
         "roomFailZh": "$n 施展「毒霧仲介心法」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Venom Broker's Creed falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「毒霧仲介心法」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "trickster-arts",
@@ -2946,7 +3184,9 @@
         "roomFailZh": "$n 試圖施展「詭術師奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Trickster's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「詭術師奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "trickster-mastery",
@@ -2972,7 +3212,9 @@
         "roomFailZh": "$n 試圖施展「詭術師心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Trickster's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「詭術師心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "loaded-dice",
@@ -2998,7 +3240,9 @@
         "roomFailZh": "$n 試圖施展「灌鉛骰子」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Loaded Dice aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「灌鉛骰子」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "fortunes-flip",
@@ -3024,7 +3268,9 @@
         "roomFailZh": "$n 試圖施展「命運翻牌」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Fortune's Flip aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「命運翻牌」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "fate-spinner-arts",
@@ -3054,7 +3300,9 @@
         "roomFailZh": "$n 無法駕馭「命運紡織者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Fate Spinner's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「命運紡織者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "fate-spinner-mastery",
@@ -3082,7 +3330,9 @@
         "roomFailZh": "$n 無法駕馭「命運紡織者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Fate Spinner's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「命運紡織者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "silver-tongue-arts",
@@ -3112,7 +3362,9 @@
         "roomFailZh": "$n 無法駕馭「銀舌怪盜奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Silver Tongue's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「銀舌怪盜奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "silver-tongue-mastery",
@@ -3140,7 +3392,9 @@
         "roomFailZh": "$n 無法駕馭「銀舌怪盜心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Silver Tongue's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「銀舌怪盜心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "scout-arts",
@@ -3168,7 +3422,9 @@
         "roomFailZh": "$n 試圖施展「斥候奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Scout's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「斥候奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "scout-mastery",
@@ -3194,7 +3450,9 @@
         "roomFailZh": "$n 試圖施展「斥候心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Scout's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「斥候心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "windrunner-arts",
@@ -3224,7 +3482,9 @@
         "roomFailZh": "$n 無法駕馭「追風者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Windrunner's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「追風者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "windrunner-mastery",
@@ -3252,7 +3512,9 @@
         "roomFailZh": "$n 無法駕馭「追風者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Windrunner's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「追風者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "pathfinder-arts",
@@ -3282,7 +3544,9 @@
         "roomFailZh": "$n 無法駕馭「拓荒旅人奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Pathfinder's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「拓荒旅人奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "pathfinder-mastery",
@@ -3310,7 +3574,9 @@
         "roomFailZh": "$n 無法駕馭「拓荒旅人心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Pathfinder's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「拓荒旅人心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "cleric-arts",
@@ -3338,7 +3604,9 @@
         "roomFailZh": "$n 試圖施展「牧師奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Cleric's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「牧師奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "cleric-mastery",
@@ -3364,7 +3632,9 @@
         "roomFailZh": "$n 試圖施展「牧師心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Cleric's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「牧師心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "priest-arts",
@@ -3392,7 +3662,9 @@
         "roomFailZh": "$n 試圖施展「神官奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Priest's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「神官奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "priest-mastery",
@@ -3418,7 +3690,9 @@
         "roomFailZh": "$n 試圖施展「神官心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Priest's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「神官心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "oracle-arts",
@@ -3446,7 +3720,9 @@
         "roomFailZh": "$n 試圖施展「神諭者奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Oracle's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「神諭者奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "oracle-mastery",
@@ -3472,7 +3748,9 @@
         "roomFailZh": "$n 試圖施展「神諭者心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Oracle's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「神諭者心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "seraphic-voice-arts",
@@ -3502,7 +3780,9 @@
         "roomFailZh": "$n 無法駕馭「熾天使之聲奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Seraphic Voice's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「熾天使之聲奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "seraphic-voice-mastery",
@@ -3530,7 +3810,9 @@
         "roomFailZh": "$n 無法駕馭「熾天使之聲心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Seraphic Voice's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「熾天使之聲心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "dawn-prophet-arts",
@@ -3560,7 +3842,12 @@
         "roomFailZh": "$n 無法駕馭「黎明先知奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Dawn Prophet's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「黎明先知奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "dawn",
+        "day"
+      ]
     },
     {
       "id": "dawn-prophet-mastery",
@@ -3588,7 +3875,12 @@
         "roomFailZh": "$n 無法駕馭「黎明先知心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Dawn Prophet's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「黎明先知心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": [
+        "dawn",
+        "day"
+      ]
     },
     {
       "id": "exorcist-arts",
@@ -3616,7 +3908,9 @@
         "roomFailZh": "$n 試圖施展「驅魔師奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Exorcist's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「驅魔師奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "exorcist-mastery",
@@ -3642,7 +3936,9 @@
         "roomFailZh": "$n 試圖施展「驅魔師心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Exorcist's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「驅魔師心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "brand-of-judgement",
@@ -3670,7 +3966,9 @@
         "roomFailZh": "$n 無法駕馭「審判烙印」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Brand of Judgement collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「審判烙印」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "heretics-bane",
@@ -3698,7 +3996,9 @@
         "roomFailZh": "$n 無法駕馭「異端剋星」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Heretic's Bane collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「異端剋星」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "lightbringer-arts",
@@ -3728,7 +4028,9 @@
         "roomFailZh": "$n 無法駕馭「持光者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Lightbringer's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「持光者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "lightbringer-mastery",
@@ -3756,7 +4058,9 @@
         "roomFailZh": "$n 無法駕馭「持光者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Lightbringer's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「持光者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "monk-arts",
@@ -3784,7 +4088,9 @@
         "roomFailZh": "$n 試圖施展「武僧奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Monk's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「武僧奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "monk-mastery",
@@ -3810,7 +4116,9 @@
         "roomFailZh": "$n 試圖施展「武僧心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Monk's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「武僧心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "iron-fist-arts",
@@ -3838,7 +4146,9 @@
         "roomFailZh": "$n 試圖施展「鐵拳僧奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Iron Fist's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「鐵拳僧奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "iron-fist-mastery",
@@ -3864,7 +4174,9 @@
         "roomFailZh": "$n 試圖施展「鐵拳僧心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Iron Fist's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「鐵拳僧心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "asura-striker-arts",
@@ -3894,7 +4206,9 @@
         "roomFailZh": "$n 無法駕馭「修羅武者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Asura Striker's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「修羅武者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "asura-striker-mastery",
@@ -3922,7 +4236,9 @@
         "roomFailZh": "$n 無法駕馭「修羅武者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Asura Striker's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「修羅武者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "zen-master-arts",
@@ -3952,7 +4268,9 @@
         "roomFailZh": "$n 無法駕馭「禪宗大師奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Zen Master's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「禪宗大師奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "zen-master-mastery",
@@ -3980,7 +4298,9 @@
         "roomFailZh": "$n 無法駕馭「禪宗大師心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Zen Master's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「禪宗大師心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "warden-arts",
@@ -4008,7 +4328,9 @@
         "roomFailZh": "$n 試圖施展「聖殿守衛奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Warden's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「聖殿守衛奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 60000,
+      "allowedTimeWindows": []
     },
     {
       "id": "warden-mastery",
@@ -4034,7 +4356,9 @@
         "roomFailZh": "$n 試圖施展「聖殿守衛心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Warden's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「聖殿守衛心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 60000,
+      "allowedTimeWindows": []
     },
     {
       "id": "aegis-saint-arts",
@@ -4064,7 +4388,9 @@
         "roomFailZh": "$n 無法駕馭「神盾聖徒奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Aegis Saint's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「神盾聖徒奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "aegis-saint-mastery",
@@ -4092,7 +4418,9 @@
         "roomFailZh": "$n 無法駕馭「神盾聖徒心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Aegis Saint's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「神盾聖徒心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "harmony-keeper-arts",
@@ -4122,7 +4450,9 @@
         "roomFailZh": "$n 無法駕馭「調和守護者奧義」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Harmony Keeper's Technique collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「調和守護者奧義」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "harmony-keeper-mastery",
@@ -4150,7 +4480,9 @@
         "roomFailZh": "$n 無法駕馭「調和守護者心法」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
         "targetFailEn": "$n's mighty Harmony Keeper's Creed collapses mid-cast and backfires before touching you.",
         "targetFailZh": "$n 的強大招式「調和守護者心法」在半途崩潰反噬，未能波及到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-smith-arts",
@@ -4178,7 +4510,9 @@
         "roomFailZh": "$n 試圖施展「鍛造師奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Master Smith's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「鍛造師奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-smith-mastery",
@@ -4204,7 +4538,9 @@
         "roomFailZh": "$n 試圖施展「鍛造師心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Master Smith's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「鍛造師心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-trapper-arts",
@@ -4232,7 +4568,9 @@
         "roomFailZh": "$n 試圖施展「捕獸人奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Wild Trapper's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「捕獸人奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-trapper-mastery",
@@ -4258,7 +4596,9 @@
         "roomFailZh": "$n 試圖施展「捕獸人心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Wild Trapper's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「捕獸人心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-herbalist-arts",
@@ -4286,7 +4626,9 @@
         "roomFailZh": "$n 試圖施展「草藥師奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Herbalist's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「草藥師奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-herbalist-mastery",
@@ -4312,7 +4654,9 @@
         "roomFailZh": "$n 試圖施展「草藥師心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Herbalist's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「草藥師心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-alchemist-arts",
@@ -4340,7 +4684,9 @@
         "roomFailZh": "$n 試圖施展「鍊金術士奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Alchemist's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「鍊金術士奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-alchemist-mastery",
@@ -4366,7 +4712,9 @@
         "roomFailZh": "$n 試圖施展「鍊金術士心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Alchemist's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「鍊金術士心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-runesmith-arts",
@@ -4394,7 +4742,9 @@
         "roomFailZh": "$n 試圖施展「符文匠奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Runesmith's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「符文匠奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-runesmith-mastery",
@@ -4420,7 +4770,9 @@
         "roomFailZh": "$n 試圖施展「符文匠心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Runesmith's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「符文匠心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-scout-captain-arts",
@@ -4448,7 +4800,9 @@
         "roomFailZh": "$n 試圖施展「斥候長奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Scout Captain's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「斥候長奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-scout-captain-mastery",
@@ -4474,7 +4828,9 @@
         "roomFailZh": "$n 試圖施展「斥候長心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Scout Captain's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「斥候長心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-warden-arts",
@@ -4502,7 +4858,9 @@
         "roomFailZh": "$n 試圖施展「守墓人奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Crypt Warden's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「守墓人奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 60000,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-warden-mastery",
@@ -4528,7 +4886,9 @@
         "roomFailZh": "$n 試圖施展「守墓人心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Crypt Warden's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「守墓人心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 60000,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-tactician-arts",
@@ -4556,7 +4916,9 @@
         "roomFailZh": "$n 試圖施展「軍師奧義」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Tactician's Technique aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「軍師奧義」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "npc-tactician-mastery",
@@ -4582,7 +4944,9 @@
         "roomFailZh": "$n 試圖施展「軍師心法」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Tactician's Creed aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「軍師心法」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "spirit-pact",
@@ -4608,7 +4972,9 @@
         "roomFailZh": "$n 試圖施展「靈契共振」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Spirit Pact aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「靈契共振」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "aether-conduit",
@@ -4634,7 +5000,9 @@
         "roomFailZh": "$n 試圖施展「乙太導流」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Aether Conduit aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「乙太導流」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "pack-bond",
@@ -4660,7 +5028,9 @@
         "roomFailZh": "$n 試圖施展「獸群羈絆」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Pack Bond aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「獸群羈絆」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "wild-call",
@@ -4686,7 +5056,9 @@
         "roomFailZh": "$n 試圖施展「荒野呼喚」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Wild Call aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「荒野呼喚」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "bone-armor",
@@ -4712,7 +5084,9 @@
         "roomFailZh": "$n 試圖施展「骸骨護甲」，但架勢一歪，能量在半空無害消散。",
         "targetFailEn": "$n fumbles Bone Armor aimed your way; it dissipates harmlessly.",
         "targetFailZh": "$n 朝你施展的「骸骨護甲」失手潰散，完全沒有傷到你。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     },
     {
       "id": "soul-harvest",
@@ -4740,7 +5114,9 @@
         "roomFailZh": "$n 施展「靈魂收割」失控，陰暗反噬之力轟然炸開！",
         "targetFailEn": "$n's dark Soul Harvest falters and recoils upon $n instead of reaching you.",
         "targetFailZh": "$n 朝你施展的「靈魂收割」失控反噬，反而傷及了 $n 自己。"
-      }
+      },
+      "durationMs": 0,
+      "allowedTimeWindows": []
     }
   ]
 }

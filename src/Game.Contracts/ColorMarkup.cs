@@ -21,6 +21,7 @@ namespace Game.Core
             scheme.Codes["negative"] = "91";
             scheme.Codes["positive"] = "92";
             scheme.Codes["anomaly"] = "95";
+            scheme.Codes["quirky"] = "1;36";
             scheme.Codes["anomalySkill"] = "93";
             scheme.Codes["rarity"] = "96";
             scheme.Codes["player"] = "97";

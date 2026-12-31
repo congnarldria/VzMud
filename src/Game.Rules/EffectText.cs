@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -251,6 +252,12 @@ namespace Game.Core
                 AppendSkillLines(sb, item, lang);
             }
 
+            if (item.QuirkyProperty != null)
+            {
+                var qLine = FormatItemQuirkyLine(item.QuirkyProperty, EffectCatalog.QuirkyStatuses, lang);
+                if (!string.IsNullOrWhiteSpace(qLine)) sb.AppendLine(qLine);
+            }
+
             var classLine = CharacterStats.ClassRestrictionLine(viewer, item, lang);
             if (!string.IsNullOrWhiteSpace(classLine))
             {
@@ -291,6 +298,84 @@ namespace Game.Core
             AppendModifierLines(sb, spawn.Modifiers, lang);
             AppendStatusLines(sb, spawn.Statuses, lang, now);
             return sb.ToString().TrimEnd();
+        }
+
+        public static string FormatRemainingTimeQualitative(long remainingMs, string lang)
+        {
+            var zh = Loc.IsChinese(lang);
+            if (remainingMs <= 0) return zh ? "即將消散" : "fading";
+            if (remainingMs < 10_000) return zh ? "即將消散" : "fading";
+            if (remainingMs < 30_000) return zh ? "漸弱" : "waning";
+            if (remainingMs < 90_000) return zh ? "持續中" : "lingering";
+            return zh ? "穩固" : "steady";
+        }
+
+        public static int StatusDisplayBucket(ActiveStatus status, QuirkyStatusCatalog? quirkyCatalog)
+        {
+            if (status == null || string.IsNullOrWhiteSpace(status.Id)) return 0;
+            if (status.Id.StartsWith("food-", StringComparison.OrdinalIgnoreCase) ||
+                status.Id.StartsWith("ate-", StringComparison.OrdinalIgnoreCase) ||
+                status.Id.Contains("food", StringComparison.OrdinalIgnoreCase))
+                return 2; // Food ALWAYS last of all!
+            if (quirkyCatalog != null && quirkyCatalog.Find(status.Id) != null)
+                return 1; // Quirky AFTER all normal positive/negative effects, BEFORE food!
+            return 0; // Normal positive/negative effects first
+        }
+
+        public static List<ActiveStatus> OrderStatusesForDisplay(IEnumerable<ActiveStatus>? statuses, QuirkyStatusCatalog? quirkyCatalog, long now)
+        {
+            if (statuses == null) return new List<ActiveStatus>();
+            return statuses
+                .Where(s => s != null && (s.ExpiresAtMs == 0 || s.ExpiresAtMs > now))
+                .OrderBy(s => StatusDisplayBucket(s, quirkyCatalog))
+                .ToList();
+        }
+
+        public static string FormatOrderedStatusTags(IEnumerable<ActiveStatus>? statuses, QuirkyStatusCatalog? quirkyCatalog, string lang, long now)
+        {
+            var ordered = OrderStatusesForDisplay(statuses, quirkyCatalog, now);
+            if (ordered.Count == 0) return "";
+            var zh = Loc.IsChinese(lang);
+            var parts = new List<string>();
+            foreach (var s in ordered)
+            {
+                var bucket = StatusDisplayBucket(s, quirkyCatalog);
+                var remText = s.ExpiresAtMs > 0 ? " — " + FormatRemainingTimeQualitative(s.ExpiresAtMs - now, lang) : "";
+                if (bucket == 1)
+                {
+                    var q = quirkyCatalog?.Find(s.Id);
+                    var label = q != null ? (zh ? q.Zh : q.En) : s.Id;
+                    parts.Add(ColorMarkup.Wrap("quirky", "[" + label + remText + "]"));
+                }
+                else if (bucket == 2)
+                {
+                    parts.Add(ColorMarkup.Wrap("positive", "[" + s.Id + remText + "]"));
+                }
+                else
+                {
+                    var defn = EffectCatalog.Enchantments.FindStatus(s.Id);
+                    var label = defn != null ? (zh ? defn.Zh : defn.En) : s.Id;
+                    var col = defn != null && defn.Negative ? "negative" : "positive";
+                    parts.Add(ColorMarkup.Wrap(col, "[" + label + remText + "]"));
+                }
+            }
+            return string.Join(" ", parts);
+        }
+
+        public static string FormatItemQuirkyLine(ItemQuirkyProperty prop, QuirkyStatusCatalog? catalog, string lang)
+        {
+            var zh = Loc.IsChinese(lang);
+            var def = catalog?.Find(prop.StatusId);
+            var statusName = def != null ? (zh ? def.Zh : def.En) : prop.StatusId;
+            var colorKey = "quirky";
+            var badge = ColorMarkup.Wrap(colorKey, "[" + (zh ? "奇葩狀態: " : "Quirky: ") + statusName + "]");
+            if (string.Equals(prop.Mode, "active", StringComparison.OrdinalIgnoreCase))
+            {
+                return badge + " " + (zh ? "可主動喚起（invoke）。" : "can be invoked on command.");
+            }
+            var trig = catalog?.FindTrigger(prop.Trigger);
+            var hint = trig != null ? (zh ? trig.HintZh : trig.HintEn) : (zh ? "會在特定契機下浮現" : "stirs under unusual conditions");
+            return badge + " " + hint + (zh ? "。" : ".");
         }
 
         public static string DescribeStatuses(List<ActiveStatus>? statuses, string lang, long now)

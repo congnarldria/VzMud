@@ -87,6 +87,7 @@ namespace Game.Core
 
         private string? ApplyContentUnlocked(ContentPack pack)
         {
+            EffectCatalog.QuirkyStatuses = pack.QuirkyStatuses ?? QuirkyStatusCatalog.CreateDefault();
             var error = pack.Validate();
             if (error != null)
             {
