@@ -6,12 +6,19 @@ namespace Game.Core
 {
     public sealed partial class GameWorld
     {
+        public const int DefaultCombatIntervalMs = 1800;
+        public const int PotionCooldownMs = 3000;
+        public const int FleeCooldownMs = 4000;
+        public const int GearCooldownMs = 1500;
+
         private void StartMonsterBattle(CommandResult result, List<PlayerState> members, DungeonTile tile)
         {
-            var chars = members.Select(m => m.Character).ToList();
+            var fighters = CollectRoomFighters(members);
+            var chars = fighters.Select(m => m.Character).ToList();
             var battle = BattleEngine.CreatePartyVsMonsters(chars, tile.Monsters, tile.X, tile.Y, tile.Depth);
+            BattleEngine.ArmHeartbeat(battle, _clock.NowMs, CombatIntervalMs);
             _battles[battle.Id] = battle;
-            foreach (var m in members)
+            foreach (var m in fighters)
             {
                 m.BattleId = battle.Id;
                 result.Add(m.Name, Loc.T(Lang(m), "ok.encounter"));
@@ -19,8 +26,49 @@ namespace Game.Core
             }
         }
 
+        private List<PlayerState> CollectRoomFighters(List<PlayerState> seed)
+        {
+            var fighters = new List<PlayerState>();
+            foreach (var member in seed)
+            {
+                if (member.Online && member.BattleId == null && !fighters.Contains(member))
+                {
+                    fighters.Add(member);
+                }
+            }
+
+            if (fighters.Count == 0)
+            {
+                return fighters;
+            }
+
+            var anchor = fighters[0];
+            foreach (var other in OnlinePlayers())
+            {
+                if (other.BattleId != null || fighters.Contains(other) || !SamePlace(other, anchor))
+                {
+                    continue;
+                }
+
+                var sameParty = anchor.PartyId != null && anchor.PartyId == other.PartyId;
+                if (sameParty)
+                {
+                    fighters.Add(other);
+                }
+            }
+
+            return fighters;
+        }
+
         private void Challenge(CommandResult result, PlayerState player, string targetName)
         {
+            if (player.BattleId != null)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.someoneFighting"));
+                result.Ok = false;
+                return;
+            }
+
             if (player.Character.Area != AreaKind.Town || player.Character.TownRoom != TownRoom.Arena)
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.needArena"));
@@ -65,11 +113,12 @@ namespace Game.Core
                 return;
             }
 
-            var sideA = PartyMembers(player).Where(p => p.Online).Select(p => p.Character).ToList();
-            var sideB = PartyMembers(target).Where(p => p.Online).Select(p => p.Character).ToList();
+            var sideA = PartyMembers(player).Where(p => p.Online && SamePlace(p, player)).Select(p => p.Character).ToList();
+            var sideB = PartyMembers(target).Where(p => p.Online && SamePlace(p, target)).Select(p => p.Character).ToList();
             var battle = BattleEngine.CreateArena(sideA, sideB);
+            BattleEngine.ArmHeartbeat(battle, _clock.NowMs, CombatIntervalMs);
             _battles[battle.Id] = battle;
-            foreach (var p in PartyMembers(player).Concat(PartyMembers(target)).Where(p => p.Online).Distinct())
+            foreach (var p in PartyMembers(player).Concat(PartyMembers(target)).Where(p => p.Online && (SamePlace(p, player) || SamePlace(p, target))).Distinct())
             {
                 p.BattleId = battle.Id;
                 result.Add(p.Name, Loc.F(Lang(p), "ok.arenaStart", player.Name, target.Name));
@@ -77,128 +126,18 @@ namespace Game.Core
             }
         }
 
-        private void HandleBattleCommand(CommandResult result, PlayerState player, ActionCommand command)
+        private void EngageOrSwitch(CommandResult result, PlayerState player, string argument)
         {
-            var battle = _battles[player.BattleId!];
-            if (command.Type == ActionType.Look || command.Type == ActionType.Map)
+            if (player.BattleId == null || !_battles.ContainsKey(player.BattleId))
             {
-                if (command.Type == ActionType.Look && !string.IsNullOrWhiteSpace(command.Argument))
-                {
-                    HandleLook(result, player, command.Argument);
-                    return;
-                }
-
-                result.Add(player.Name, BattleEngine.Render(battle, Lang(player)));
+                StartOrRefuseCombat(result, player, argument);
                 return;
             }
 
-            if (command.Type == ActionType.Help)
-            {
-                result.Add(player.Name, TextRenderer.Help(Lang(player), command.Argument));
-                return;
-            }
-
-            if (command.Type == ActionType.Status || command.Type == ActionType.Score)
-            {
-                result.Add(player.Name, TextRenderer.Status(player.Character, player.Character.Mode, Lang(player)));
-                return;
-            }
-
-            if (command.Type == ActionType.Hp)
-            {
-                result.Add(player.Name, Loc.F(Lang(player), "ok.hp", player.Character.Hp, player.Character.MaxHp));
-                return;
-            }
-
-            if (command.Type == ActionType.Inventory)
-            {
-                result.Add(player.Name, TextRenderer.Inventory(player.Character, Lang(player)));
-                return;
-            }
-
-            if (command.Type == ActionType.Say)
-            {
-                HandleSay(result, player, command.Argument);
-                return;
-            }
-
-            if (command.Type == ActionType.Tell)
-            {
-                Tell(result, player, command.Argument);
-                return;
-            }
-
-            if (command.Type == ActionType.Reply)
-            {
-                Reply(result, player, command.Argument);
-                return;
-            }
-
-            if (command.Type == ActionType.Chat)
-            {
-                Chat(result, player, command.Argument);
-                return;
-            }
-
-            if (command.Type == ActionType.Emote)
-            {
-                Emote(result, player, command.Argument);
-                return;
-            }
-
-            if (command.Type == ActionType.Who)
-            {
-                result.Add(player.Name, Loc.F(Lang(player), "ok.who", string.Join(", ", OnlineNamesUnlocked())));
-                return;
-            }
-
-            if (command.Type == ActionType.Alias)
-            {
-                HandleAlias(result, player, command.Argument);
-                return;
-            }
-
-            if (command.Type == ActionType.History)
-            {
-                ShowHistory(result, player);
-                return;
-            }
-
-            if (command.Type == ActionType.SetLang)
-            {
-                SetLang(result, player, command.Argument);
-                return;
-            }
-
-            if (command.Type == ActionType.Quit)
-            {
-                result.Add(player.Name, Loc.T(Lang(player), "ok.battleQuit"));
-                result.Disconnect = true;
-                return;
-            }
-
-            if (command.Type == ActionType.SetAuto || command.Type == ActionType.SetManual || command.Type == ActionType.SetAi)
-            {
-                DispatchNonBattle(result, player, command);
-                return;
-            }
-
-            if (command.Type == ActionType.UseItem)
-            {
-                UseItem(result, player, command.Argument);
-                return;
-            }
-
+            var battle = _battles[player.BattleId];
             if (battle.Phase == BattlePhase.Ended)
             {
                 FinishBattle(result, battle);
-                return;
-            }
-
-            if (!IsActorsPhase(battle, player))
-            {
-                result.Add(player.Name, Loc.T(Lang(player), "error.notYourPhase"));
-                result.Ok = false;
                 return;
             }
 
@@ -210,194 +149,327 @@ namespace Game.Core
                 return;
             }
 
-            string message;
-            if (command.Type == ActionType.BattleWait)
+            string error;
+            var target = BattleEngine.FindTarget(battle, unit, argument, null, null, Lang(player), out error);
+            if (target == null)
             {
-                BattleEngine.Wait(unit);
-                message = Loc.F(Lang(player), "ok.wait", unit.DisplayName);
-            }
-            else if (command.Type == ActionType.BattleMove || command.Type == ActionType.MoveCompass ||
-                     command.Type == ActionType.Go ||
-                     command.Type == ActionType.Forward || command.Type == ActionType.Back)
-            {
-                if (command.TargetX.HasValue && command.TargetY.HasValue)
-                {
-                    message = BattleEngine.TryMove(battle, unit, command.TargetX.Value, command.TargetY.Value, Lang(player));
-                }
-                else if (command.Type == ActionType.Go && (command.Dx != 0 || command.Dy != 0))
-                {
-                    message = BattleEngine.TryMoveDelta(battle, unit, command.Dx, command.Dy, Lang(player));
-                }
-                else
-                {
-                    var dir = command.Compass ?? (command.Type == ActionType.Back
-                        ? Directions.Opposite(player.Character.Facing)
-                        : player.Character.Facing);
-                    if (command.Type == ActionType.MoveCompass && command.Compass.HasValue)
-                    {
-                        dir = command.Compass.Value;
-                    }
-
-                    message = BattleEngine.TryMoveStep(battle, unit, dir, Lang(player));
-                }
-            }
-            else if (command.Type == ActionType.Attack)
-            {
-                string error;
-                var target = BattleEngine.FindTarget(battle, unit, command.Argument, command.TargetX, command.TargetY, Lang(player), out error);
-                if (target == null)
-                {
-                    result.Add(player.Name, string.IsNullOrEmpty(error) ? Loc.T(Lang(player), "error.noTarget") : error);
-                    result.Ok = false;
-                    return;
-                }
-
-                message = BattleEngine.TryAttack(battle, unit, target, Lang(player));
-            }
-            else
-            {
-                result.Add(player.Name, Loc.T(Lang(player), "error.battleCommand"));
+                result.Add(player.Name, string.IsNullOrEmpty(error) ? Loc.T(Lang(player), "error.noTarget") : error);
                 result.Ok = false;
                 return;
             }
 
-            BroadcastBattle(result, battle, message);
-            foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames).Distinct())
+            unit.TargetId = target.Id;
+            AssistParty(result, battle, player, target);
+            BroadcastBattleLocalized(result, battle, "ok.engage", BattleEngine.Display(unit, "en"), BattleEngine.Display(target, "en"));
+            foreach (var name in CombatViewers(battle))
             {
                 var viewer = Find(name);
                 result.Add(name, BattleEngine.Render(battle, viewer != null ? Lang(viewer) : "en"));
             }
-
-            AfterPlayerAction(result, battle);
         }
 
-        private void DispatchNonBattle(CommandResult result, PlayerState player, ActionCommand command)
+        private void AssistParty(CommandResult result, BattleState battle, PlayerState actor, BattleUnit target)
         {
-            var battleId = player.BattleId;
-            player.BattleId = null;
-            Dispatch(result, player, command);
-            player.BattleId = battleId;
-        }
-
-        private void AfterPlayerAction(CommandResult result, BattleState battle)
-        {
-            BattleEngine.CheckEnd(battle);
-            if (battle.Phase == BattlePhase.Ended)
+            foreach (var other in OnlinePlayers())
             {
-                FinishBattle(result, battle);
-                return;
-            }
-
-            var actingSide = battle.Phase == BattlePhase.Player ? BattleSide.Party : BattleSide.Foe;
-            if (!BattleEngine.AllSideActed(battle, actingSide))
-            {
-                return;
-            }
-
-            if (!battle.IsArena && battle.Phase == BattlePhase.Player)
-            {
-                RunMonsterPhase(result, battle);
-                BattleEngine.CheckEnd(battle);
-                if (battle.Phase == BattlePhase.Ended)
+                if (string.Equals(other.Name, actor.Name, StringComparison.OrdinalIgnoreCase))
                 {
+                    continue;
+                }
+
+                if (actor.PartyId == null || other.PartyId != actor.PartyId || !SamePlace(other, actor))
+                {
+                    continue;
+                }
+
+                if (other.BattleId == battle.Id)
+                {
+                    var ally = battle.FindUnit(other.Name);
+                    if (ally != null && ally.Alive && string.IsNullOrEmpty(ally.TargetId))
+                    {
+                        ally.TargetId = target.Id;
+                    }
+
+                    continue;
+                }
+
+                if (other.BattleId != null)
+                {
+                    continue;
+                }
+
+                JoinBattle(battle, other);
+                var unit = battle.FindUnit(other.Name);
+                if (unit != null)
+                {
+                    unit.TargetId = target.Id;
+                }
+
+                result.Add(other.Name, Loc.T(Lang(other), "ok.assist"));
+                result.Add(other.Name, BattleEngine.Render(battle, Lang(other)));
+            }
+        }
+
+        private void JoinBattle(BattleState battle, PlayerState player)
+        {
+            if (battle.FindUnit(player.Name) != null)
+            {
+                player.BattleId = battle.Id;
+                return;
+            }
+
+            var side = BattleSide.Party;
+            if (battle.IsArena && battle.FoePlayerNames.Any(n => string.Equals(n, player.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                side = BattleSide.Foe;
+            }
+
+            var c = player.Character;
+            battle.Units.Add(new BattleUnit
+            {
+                Id = c.Name,
+                DisplayName = c.Name,
+                Glyph = side == BattleSide.Party ? "A" : "W",
+                Side = side,
+                OwnerPlayerName = c.Name,
+                Hp = Math.Max(1, c.Hp),
+                MaxHp = c.MaxHp,
+                Atk = c.TotalAtk,
+                Def = c.TotalDef,
+                Spd = c.Spd,
+                MoveRange = c.MoveRange,
+                AttackRange = c.AttackRange,
+                NextAttackMs = _clock.NowMs + CombatIntervalMs,
+                IsMonster = false
+            });
+            player.BattleId = battle.Id;
+            if (side == BattleSide.Party && !battle.PartyNames.Contains(c.Name))
+            {
+                battle.PartyNames.Add(c.Name);
+            }
+
+            if (side == BattleSide.Foe && !battle.FoePlayerNames.Contains(c.Name))
+            {
+                battle.FoePlayerNames.Add(c.Name);
+            }
+        }
+
+        private void TryFlee(CommandResult result, PlayerState player)
+        {
+            if (player.BattleId == null || !_battles.ContainsKey(player.BattleId))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.notInBattleShort"));
+                result.Ok = false;
+                return;
+            }
+
+            var battle = _battles[player.BattleId];
+            var unit = battle.FindUnit(player.Name);
+            if (unit == null || !unit.Alive)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.downed"));
+                result.Ok = false;
+                return;
+            }
+
+            var now = _clock.NowMs;
+            if (now < unit.NextFleeMs)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.fleeWait"));
+                result.Ok = false;
+                return;
+            }
+
+            unit.NextFleeMs = now + FleeCooldownMs;
+            var chance = BattleEngine.FleeChance(unit);
+            if (_rng.Next(100) >= chance)
+            {
+                BroadcastBattleLocalized(result, battle, "ok.fleeFail", player.Name);
+                return;
+            }
+
+            battle.Units.Remove(unit);
+            player.BattleId = null;
+            player.Character.Hp = Math.Max(1, unit.Hp);
+            result.Add(player.Name, Loc.T(Lang(player), "ok.fleeOk"));
+            BroadcastBattleLocalized(result, battle, "ok.fleeOther", player.Name);
+
+            if (!battle.IsArena && player.Character.Area == AreaKind.Dungeon)
+            {
+                TryFleeStep(player);
+            }
+            else if (battle.IsArena)
+            {
+                player.Character.TownRoom = TownRoom.Square;
+            }
+
+            AppendLook(result, player);
+            SettleAfterLeave(result, battle);
+        }
+
+        private void SettleAfterLeave(CommandResult result, BattleState battle)
+        {
+            var partyLiving = battle.Units.Any(u => u.Alive && u.Side == BattleSide.Party);
+            var foeLiving = battle.Units.Any(u => u.Alive && u.Side == BattleSide.Foe);
+            var partyDead = battle.Units.Any(u => !u.Alive && u.Side == BattleSide.Party);
+            if (partyLiving && foeLiving)
+            {
+                return;
+            }
+
+            if (!partyLiving && !partyDead)
+            {
+                if (battle.IsArena && foeLiving)
+                {
+                    battle.Phase = BattlePhase.Ended;
+                    battle.WinnerSide = "foe";
                     FinishBattle(result, battle);
                     return;
                 }
 
-                battle.TurnNumber++;
-                BattleEngine.BeginPhase(battle, BattlePhase.Player);
-                foreach (var name in battle.PartyNames)
-                {
-                    var viewer = Find(name);
-                    var lang = viewer != null ? Lang(viewer) : "en";
-                    result.Add(name, Loc.F(lang, "ok.phasePlayer", battle.TurnNumber));
-                    result.Add(name, BattleEngine.Render(battle, lang));
-                }
-
+                DissolveBattle(result, battle);
                 return;
             }
 
-            if (battle.IsArena)
+            BattleEngine.CheckEnd(battle);
+            if (battle.Phase == BattlePhase.Ended)
             {
-                if (battle.Phase == BattlePhase.Player)
+                FinishBattle(result, battle);
+            }
+        }
+
+        private void TryFleeStep(PlayerState player)
+        {
+            var exits = Map.Exits(player.Character.X, player.Character.Y).ToList();
+            if (exits.Count == 0)
+            {
+                return;
+            }
+
+            var dir = exits[_rng.Next(exits.Count)];
+            int dx, dy;
+            Directions.Offset(dir, out dx, out dy);
+            var nx = player.Character.X + dx;
+            var ny = player.Character.Y + dy;
+            if (!Map.Walkable(nx, ny))
+            {
+                return;
+            }
+
+            if (CountOnTile(nx, ny) >= DungeonMap.MaxOccupantsPerTile)
+            {
+                return;
+            }
+
+            player.Character.X = nx;
+            player.Character.Y = ny;
+            player.Character.Facing = dir;
+            Reveal(player);
+        }
+
+        private void DissolveBattle(CommandResult result, BattleState battle)
+        {
+            foreach (var name in CombatViewers(battle))
+            {
+                var p = Find(name);
+                if (p == null)
                 {
-                    BattleEngine.BeginPhase(battle, BattlePhase.Enemy);
-                    BroadcastBattleKey(result, battle, "ok.phaseFoePlayers");
-                }
-                else
-                {
-                    battle.TurnNumber++;
-                    BattleEngine.BeginPhase(battle, BattlePhase.Player);
-                    foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames).Distinct())
-                    {
-                        var viewer = Find(name);
-                        result.Add(name, Loc.F(viewer != null ? Lang(viewer) : "en", "ok.phaseRound", battle.TurnNumber));
-                    }
+                    continue;
                 }
 
-                foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames).Distinct())
+                p.BattleId = null;
+                result.Add(name, Loc.T(Lang(p), "ok.combatEnded"));
+            }
+
+            _battles.Remove(battle.Id);
+        }
+
+        /// <summary>Advance every active fight. The server calls this on a short poll; tests advance a manual clock.</summary>
+        public CommandResult TickCombat()
+        {
+            lock (_sync)
+            {
+                var result = new CommandResult();
+                TickCombatUnlocked(result);
+                return result;
+            }
+        }
+
+        private void TickCombatUnlocked(CommandResult result)
+        {
+            var now = _clock.NowMs;
+            foreach (var battle in _battles.Values.ToList())
+            {
+                if (battle.Phase == BattlePhase.Ended)
                 {
-                    var viewer = Find(name);
-                    result.Add(name, BattleEngine.Render(battle, viewer != null ? Lang(viewer) : "en"));
+                    FinishBattle(result, battle);
+                    continue;
+                }
+
+                foreach (var unit in battle.Units.Where(u => u.Alive).ToList())
+                {
+                    if (now < unit.NextAttackMs)
+                    {
+                        continue;
+                    }
+
+                    var target = BattleEngine.ChooseTarget(battle, unit, _rng, unit.IsMonster || IsAutoFighter(unit));
+                    if (target == null)
+                    {
+                        unit.NextAttackMs = now + CombatIntervalMs;
+                        continue;
+                    }
+
+                    BroadcastAttack(result, battle, unit, target);
+                    unit.NextAttackMs = now + CombatIntervalMs;
+                    SyncCombatHp(battle);
+                    BattleEngine.CheckEnd(battle);
+                    if (battle.Phase == BattlePhase.Ended)
+                    {
+                        FinishBattle(result, battle);
+                        break;
+                    }
                 }
             }
         }
 
-        private void RunMonsterPhase(CommandResult result, BattleState battle)
+        private bool IsAutoFighter(BattleUnit unit)
         {
-            BroadcastBattleKey(result, battle, "ok.phaseEnemy");
-            BattleEngine.BeginPhase(battle, BattlePhase.Enemy);
-            foreach (var monster in battle.Units.Where(u => u.Alive && u.IsMonster).ToList())
+            if (unit.OwnerPlayerName == null)
             {
-                var ctx = new DecisionContext
-                {
-                    PlayerName = monster.Id,
-                    InBattle = true,
-                    Battle = battle,
-                    BattleUnitId = monster.Id,
-                    Hp = monster.Hp,
-                    MaxHp = monster.MaxHp
-                };
-                ctx.HasPotion = false;
-                var guard = 0;
-                while (!monster.HasActed && monster.Alive && guard++ < 4)
-                {
-                    var cmd = _localAuto.Decide(ctx);
-                    if (cmd.Type == ActionType.BattleMove && cmd.TargetX.HasValue && cmd.TargetY.HasValue)
-                    {
-                        BroadcastBattle(result, battle, BattleEngine.TryMove(battle, monster, cmd.TargetX.Value, cmd.TargetY.Value, "en"));
-                    }
-                    else if (cmd.Type == ActionType.Attack)
-                    {
-                        var target = BattleEngine.FindTarget(battle, monster, cmd.Argument, cmd.TargetX, cmd.TargetY);
-                        if (target != null)
-                        {
-                            BroadcastBattle(result, battle, BattleEngine.TryAttack(battle, monster, target, "en"));
-                        }
-                        else
-                        {
-                            BattleEngine.Wait(monster);
-                        }
-                    }
-                    else
-                    {
-                        BattleEngine.Wait(monster);
-                    }
+                return false;
+            }
 
-                    ctx.Battle = battle;
+            var player = Find(unit.OwnerPlayerName);
+            return player != null && player.Character.Mode != ControlMode.Manual;
+        }
+
+        private void BroadcastAttack(CommandResult result, BattleState battle, BattleUnit attacker, BattleUnit defender)
+        {
+            var dmg = Math.Max(1, attacker.Atk - defender.Def);
+            BattleEngine.ResolveAttack(battle, attacker, defender, "en");
+            foreach (var name in CombatViewers(battle))
+            {
+                var viewer = Find(name);
+                var lang = viewer != null ? Lang(viewer) : "en";
+                var text = Loc.F(lang, "battle.hit", BattleEngine.Display(attacker, lang), BattleEngine.Display(defender, lang), dmg);
+                if (!defender.Alive)
+                {
+                    text += Loc.F(lang, "battle.kill", BattleEngine.Display(defender, lang));
+                }
+                else
+                {
+                    text += Loc.F(lang, "battle.hp", BattleEngine.Display(defender, lang), defender.Hp, defender.MaxHp);
                 }
 
-                BattleEngine.CheckEnd(battle);
-                if (battle.Phase == BattlePhase.Ended)
-                {
-                    return;
-                }
+                result.Add(name, text);
             }
         }
 
         private void FinishBattle(CommandResult result, BattleState battle)
         {
             var partyWon = battle.WinnerSide == "party";
+            var fledOrGone = battle.WinnerSide == null;
             foreach (var unit in battle.Units.Where(u => !u.IsMonster && u.OwnerPlayerName != null))
             {
                 var p = Find(unit.OwnerPlayerName!);
@@ -410,14 +482,30 @@ namespace Game.Core
                 p.BattleId = null;
             }
 
+            foreach (var name in CombatViewers(battle))
+            {
+                var p = Find(name);
+                if (p != null)
+                {
+                    p.BattleId = null;
+                }
+            }
+
+            if (fledOrGone)
+            {
+                _battles.Remove(battle.Id);
+                return;
+            }
+
             if (battle.IsArena)
             {
                 var key = partyWon ? "ok.arenaWinA" : "ok.arenaWinB";
-                foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames))
+                foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames).Distinct())
                 {
                     var p = Find(name);
                     if (p == null) continue;
                     p.Character.Hp = p.Character.MaxHp;
+                    p.BattleId = null;
                     result.Add(name, Loc.T(Lang(p), key));
                     AppendLook(result, p);
                 }
@@ -471,7 +559,6 @@ namespace Game.Core
             if (unit != null)
             {
                 unit.Hp = 0;
-                unit.HasActed = true;
             }
 
             player.BattleId = null;
@@ -500,53 +587,44 @@ namespace Game.Core
             }
         }
 
-        private bool IsActorsPhase(BattleState battle, PlayerState player)
-        {
-            var unit = battle.FindUnit(player.Name);
-            if (unit == null)
-            {
-                return false;
-            }
-
-            if (battle.Phase == BattlePhase.Player)
-            {
-                return unit.Side == BattleSide.Party;
-            }
-
-            if (battle.Phase == BattlePhase.Enemy && battle.IsArena)
-            {
-                return unit.Side == BattleSide.Foe;
-            }
-
-            return false;
-        }
-
         private void BroadcastBattle(CommandResult result, BattleState battle, string text)
         {
-            foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames).Distinct())
+            foreach (var name in CombatViewers(battle))
             {
                 result.Add(name, text);
             }
+        }
 
-            if (!battle.IsArena)
+        private void BroadcastBattleLocalized(CommandResult result, BattleState battle, string key, params object[] args)
+        {
+            foreach (var name in CombatViewers(battle))
             {
-                foreach (var unit in battle.Units.Where(u => u.OwnerPlayerName != null))
-                {
-                    if (!battle.PartyNames.Contains(unit.OwnerPlayerName!))
-                    {
-                        result.Add(unit.OwnerPlayerName!, text);
-                    }
-                }
+                var viewer = Find(name);
+                result.Add(name, Loc.F(viewer != null ? Lang(viewer) : "en", key, args));
             }
         }
 
-        private void BroadcastBattleKey(CommandResult result, BattleState battle, string key)
+        private List<string> CombatViewers(BattleState battle)
         {
-            foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames).Distinct())
+            var names = new List<string>();
+            foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames))
             {
-                var viewer = Find(name);
-                result.Add(name, Loc.T(viewer != null ? Lang(viewer) : "en", key));
+                if (!names.Any(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    names.Add(name);
+                }
             }
+
+            foreach (var unit in battle.Units)
+            {
+                if (unit.OwnerPlayerName != null &&
+                    !names.Any(n => string.Equals(n, unit.OwnerPlayerName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    names.Add(unit.OwnerPlayerName);
+                }
+            }
+
+            return names;
         }
 
         private void SyncBattleHp(PlayerState player)
@@ -559,8 +637,91 @@ namespace Game.Core
             var unit = _battles[player.BattleId].FindUnit(player.Name);
             if (unit != null)
             {
-                player.Character.Hp = Math.Max(1, unit.Hp);
+                player.Character.Hp = Math.Max(0, unit.Hp);
+                if (player.Character.Hp < 1 && unit.Alive)
+                {
+                    player.Character.Hp = 1;
+                }
             }
+        }
+
+        private void SyncCombatHp(BattleState battle)
+        {
+            foreach (var unit in battle.Units.Where(u => u.OwnerPlayerName != null))
+            {
+                var p = Find(unit.OwnerPlayerName!);
+                if (p != null)
+                {
+                    p.Character.Hp = Math.Max(0, unit.Hp);
+                }
+            }
+        }
+
+        private void SyncBattleGear(PlayerState player)
+        {
+            if (player.BattleId == null || !_battles.ContainsKey(player.BattleId))
+            {
+                return;
+            }
+
+            var unit = _battles[player.BattleId].FindUnit(player.Name);
+            if (unit == null)
+            {
+                return;
+            }
+
+            unit.Atk = player.Character.TotalAtk;
+            unit.Def = player.Character.TotalDef;
+        }
+
+        private bool RefuseIfFightingMove(CommandResult result, PlayerState player)
+        {
+            if (player.BattleId == null)
+            {
+                return false;
+            }
+
+            result.Add(player.Name, Loc.T(Lang(player), "error.battleMoveHint"));
+            result.Ok = false;
+            return true;
+        }
+
+        private bool TryCombatCooldown(CommandResult result, PlayerState player, bool item)
+        {
+            if (player.BattleId == null || !_battles.ContainsKey(player.BattleId))
+            {
+                return true;
+            }
+
+            var unit = _battles[player.BattleId].FindUnit(player.Name);
+            if (unit == null)
+            {
+                return true;
+            }
+
+            var now = _clock.NowMs;
+            if (item)
+            {
+                if (now < unit.NextItemMs)
+                {
+                    result.Add(player.Name, Loc.T(Lang(player), "error.itemWait"));
+                    result.Ok = false;
+                    return false;
+                }
+
+                unit.NextItemMs = now + PotionCooldownMs;
+                return true;
+            }
+
+            if (now < unit.NextGearMs)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.gearWait"));
+                result.Ok = false;
+                return false;
+            }
+
+            unit.NextGearMs = now + GearCooldownMs;
+            return true;
         }
     }
 }

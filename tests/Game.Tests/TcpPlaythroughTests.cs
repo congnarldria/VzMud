@@ -11,7 +11,7 @@ public class TcpPlaythroughTests
     {
         var dataDir = Path.Combine(Path.GetTempPath(), "mudrpg-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dataDir);
-        await using var host = new GameServerHost(0, 0, dataDir, seed: 11);
+        await using var host = new GameServerHost(0, 0, dataDir, seed: 11, combatIntervalMs: 400);
         await host.StartAsync();
 
         using var a = new TelnetTestClient();
@@ -33,7 +33,7 @@ public class TcpPlaythroughTests
         await a.WaitForAsync("(2,1)");
         await a.SendAsync("東");
         var battleText = await a.WaitForAsync("fight begins");
-        Assert.Contains("Tactics", battleText);
+        Assert.Contains("[Combat]", battleText);
 
         await a.SendAsync("自動");
         await b.SendAsync("自動");

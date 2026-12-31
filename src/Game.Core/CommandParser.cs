@@ -39,6 +39,7 @@ namespace Game.Core
                 ["party"] = ActionType.PartyStatus, ["隊伍"] = ActionType.PartyStatus, ["組隊"] = ActionType.PartyStatus,
                 ["disband"] = ActionType.PartyDisband, ["leaveparty"] = ActionType.PartyLeave, ["離隊"] = ActionType.PartyLeave,
                 ["wait"] = ActionType.BattleWait, ["待機"] = ActionType.BattleWait, ["end"] = ActionType.BattleWait,
+                ["flee"] = ActionType.Flee, ["escape"] = ActionType.Flee, ["逃跑"] = ActionType.Flee, ["逃"] = ActionType.Flee, ["逃走"] = ActionType.Flee,
                 ["auto"] = ActionType.SetAuto, ["自動"] = ActionType.SetAuto, ["掛機"] = ActionType.SetAuto,
                 ["manual"] = ActionType.SetManual, ["手動"] = ActionType.SetManual,
                 ["ai"] = ActionType.SetAi, ["軍師"] = ActionType.SetAi,

@@ -1,0 +1,203 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+
+namespace Game.Server
+{
+    /// <summary>Launch settings shared by the console server and the Windows tray host.</summary>
+    public sealed class ServerLaunchOptions
+    {
+        public int TelnetPort { get; set; } = 4000;
+        public int JsonPort { get; set; } = 4001;
+        public string DataDir { get; set; } = DefaultDataDir();
+        public int CombatIntervalMs { get; set; } = Game.Core.GameWorld.DefaultCombatIntervalMs;
+        public string LogPath { get; set; } = DefaultLogPath();
+
+        public static string DefaultDataDir()
+        {
+            return Path.Combine(AppContext.BaseDirectory, "data", "players");
+        }
+
+        public static string DefaultLogPath()
+        {
+            return Path.Combine(AppContext.BaseDirectory, "logs", "server.log");
+        }
+
+        public static ServerLaunchOptions FromArgs(string[] args)
+        {
+            var options = new ServerLaunchOptions();
+            var envCombat = Environment.GetEnvironmentVariable("VZMUD_COMBAT_MS");
+            if (!string.IsNullOrWhiteSpace(envCombat) && int.TryParse(envCombat, out var parsedCombat) && parsedCombat > 0)
+            {
+                options.CombatIntervalMs = parsedCombat;
+            }
+
+            for (var i = 0; i < args.Length; i++)
+            {
+                if (args[i] == "--telnet-port" && i + 1 < args.Length) options.TelnetPort = int.Parse(args[++i]);
+                else if (args[i] == "--json-port" && i + 1 < args.Length) options.JsonPort = int.Parse(args[++i]);
+                else if (args[i] == "--data" && i + 1 < args.Length) options.DataDir = args[++i];
+                else if (args[i] == "--combat-ms" && i + 1 < args.Length) options.CombatIntervalMs = int.Parse(args[++i]);
+                else if (args[i] == "--log" && i + 1 < args.Length) options.LogPath = args[++i];
+            }
+
+            return options;
+        }
+    }
+
+    /// <summary>Finds putty.exe in tools\ or on PATH. Used by the tray Connect command.</summary>
+    public static class PuttyLocator
+    {
+        public static string? FindPutty(string baseDir, string? pathEnv = null)
+        {
+            foreach (var candidate in CandidatePaths(baseDir, pathEnv))
+            {
+                if (File.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
+
+        public static IEnumerable<string> CandidatePaths(string baseDir, string? pathEnv = null)
+        {
+            yield return Path.Combine(baseDir, "tools", "putty.exe");
+            yield return Path.Combine(baseDir, "tools", "PuTTY", "putty.exe");
+            var cwdTools = Path.Combine(Directory.GetCurrentDirectory(), "tools", "putty.exe");
+            yield return cwdTools;
+
+            var path = pathEnv ?? Environment.GetEnvironmentVariable("PATH") ?? "";
+            foreach (var dir in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            {
+                yield return Path.Combine(dir.Trim(), "putty.exe");
+                yield return Path.Combine(dir.Trim(), "putty");
+            }
+        }
+
+        public static ProcessStartInfo ConnectStartInfo(string? puttyPath, int telnetPort)
+        {
+            if (!string.IsNullOrEmpty(puttyPath))
+            {
+                return new ProcessStartInfo
+                {
+                    FileName = puttyPath,
+                    Arguments = "-load VzMud -telnet -P " + telnetPort + " localhost",
+                    UseShellExecute = true
+                };
+            }
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                return new ProcessStartInfo
+                {
+                    FileName = "cmd.exe",
+                    Arguments = "/c start \"VzMud\" telnet localhost " + telnetPort,
+                    UseShellExecute = false
+                };
+            }
+
+            return new ProcessStartInfo
+            {
+                FileName = "telnet",
+                Arguments = "localhost " + telnetPort,
+                UseShellExecute = true
+            };
+        }
+    }
+
+    /// <summary>Process-wide single-instance guard for the tray launcher.</summary>
+    public sealed class SingleInstanceGuard : IDisposable
+    {
+        private readonly Mutex _mutex;
+        public bool IsPrimary { get; }
+
+        public SingleInstanceGuard(string name)
+        {
+            _mutex = new Mutex(true, name, out var created);
+            IsPrimary = created;
+        }
+
+        public void Dispose()
+        {
+            if (IsPrimary)
+            {
+                try
+                {
+                    _mutex.ReleaseMutex();
+                }
+                catch (ApplicationException)
+                {
+                }
+            }
+
+            _mutex.Dispose();
+        }
+    }
+
+    /// <summary>Appends server console lines to a log file.</summary>
+    public sealed class ServerLog : IDisposable
+    {
+        private readonly StreamWriter _writer;
+        private readonly object _sync = new object();
+
+        public ServerLog(string path)
+        {
+            Path = path;
+            var dir = System.IO.Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            _writer = new StreamWriter(new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
+            {
+                AutoFlush = true
+            };
+        }
+
+        public string Path { get; }
+
+        public void WriteLine(string? text)
+        {
+            lock (_sync)
+            {
+                _writer.WriteLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + (text ?? ""));
+            }
+        }
+
+        public void Dispose()
+        {
+            _writer.Dispose();
+        }
+    }
+
+    /// <summary>Redirects Console output into a <see cref="ServerLog"/>.</summary>
+    public sealed class LogTextWriter : TextWriter
+    {
+        private readonly ServerLog _log;
+        private readonly TextWriter? _also;
+
+        public LogTextWriter(ServerLog log, TextWriter? also = null)
+        {
+            _log = log;
+            _also = also;
+        }
+
+        public override System.Text.Encoding Encoding => System.Text.Encoding.UTF8;
+
+        public override void WriteLine(string? value)
+        {
+            _log.WriteLine(value);
+            _also?.WriteLine(value);
+        }
+
+        public override void Write(char value)
+        {
+            if (value == '\n')
+            {
+                WriteLine("");
+            }
+        }
+    }
+}

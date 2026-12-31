@@ -25,9 +25,9 @@ namespace Game.Server
             WriteIndented = false
         };
 
-        public GameServerHost(int telnetPort, int jsonPort, string dataDir, int seed = 20261231)
+        public GameServerHost(int telnetPort, int jsonPort, string dataDir, int seed = 20261231, int combatIntervalMs = GameWorld.DefaultCombatIntervalMs)
         {
-            _world = new GameWorld(seed);
+            _world = new GameWorld(seed, combatIntervalMs: combatIntervalMs);
             _store = new AccountStore(dataDir);
             _telnet = new TcpListener(IPAddress.Any, telnetPort);
             _json = new TcpListener(IPAddress.Any, jsonPort);
@@ -57,11 +57,14 @@ namespace Game.Server
 
         public async Task StopAsync()
         {
+            SaveOnline();
             _cts.Cancel();
             _telnet.Stop();
             _json.Stop();
             await Task.CompletedTask;
         }
+
+        public int OnlineCount => _world.OnlineNames().Count;
 
         public async ValueTask DisposeAsync()
         {
@@ -264,17 +267,30 @@ namespace Game.Server
 
         private async Task AutoLoopAsync(CancellationToken ct)
         {
+            var lastAuto = DateTime.UtcNow;
             while (!ct.IsCancellationRequested)
             {
                 try
                 {
-                    await Task.Delay(1200, ct);
-                    var tick = _world.TickAuto();
-                    if (tick.Messages.Count > 0)
+                    await Task.Delay(250, ct);
+                    var combat = _world.TickCombat();
+                    if (combat.Messages.Count > 0)
                     {
                         SaveOnline();
-                        await DeliverAsync(tick, ct);
+                        await DeliverAsync(combat, ct);
                         await BroadcastStatesAsync(ct);
+                    }
+
+                    if ((DateTime.UtcNow - lastAuto).TotalMilliseconds >= 1200)
+                    {
+                        lastAuto = DateTime.UtcNow;
+                        var tick = _world.TickAuto();
+                        if (tick.Messages.Count > 0)
+                        {
+                            SaveOnline();
+                            await DeliverAsync(tick, ct);
+                            await BroadcastStatesAsync(ct);
+                        }
                     }
                 }
                 catch (OperationCanceledException)

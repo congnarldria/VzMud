@@ -143,8 +143,14 @@ namespace Game.Core
                 return;
             }
 
+            if (!TryCombatCooldown(result, player, false))
+            {
+                return;
+            }
+
             LootGenerator.ClampToDepth(match.Value);
             player.Character.Weapon = match.Value;
+            SyncBattleGear(player);
             result.Add(player.Name, Loc.F(Lang(player), "ok.wield", match.Value.Name));
         }
 
@@ -157,8 +163,14 @@ namespace Game.Core
                 return;
             }
 
+            if (!TryCombatCooldown(result, player, false))
+            {
+                return;
+            }
+
             var name = player.Character.Weapon.Name;
             player.Character.Weapon = null;
+            SyncBattleGear(player);
             result.Add(player.Name, Loc.F(Lang(player), "ok.unwield", name));
         }
 
@@ -179,8 +191,14 @@ namespace Game.Core
                 return;
             }
 
+            if (!TryCombatCooldown(result, player, false))
+            {
+                return;
+            }
+
             LootGenerator.ClampToDepth(match.Value);
             player.Character.Armor = match.Value;
+            SyncBattleGear(player);
             result.Add(player.Name, Loc.F(Lang(player), "ok.wear", match.Value.Name));
         }
 
@@ -196,8 +214,14 @@ namespace Game.Core
 
                 if (player.Character.Armor != null)
                 {
+                    if (!TryCombatCooldown(result, player, false))
+                    {
+                        return;
+                    }
+
                     var armorName = player.Character.Armor.Name;
                     player.Character.Armor = null;
+                    SyncBattleGear(player);
                     result.Add(player.Name, Loc.F(Lang(player), "ok.remove", armorName));
                 }
 

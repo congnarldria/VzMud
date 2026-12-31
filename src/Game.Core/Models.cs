@@ -191,6 +191,11 @@ namespace Game.Core
         public bool HasMoved { get; set; }
         public bool HasActed { get; set; }
         public bool IsMonster { get; set; }
+        public string? TargetId { get; set; }
+        public long NextAttackMs { get; set; }
+        public long NextItemMs { get; set; }
+        public long NextFleeMs { get; set; }
+        public long NextGearMs { get; set; }
 
         public bool Alive
         {
@@ -205,7 +210,7 @@ namespace Game.Core
         public int Height { get; set; } = 6;
         public bool[,] Blocked { get; set; } = new bool[8, 6];
         public List<BattleUnit> Units { get; set; } = new List<BattleUnit>();
-        public BattlePhase Phase { get; set; } = BattlePhase.Player;
+        public BattlePhase Phase { get; set; } = BattlePhase.Fighting;
         public bool IsArena { get; set; }
         public int TileX { get; set; }
         public int TileY { get; set; }

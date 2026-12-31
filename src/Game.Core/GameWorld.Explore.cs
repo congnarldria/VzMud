@@ -58,10 +58,8 @@ namespace Game.Core
 
         private void HandleVertical(CommandResult result, PlayerState player, bool up)
         {
-            if (player.BattleId != null)
+            if (RefuseIfFightingMove(result, player))
             {
-                result.Add(player.Name, Loc.T(Lang(player), "error.battleMoveHint"));
-                result.Ok = false;
                 return;
             }
 
@@ -113,9 +111,8 @@ namespace Game.Core
             bool updateFacing,
             Direction facing)
         {
-            if (player.BattleId != null)
+            if (RefuseIfFightingMove(result, player))
             {
-                result.Add(player.Name, Loc.T(Lang(player), "error.battleMoveHint"));
                 return;
             }
 
@@ -428,12 +425,24 @@ namespace Game.Core
             LootGenerator.ClampToDepth(item);
             if (item.Kind == ItemKind.Weapon)
             {
+                if (!TryCombatCooldown(result, player, false))
+                {
+                    return;
+                }
+
                 player.Character.Weapon = item;
+                SyncBattleGear(player);
                 result.Add(player.Name, Loc.F(Lang(player), "ok.wield", item.Name));
             }
             else if (item.Kind == ItemKind.Armor)
             {
+                if (!TryCombatCooldown(result, player, false))
+                {
+                    return;
+                }
+
                 player.Character.Armor = item;
+                SyncBattleGear(player);
                 result.Add(player.Name, Loc.F(Lang(player), "ok.wear", item.Name));
             }
             else
@@ -461,6 +470,11 @@ namespace Game.Core
             }
 
             var item = match.Value;
+            if (!TryCombatCooldown(result, player, true))
+            {
+                return;
+            }
+
             player.Character.Inventory.Remove(item);
             var before = player.Character.Hp;
             player.Character.Hp = Math.Min(player.Character.MaxHp, player.Character.Hp + item.HealAmount);
@@ -478,6 +492,11 @@ namespace Game.Core
 
         private void Rest(CommandResult result, PlayerState player)
         {
+            if (RefuseIfFightingMove(result, player))
+            {
+                return;
+            }
+
             if (player.Character.Area != AreaKind.Town || player.Character.TownRoom != TownRoom.Tavern)
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.restTavern"));
@@ -643,7 +662,7 @@ namespace Game.Core
                 if (unitMatch.Success && unitMatch.Value != null)
                 {
                     var u = unitMatch.Value;
-                    return BattleEngine.Display(u, lang) + " HP " + u.Hp + "/" + u.MaxHp + " at (" + u.X + "," + u.Y + ")";
+                    return BattleEngine.Display(u, lang) + " HP " + u.Hp + "/" + u.MaxHp;
                 }
             }
 

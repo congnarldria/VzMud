@@ -6,4 +6,5 @@ obj/
 data/
 TestResults/
 *.log
+logs/
 .idea/

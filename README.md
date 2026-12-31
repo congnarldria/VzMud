@@ -51,7 +51,36 @@ The same command with explicit ports:
 dotnet run --project src\Game.Server -- --telnet-port 4000 --json-port 4001
 ```
 
+Combat heartbeat defaults to 1800 ms. Override it with `--combat-ms 1800` or the environment variable `VZMUD_COMBAT_MS`.
+
 Stop the server with `Ctrl+C`.
+
+## Windows tray launcher
+
+On Windows you can run the same server with no console window. A tray icon stays in the notification area.
+
+```bat
+dotnet run --project src\Game.Tray
+```
+
+The tray tooltip looks like `VzMud server - port 4000, N players online`. Right-click the icon for:
+
+- **Connect** — starts PuTTY session `VzMud` if `putty.exe` is in `tools\` or on `PATH`; otherwise starts `telnet`
+- **Open log** — opens `logs\server.log`
+- **Open data folder** — opens the character save folder
+- **Exit** — saves players, stops the server, and removes the icon
+
+Only one tray instance can run at a time. Server output is written to `logs\server.log` next to the executable.
+
+Publish a single Windows exe:
+
+```bat
+dotnet publish src\Game.Tray -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+```
+
+The exe is under `src\Game.Tray\bin\Release\net8.0-windows\win-x64\publish\`. To start it at login, press `Win+R`, type `shell:startup`, and put a shortcut to that exe in the Startup folder.
+
+The console server (`dotnet run --project src\Game.Server`) is unchanged and still works on Windows, Linux, and macOS.
 
 ## Connect with telnet on the same PC
 
@@ -131,12 +160,12 @@ If the second PC cannot connect:
 1. Both players log in on the town square.
 2. Leader: `party invite <name>`; the other player: `party join`
 3. Leader: `enter` or walk east to the gate and type `d`
-4. `e`, then `e` again to meet the goblin and open the 8×6 tactics board
-5. Type `auto` to let the server fight. For manual play, a unit moves at most 2 tiles per turn, so close the distance over several turns (`move 2 1`, then `move 4 1`, then `move 6 1`) before `kill g` or `hit goblin`.
+4. `e`, then `e` again to meet the goblin. Combat starts immediately and runs in real time.
+5. Type `kill g` or `hit goblin` to engage or switch target. Attacks resolve on their own every couple of seconds. You can still `use potion`, `wield`, `look`, or `say` while fighting. Type `flee` to try to escape. Type `auto` if you want the local helper to drink potions at low HP.
 6. After victory, `get all`
 7. `map` shows the ASCII minimap; a Unity client will later read the JSON snapshot
 
-`u` at the dungeon entrance returns to town. The tavern has `rest`, `list`, and `buy potion`. The arena accepts `challenge <name>` and uses the same tactics engine.
+`u` at the dungeon entrance returns to town. The tavern has `rest`, `list`, and `buy potion`. The arena accepts `challenge <name>` and uses the same real-time combat engine.
 
 ## Target matching
 
@@ -153,7 +182,7 @@ Commands, aliases, target ids, and player names (including login) are all case-i
 
 ## Command list
 
-Input follows classic classic MUD style: English verbs, short abbreviations, and English ids. Traditional Chinese aliases remain accepted.
+Input follows classic MUD-style commands: English verbs, short abbreviations, and English ids. Traditional Chinese aliases remain accepted.
 
 | Group | Commands |
 | --- | --- |
@@ -166,7 +195,7 @@ Input follows classic classic MUD style: English verbs, short abbreviations, and
 | Character | `sc`/`score`, `hp`, `i`/`inventory`, `wield <id>`, `unwield`, `wear <id>`, `remove <id\|all>`, `use <id>` |
 | Shop | `list`, `buy <id>`, `rest` |
 | Party | `party`, `party invite <id>`, `party join`, `party leave`, `party disband`, `party follow`, `follow <id>` |
-| Combat | `kill <id>`, `hit <id>`, `wait`; battle grid also uses `move x y` |
+| Combat | `kill <id>`, `hit <id>`, `flee` / `escape`; combat is real-time |
 | Arena | `challenge <name>`, `挑戰` |
 | Mode | `auto`, `manual`, `ai` |
 | Talk | `say <msg>`, `'msg`, `tell <player> <msg>`, `reply <msg>`, `chat <msg>`, `emote <text>`, `who` |
@@ -178,9 +207,10 @@ Chinese verbs may be glued to their object, for example `攻擊哥布林`.
 
 ```
 src/Game.Core     netstandard2.1 library (Unity can reference it)
-  models, dungeon grid, party, tactics, command parser, target resolver, LocalAuto, minimap snapshot
+  models, dungeon grid, party, real-time combat, command parser, target resolver, LocalAuto, minimap snapshot
 src/Game.Server   .NET 8 console
   telnet, JSON Lines, password hashing, JSON saves, AI_BYOK HTTP stub
+src/Game.Tray     Windows tray launcher (builds on Linux with EnableWindowsTargeting)
 tests/Game.Tests  core unit tests + live TCP tests
 ```
 
@@ -206,9 +236,12 @@ tests/Game.Tests  core unit tests + live TCP tests
 
 ### Combat
 
-- FEH-style board (default 8×6): move, then attack.
-- Telnet draws the board in ASCII.
-- Monster fights and arena PvP share `BattleEngine`.
+- Real-time room combat. There are no turns and no "my phase / enemy phase".
+- `kill <id>` or `hit <id>` engages. A server heartbeat (default about 1.8 s) then resolves attack rounds for every engaged fighter and prints the battle log as it happens.
+- Players can type other commands during combat. Potions, gear changes, and `flee` use server-side cooldowns. `flee` has a success chance.
+- Party members in the same place auto-assist. `auto` still lets LocalAuto drink a potion at low HP.
+- Monsters fight back and can switch targets. Arena PK uses the same engine.
+- Telnet prints a combatant list with HP and current targets.
 
 ## JSON Lines protocol (for a future Unity minimap)
 
@@ -235,7 +268,7 @@ Main `state` fields:
 - `width` / `height` / `x` / `y` / `facing`
 - `tiles[]`: `kind`, `explored`, `visible`, `hasMonster`, `hasChest`, `occupantCount`, `depth`
 - `party[]`, `occupants[]`
-- `battle`: board size, unit positions, and HP (`null` when not fighting)
+- `battle`: combatants and HP (`null` when not fighting)
 
 Unexplored tiles use `kind` `unknown` so a client cannot peek. The server computes the minimap.
 
@@ -252,8 +285,9 @@ Coverage includes:
 - Case-insensitive login, aliases, ids, and player names
 - Movement and walls
 - Party movement and the 4-per-tile cap
-- Tactics range checks and a full victory with loot
+- Real-time combat heartbeat, flee, arena PK, and a full victory with loot
 - Live TCP: two players login, party, explore, fight, and loot
+- Tray helper logic: launch options, PuTTY lookup, single-instance guard, log file
 
 ## Not in this milestone
 
@@ -276,4 +310,4 @@ Forks and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## 繁體中文摘要
 
-VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。指令、別名、id、角色名稱（含登入）都不分大小寫。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。完整授權以根目錄 `LICENSE` 為準。
+VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD 風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。戰鬥是即時進行，沒有回合。指令、別名、id、角色名稱（含登入）都不分大小寫。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。Windows 可用 `dotnet run --project src\Game.Tray` 以系統匣啟動伺服器。完整授權以根目錄 `LICENSE` 為準。

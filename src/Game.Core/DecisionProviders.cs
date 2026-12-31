@@ -28,7 +28,7 @@ namespace Game.Core
         }
     }
 
-    /// <summary>免 API 的本地規則 AI：低血喝藥、撿寶、戰棋集火殘血。</summary>
+    /// <summary>Local rules with no API key: drink a potion at low HP, pick up loot, and focus the weakest foe.</summary>
     public sealed class LocalAutoDecisionProvider : IDecisionProvider
     {
         public ControlMode Mode
@@ -95,9 +95,9 @@ namespace Game.Core
         {
             var battle = context.Battle!;
             var unit = battle.FindUnit(context.BattleUnitId ?? context.PlayerName);
-            if (unit == null || !unit.Alive || unit.HasActed)
+            if (unit == null || !unit.Alive)
             {
-                return ActionCommand.Of(ActionType.BattleWait, "wait");
+                return ActionCommand.Of(ActionType.Look, "look");
             }
 
             BattleUnit? weakest = null;
@@ -108,13 +108,9 @@ namespace Game.Core
                     continue;
                 }
 
-                var dist = Directions.Manhattan(unit.X, unit.Y, foe.X, foe.Y);
-                if (dist <= unit.AttackRange)
+                if (weakest == null || foe.Hp < weakest.Hp)
                 {
-                    if (weakest == null || foe.Hp < weakest.Hp)
-                    {
-                        weakest = foe;
-                    }
+                    weakest = foe;
                 }
             }
 
@@ -123,75 +119,7 @@ namespace Game.Core
                 return ActionCommand.Of(ActionType.Attack, "kill " + weakest.DisplayName, weakest.DisplayName);
             }
 
-            if (unit.HasMoved)
-            {
-                return ActionCommand.Of(ActionType.BattleWait, "wait");
-            }
-
-            BattleUnit? nearest = null;
-            var best = int.MaxValue;
-            foreach (var foe in battle.Units)
-            {
-                if (!foe.Alive || foe.Side == unit.Side)
-                {
-                    continue;
-                }
-
-                var dist = Directions.Manhattan(unit.X, unit.Y, foe.X, foe.Y);
-                if (dist < best)
-                {
-                    best = dist;
-                    nearest = foe;
-                }
-            }
-
-            if (nearest == null)
-            {
-                return ActionCommand.Of(ActionType.BattleWait, "wait");
-            }
-
-            int bestX = unit.X, bestY = unit.Y;
-            var bestScore = int.MaxValue;
-            for (var x = 0; x < battle.Width; x++)
-            {
-                for (var y = 0; y < battle.Height; y++)
-                {
-                    if (battle.Blocked[x, y])
-                    {
-                        continue;
-                    }
-
-                    var occ = battle.UnitAt(x, y);
-                    if (occ != null && occ != unit)
-                    {
-                        continue;
-                    }
-
-                    var path = BattleEngine.PathDistance(battle, unit, x, y);
-                    if (path < 0 || path > unit.MoveRange)
-                    {
-                        continue;
-                    }
-
-                    var score = Directions.Manhattan(x, y, nearest.X, nearest.Y);
-                    if (score < bestScore)
-                    {
-                        bestScore = score;
-                        bestX = x;
-                        bestY = y;
-                    }
-                }
-            }
-
-            if (bestX != unit.X || bestY != unit.Y)
-            {
-                var move = ActionCommand.Of(ActionType.BattleMove, "move " + bestX + " " + bestY);
-                move.TargetX = bestX;
-                move.TargetY = bestY;
-                return move;
-            }
-
-            return ActionCommand.Of(ActionType.BattleWait, "wait");
+            return ActionCommand.Of(ActionType.Look, "look");
         }
     }
 

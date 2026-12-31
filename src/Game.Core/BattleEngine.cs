@@ -5,13 +5,13 @@ using System.Text;
 namespace Game.Core
 {
     /// <summary>
-    /// FEH-style tactics board: move, then attack. Distance, occupancy, and damage are all validated here.
-    /// Default board is 8x6 for a wider telnet display.
+    /// Real-time room combat. Units share a room, pick targets, and swing on the server heartbeat.
+    /// There are no turns, phases, or battle-grid moves.
     /// </summary>
     public static class BattleEngine
     {
-        public const int DefaultWidth = 8;
-        public const int DefaultHeight = 6;
+        public const int DefaultWidth = 1;
+        public const int DefaultHeight = 1;
 
         public static BattleState CreatePartyVsMonsters(
             IList<Character> party,
@@ -20,24 +20,28 @@ namespace Game.Core
             int tileY,
             int depth)
         {
-            var battle = NewBoard();
+            var battle = NewRoom();
             battle.TileX = tileX;
             battle.TileY = tileY;
             battle.Depth = depth;
             PlaceParty(battle, party, BattleSide.Party, 0);
             PlaceMonsters(battle, monsters);
+            AssignDefaultTargets(battle);
             return battle;
         }
 
         public static BattleState CreateArena(IList<Character> sideA, IList<Character> sideB)
         {
-            var battle = NewBoard();
+            var battle = NewRoom();
             battle.IsArena = true;
             PlaceParty(battle, sideA, BattleSide.Party, 0);
             PlaceParty(battle, sideB, BattleSide.Foe, 1);
             foreach (var c in sideA)
             {
-                battle.PartyNames.Add(c.Name);
+                if (!battle.PartyNames.Contains(c.Name))
+                {
+                    battle.PartyNames.Add(c.Name);
+                }
             }
 
             foreach (var c in sideB)
@@ -45,88 +49,21 @@ namespace Game.Core
                 battle.FoePlayerNames.Add(c.Name);
             }
 
+            AssignDefaultTargets(battle);
             return battle;
         }
 
-        public static string TryMove(BattleState battle, BattleUnit unit, int x, int y)
+        public static void ArmHeartbeat(BattleState battle, long nowMs, int intervalMs)
         {
-            return TryMove(battle, unit, x, y, "en");
+            foreach (var unit in battle.Units)
+            {
+                unit.NextAttackMs = nowMs + intervalMs;
+                unit.NextItemMs = 0;
+                unit.NextFleeMs = 0;
+            }
         }
 
-        public static string TryMove(BattleState battle, BattleUnit unit, int x, int y, string lang)
-        {
-            if (battle.Phase == BattlePhase.Ended)
-            {
-                return Loc.T(lang, "battle.ended");
-            }
-
-            if (!unit.Alive)
-            {
-                return Loc.T(lang, "battle.downMove");
-            }
-
-            if (unit.HasActed)
-            {
-                return Loc.T(lang, "battle.acted");
-            }
-
-            if (unit.HasMoved)
-            {
-                return Loc.T(lang, "battle.moved");
-            }
-
-            if (!battle.InBounds(x, y) || battle.Blocked[x, y])
-            {
-                return Loc.T(lang, "battle.badTile");
-            }
-
-            var occupant = battle.UnitAt(x, y);
-            if (occupant != null && occupant != unit)
-            {
-                return Loc.T(lang, "battle.occupied");
-            }
-
-            if (unit.X == x && unit.Y == y)
-            {
-                unit.HasMoved = true;
-                return Loc.F(lang, "battle.stay", Display(unit, lang));
-            }
-
-            var dist = PathDistance(battle, unit, x, y);
-            if (dist < 0 || dist > unit.MoveRange)
-            {
-                return Loc.F(lang, "battle.range", unit.MoveRange);
-            }
-
-            unit.X = x;
-            unit.Y = y;
-            unit.HasMoved = true;
-            return Loc.F(lang, "battle.movedTo", Display(unit, lang), x, y);
-        }
-
-        public static string TryMoveStep(BattleState battle, BattleUnit unit, Direction direction)
-        {
-            return TryMoveStep(battle, unit, direction, "en");
-        }
-
-        public static string TryMoveStep(BattleState battle, BattleUnit unit, Direction direction, string lang)
-        {
-            int dx, dy;
-            Directions.Offset(direction, out dx, out dy);
-            return TryMove(battle, unit, unit.X + dx, unit.Y + dy, lang);
-        }
-
-        public static string TryMoveDelta(BattleState battle, BattleUnit unit, int dx, int dy, string lang)
-        {
-            return TryMove(battle, unit, unit.X + dx, unit.Y + dy, lang);
-        }
-
-        public static string TryAttack(BattleState battle, BattleUnit attacker, BattleUnit defender)
-        {
-            return TryAttack(battle, attacker, defender, "en");
-        }
-
-        public static string TryAttack(BattleState battle, BattleUnit attacker, BattleUnit defender, string lang)
+        public static string ResolveAttack(BattleState battle, BattleUnit attacker, BattleUnit defender, string lang)
         {
             if (battle.Phase == BattlePhase.Ended)
             {
@@ -136,11 +73,6 @@ namespace Game.Core
             if (!attacker.Alive)
             {
                 return Loc.T(lang, "battle.downAtk");
-            }
-
-            if (attacker.HasActed)
-            {
-                return Loc.T(lang, "battle.acted");
             }
 
             if (defender == null || !defender.Alive)
@@ -153,21 +85,12 @@ namespace Game.Core
                 return Loc.T(lang, "battle.ally");
             }
 
-            var dist = Directions.Manhattan(attacker.X, attacker.Y, defender.X, defender.Y);
-            if (dist < 1 || dist > attacker.AttackRange)
-            {
-                return Loc.F(lang, "battle.outOfRange", attacker.AttackRange);
-            }
-
             var dmg = Math.Max(1, attacker.Atk - defender.Def);
             defender.Hp -= dmg;
             if (defender.Hp < 0)
             {
                 defender.Hp = 0;
             }
-
-            attacker.HasMoved = true;
-            attacker.HasActed = true;
 
             var text = Loc.F(lang, "battle.hit", Display(attacker, lang), Display(defender, lang), dmg);
             if (!defender.Alive)
@@ -183,33 +106,49 @@ namespace Game.Core
             return text;
         }
 
-        public static void Wait(BattleUnit unit)
+        public static BattleUnit? ChooseTarget(BattleState battle, BattleUnit attacker, Random rng, bool allowSwitch)
         {
-            unit.HasMoved = true;
-            unit.HasActed = true;
-        }
-
-        public static bool AllSideActed(BattleState battle, BattleSide side)
-        {
-            foreach (var u in battle.Units)
+            BattleUnit? current = null;
+            if (!string.IsNullOrEmpty(attacker.TargetId))
             {
-                if (u.Alive && u.Side == side && !u.HasActed)
+                current = battle.FindUnit(attacker.TargetId!);
+                if (current != null && (!current.Alive || current.Side == attacker.Side))
                 {
-                    return false;
+                    current = null;
                 }
             }
 
-            return true;
-        }
-
-        public static void BeginPhase(BattleState battle, BattlePhase phase)
-        {
-            battle.Phase = phase;
-            foreach (var u in battle.Units)
+            var foes = LivingFoes(battle, attacker);
+            if (foes.Count == 0)
             {
-                u.HasMoved = false;
-                u.HasActed = !u.Alive;
+                attacker.TargetId = null;
+                return null;
             }
+
+            if (current != null && (!allowSwitch || rng.Next(100) >= 25))
+            {
+                return current;
+            }
+
+            BattleUnit pick;
+            if (attacker.IsMonster && rng.Next(100) < 40)
+            {
+                pick = foes[rng.Next(foes.Count)];
+            }
+            else
+            {
+                pick = foes[0];
+                foreach (var foe in foes)
+                {
+                    if (foe.Hp < pick.Hp)
+                    {
+                        pick = foe;
+                    }
+                }
+            }
+
+            attacker.TargetId = pick.Id;
+            return pick;
         }
 
         public static void CheckEnd(BattleState battle)
@@ -236,7 +175,18 @@ namespace Game.Core
             if (!partyAlive || !foeAlive)
             {
                 battle.Phase = BattlePhase.Ended;
-                battle.WinnerSide = partyAlive ? "party" : "foe";
+                if (partyAlive)
+                {
+                    battle.WinnerSide = "party";
+                }
+                else if (foeAlive)
+                {
+                    battle.WinnerSide = "foe";
+                }
+                else
+                {
+                    battle.WinnerSide = null;
+                }
             }
         }
 
@@ -256,22 +206,9 @@ namespace Game.Core
             out string error)
         {
             error = "";
-            if (x.HasValue && y.HasValue)
-            {
-                return battle.UnitAt(x.Value, y.Value);
-            }
-
             if (!string.IsNullOrWhiteSpace(argument))
             {
-                var foes = new System.Collections.Generic.List<BattleUnit>();
-                foreach (var u in battle.Units)
-                {
-                    if (u.Alive && u.Side != attacker.Side)
-                    {
-                        foes.Add(u);
-                    }
-                }
-
+                var foes = LivingFoes(battle, attacker);
                 var match = TargetResolver.Resolve(foes, TargetResolver.UnitIds, argument, lang);
                 if (!match.Success)
                 {
@@ -282,25 +219,7 @@ namespace Game.Core
                 return match.Value;
             }
 
-            // With no named target, pick the nearest foe already in range.
-            BattleUnit? best = null;
-            var bestDist = int.MaxValue;
-            foreach (var u in battle.Units)
-            {
-                if (!u.Alive || u.Side == attacker.Side)
-                {
-                    continue;
-                }
-
-                var d = Directions.Manhattan(attacker.X, attacker.Y, u.X, u.Y);
-                if (d <= attacker.AttackRange && d < bestDist)
-                {
-                    best = u;
-                    bestDist = d;
-                }
-            }
-
-            return best;
+            return ChooseTarget(battle, attacker, new Random(1), false);
         }
 
         public static string Render(BattleState battle)
@@ -311,41 +230,10 @@ namespace Game.Core
         public static string Render(BattleState battle, string lang)
         {
             var sb = new StringBuilder();
-            var phase = battle.Phase == BattlePhase.Player
-                ? Loc.T(lang, "battle.phase.player")
-                : battle.Phase == BattlePhase.Enemy ? Loc.T(lang, "battle.phase.enemy") : Loc.T(lang, "battle.phase.ended");
-            sb.AppendLine(Loc.F(lang, "battle.title", battle.Width, battle.Height, battle.TurnNumber, phase));
-            sb.Append("   ");
-            for (var x = 0; x < battle.Width; x++)
-            {
-                sb.Append(x).Append(' ');
-            }
-
-            sb.AppendLine();
-            for (var y = 0; y < battle.Height; y++)
-            {
-                sb.Append(y).Append("  ");
-                for (var x = 0; x < battle.Width; x++)
-                {
-                    var u = battle.UnitAt(x, y);
-                    if (u != null)
-                    {
-                        sb.Append(u.Glyph).Append(' ');
-                    }
-                    else if (battle.Blocked[x, y])
-                    {
-                        sb.Append("# ");
-                    }
-                    else
-                    {
-                        sb.Append(". ");
-                    }
-                }
-
-                sb.AppendLine();
-            }
-
-            sb.AppendLine(Loc.T(lang, "battle.legend"));
+            var phase = battle.Phase == BattlePhase.Ended
+                ? Loc.T(lang, "battle.phase.ended")
+                : Loc.T(lang, "battle.phase.fighting");
+            sb.AppendLine(Loc.F(lang, "battle.title", phase));
             foreach (var u in battle.Units)
             {
                 if (!u.Alive)
@@ -353,16 +241,15 @@ namespace Game.Core
                     continue;
                 }
 
+                var target = string.IsNullOrEmpty(u.TargetId) ? null : battle.FindUnit(u.TargetId!);
+                var targetName = target != null && target.Alive ? Display(target, lang) : Loc.T(lang, "battle.noTargetShort");
                 sb.AppendLine(Loc.F(
                     lang,
                     "battle.unit",
-                    u.Glyph,
                     Display(u, lang),
                     u.Hp,
                     u.MaxHp,
-                    u.X,
-                    u.Y,
-                    u.HasActed ? Loc.T(lang, "battle.actedMark") : ""));
+                    targetName));
             }
 
             return sb.ToString().TrimEnd();
@@ -378,91 +265,53 @@ namespace Game.Core
             return unit.DisplayName;
         }
 
-        public static int PathDistance(BattleState battle, BattleUnit mover, int tx, int ty)
+        public static List<BattleUnit> LivingFoes(BattleState battle, BattleUnit attacker)
         {
-            var w = battle.Width;
-            var h = battle.Height;
-            var dist = new int[w, h];
-            for (var x = 0; x < w; x++)
+            var foes = new List<BattleUnit>();
+            foreach (var u in battle.Units)
             {
-                for (var y = 0; y < h; y++)
+                if (u.Alive && u.Side != attacker.Side)
                 {
-                    dist[x, y] = -1;
+                    foes.Add(u);
                 }
             }
 
-            var qx = new Queue<int>();
-            var qy = new Queue<int>();
-            qx.Enqueue(mover.X);
-            qy.Enqueue(mover.Y);
-            dist[mover.X, mover.Y] = 0;
-            while (qx.Count > 0)
-            {
-                var x = qx.Dequeue();
-                var y = qy.Dequeue();
-                if (x == tx && y == ty)
-                {
-                    return dist[x, y];
-                }
-
-                for (var i = 0; i < 4; i++)
-                {
-                    int dx, dy;
-                    Directions.Offset((Direction)i, out dx, out dy);
-                    var nx = x + dx;
-                    var ny = y + dy;
-                    if (!battle.InBounds(nx, ny) || battle.Blocked[nx, ny] || dist[nx, ny] >= 0)
-                    {
-                        continue;
-                    }
-
-                    var occ = battle.UnitAt(nx, ny);
-                    if (occ != null && occ != mover)
-                    {
-                        // Allies may be passed; enemies may not. Stopping on any living unit is rejected later.
-                        if (occ.Side != mover.Side)
-                        {
-                            continue;
-                        }
-
-                        if (!(nx == tx && ny == ty))
-                        {
-                            dist[nx, ny] = dist[x, y] + 1;
-                            qx.Enqueue(nx);
-                            qy.Enqueue(ny);
-                        }
-
-                        continue;
-                    }
-
-                    dist[nx, ny] = dist[x, y] + 1;
-                    qx.Enqueue(nx);
-                    qy.Enqueue(ny);
-                }
-            }
-
-            return dist[tx, ty];
+            return foes;
         }
 
-        private static BattleState NewBoard()
+        public static void AssignDefaultTargets(BattleState battle)
         {
-            var battle = new BattleState
+            foreach (var unit in battle.Units)
+            {
+                var foes = LivingFoes(battle, unit);
+                if (foes.Count > 0)
+                {
+                    unit.TargetId = foes[0].Id;
+                }
+            }
+        }
+
+        public static int FleeChance(BattleUnit unit)
+        {
+            var chance = 30 + unit.Spd * 5;
+            if (chance < 25) chance = 25;
+            if (chance > 80) chance = 80;
+            return chance;
+        }
+
+        private static BattleState NewRoom()
+        {
+            return new BattleState
             {
                 Width = DefaultWidth,
                 Height = DefaultHeight,
-                Blocked = new bool[DefaultWidth, DefaultHeight]
+                Blocked = new bool[DefaultWidth, DefaultHeight],
+                Phase = BattlePhase.Fighting
             };
-            // A little cover so the board is not completely open.
-            battle.Blocked[3, 2] = true;
-            battle.Blocked[4, 3] = true;
-            return battle;
         }
 
         private static void PlaceParty(BattleState battle, IList<Character> party, BattleSide side, int teamIndex)
         {
-            var slots = teamIndex == 0
-                ? new[] { (0, 1), (0, 2), (0, 3), (1, 2) }
-                : new[] { (7, 1), (7, 2), (7, 3), (6, 2) };
             var glyphs = teamIndex == 0
                 ? new[] { "A", "B", "C", "D" }
                 : new[] { "W", "X", "Y", "Z" };
@@ -470,7 +319,6 @@ namespace Game.Core
             for (var i = 0; i < party.Count && i < 4; i++)
             {
                 var c = party[i];
-                var slot = slots[i];
                 battle.Units.Add(new BattleUnit
                 {
                     Id = c.Name,
@@ -478,8 +326,8 @@ namespace Game.Core
                     Glyph = glyphs[i],
                     Side = side,
                     OwnerPlayerName = c.Name,
-                    X = slot.Item1,
-                    Y = slot.Item2,
+                    X = teamIndex,
+                    Y = i,
                     Hp = Math.Max(1, c.Hp),
                     MaxHp = c.MaxHp,
                     Atk = c.TotalAtk,
@@ -498,12 +346,10 @@ namespace Game.Core
 
         private static void PlaceMonsters(BattleState battle, IList<MonsterSpawn> monsters)
         {
-            var slots = new[] { (7, 1), (7, 3), (6, 2), (7, 4) };
             var glyphs = new[] { "1", "2", "3", "4" };
             for (var i = 0; i < monsters.Count && i < 4; i++)
             {
                 var m = monsters[i];
-                var slot = slots[i];
                 battle.Units.Add(new BattleUnit
                 {
                     Id = "m" + i + "-" + m.TemplateId,
@@ -511,8 +357,8 @@ namespace Game.Core
                     TemplateId = m.TemplateId,
                     Glyph = glyphs[i],
                     Side = BattleSide.Foe,
-                    X = slot.Item1,
-                    Y = slot.Item2,
+                    X = 1,
+                    Y = i,
                     Hp = m.Hp,
                     MaxHp = m.MaxHp,
                     Atk = m.Atk,

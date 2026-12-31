@@ -21,10 +21,13 @@ namespace Game.Core
         private readonly Dictionary<TownRoom, List<Item>> _townGround = new Dictionary<TownRoom, List<Item>>();
         private readonly Dictionary<TownRoom, int> _townGold = new Dictionary<TownRoom, int>();
         private readonly LocalAutoDecisionProvider _localAuto = new LocalAutoDecisionProvider();
+        private readonly IGameClock _clock;
 
-        public GameWorld(int seed = 20261231)
+        public GameWorld(int seed = 20261231, IGameClock? clock = null, int combatIntervalMs = DefaultCombatIntervalMs)
         {
             _rng = new Random(seed);
+            _clock = clock ?? new SystemGameClock();
+            CombatIntervalMs = combatIntervalMs < 200 ? 200 : combatIntervalMs;
             Map = DungeonMap.CreateDefault();
             foreach (TownRoom room in Enum.GetValues(typeof(TownRoom)))
             {
@@ -34,6 +37,13 @@ namespace Game.Core
         }
 
         public DungeonMap Map { get; }
+
+        public int CombatIntervalMs { get; }
+
+        public IGameClock Clock
+        {
+            get { return _clock; }
+        }
 
         /// <summary>Optional AI_BYOK provider. Without it, advisor mode falls back to LocalAuto.</summary>
         public IDecisionProvider? AiProvider { get; set; }
@@ -119,6 +129,7 @@ namespace Game.Core
 
                 var expanded = ExpandAlias(player, line ?? "");
                 RememberHistory(player, line ?? "");
+                SyncBattleHp(player);
                 Dispatch(result, player, CommandParser.Parse(expanded));
                 return result;
             }
@@ -142,6 +153,7 @@ namespace Game.Core
                     command = ActionCommand.Of(ActionType.Look);
                 }
 
+                SyncBattleHp(player);
                 Dispatch(result, player, command);
                 return result;
             }
@@ -169,19 +181,11 @@ namespace Game.Core
 
                     if (player.BattleId != null)
                     {
-                        var battle = _battles[player.BattleId];
-                        if (!IsActorsPhase(battle, player))
-                        {
-                            continue;
-                        }
-
-                        var unit = battle.FindUnit(player.Name);
-                        if (unit == null || !unit.Alive || unit.HasActed)
-                        {
-                            continue;
-                        }
+                        TickAutoCombat(result, player);
+                        continue;
                     }
-                    else if (!CanLeadExploration(player))
+
+                    if (!CanLeadExploration(player))
                     {
                         continue;
                     }
@@ -388,11 +392,60 @@ namespace Game.Core
             return ctx;
         }
 
+        private void TickAutoCombat(CommandResult result, PlayerState player)
+        {
+            SyncBattleHp(player);
+            var ctx = BuildContext(player);
+            var provider = ResolveProvider(player);
+            ActionCommand cmd;
+            try
+            {
+                cmd = provider.Decide(ctx);
+            }
+            catch (Exception)
+            {
+                cmd = _localAuto.Decide(ctx);
+            }
+
+            if (cmd.Type == ActionType.UseItem)
+            {
+                result.Add(player.Name, Loc.F(Lang(player), "ok.auto", string.IsNullOrEmpty(cmd.Raw) ? "use potion" : cmd.Raw));
+                Dispatch(result, player, cmd);
+                return;
+            }
+
+            if (cmd.Type == ActionType.Attack && player.BattleId != null && _battles.ContainsKey(player.BattleId))
+            {
+                var battle = _battles[player.BattleId];
+                var unit = battle.FindUnit(player.Name);
+                if (unit == null || !unit.Alive)
+                {
+                    return;
+                }
+
+                string error;
+                var target = BattleEngine.FindTarget(battle, unit, cmd.Argument, null, null, Lang(player), out error);
+                if (target != null && !string.Equals(unit.TargetId, target.Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    unit.TargetId = target.Id;
+                    result.Add(player.Name, Loc.F(Lang(player), "ok.auto", "kill " + BattleEngine.Display(target, Lang(player))));
+                }
+            }
+        }
+
         private void Dispatch(CommandResult result, PlayerState player, ActionCommand command)
         {
-            if (player.BattleId != null && IsBattleCommand(command))
+            if (player.BattleId != null && IsCombatBlocked(command))
             {
-                HandleBattleCommand(result, player, command);
+                if (command.Type == ActionType.Quit)
+                {
+                    result.Add(player.Name, Loc.T(Lang(player), "ok.battleQuit"));
+                    result.Disconnect = true;
+                    return;
+                }
+
+                result.Add(player.Name, Loc.T(Lang(player), "error.battleMoveHint"));
+                result.Ok = false;
                 return;
             }
 
@@ -534,12 +587,15 @@ namespace Game.Core
                     SetLang(result, player, command.Argument);
                     break;
                 case ActionType.Attack:
-                    StartOrRefuseCombat(result, player, command.Argument);
+                    EngageOrSwitch(result, player, command.Argument);
+                    break;
+                case ActionType.Flee:
+                    TryFlee(result, player);
                     break;
                 case ActionType.BattleMove:
                 case ActionType.BattleWait:
-                    result.Add(player.Name, Loc.T(Lang(player), "error.notInBattleShort"));
-                    result.Ok = false;
+                    result.Add(player.Name, Loc.T(Lang(player), player.BattleId != null ? "ok.realtime" : "error.notInBattleShort"));
+                    result.Ok = player.BattleId != null;
                     break;
                 case ActionType.ArenaChallenge:
                     Challenge(result, player, command.Argument);
@@ -566,37 +622,17 @@ namespace Game.Core
             }
         }
 
-        private static bool IsBattleCommand(ActionCommand command)
+        private static bool IsCombatBlocked(ActionCommand command)
         {
             switch (command.Type)
             {
-                case ActionType.Attack:
-                case ActionType.BattleMove:
-                case ActionType.BattleWait:
                 case ActionType.MoveCompass:
                 case ActionType.Go:
                 case ActionType.Forward:
                 case ActionType.Back:
-                case ActionType.Look:
-                case ActionType.Map:
-                case ActionType.UseItem:
-                case ActionType.Status:
-                case ActionType.Score:
-                case ActionType.Hp:
-                case ActionType.Inventory:
-                case ActionType.Say:
-                case ActionType.Tell:
-                case ActionType.Reply:
-                case ActionType.Chat:
-                case ActionType.Emote:
-                case ActionType.Who:
-                case ActionType.Help:
-                case ActionType.Alias:
-                case ActionType.History:
-                case ActionType.SetLang:
-                case ActionType.SetAuto:
-                case ActionType.SetManual:
-                case ActionType.SetAi:
+                case ActionType.EnterDungeon:
+                case ActionType.LeaveDungeon:
+                case ActionType.Rest:
                 case ActionType.Quit:
                     return true;
                 default:
@@ -680,7 +716,7 @@ namespace Game.Core
             }
         }
 
-        private static BattleSnapshot ToBattleSnapshot(BattleState battle)
+        private BattleSnapshot ToBattleSnapshot(BattleState battle)
         {
             var snap = new BattleSnapshot
             {
@@ -702,7 +738,7 @@ namespace Game.Core
                     Y = u.Y,
                     Hp = u.Hp,
                     MaxHp = u.MaxHp,
-                    Acted = u.HasActed,
+                    Acted = _clock.NowMs < u.NextAttackMs,
                     Owner = u.OwnerPlayerName
                 });
             }

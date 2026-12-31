@@ -74,7 +74,8 @@ namespace Game.Core
         ShopList,
         Alias,
         History,
-        Go
+        Go,
+        Flee
     }
 
     public enum AreaKind
@@ -111,7 +112,8 @@ namespace Game.Core
     {
         Player = 0,
         Enemy = 1,
-        Ended = 2
+        Ended = 2,
+        Fighting = 3
     }
 
     public enum BattleSide

@@ -106,10 +106,10 @@ public class TargetResolverTests
         world.ExecuteText("hero", "enter");
         world.ExecuteText("hero", "E");
         var fight = world.ExecuteText("hero", "E");
-        Assert.Contains(fight.Messages, m => m.Text.Contains("fight begins") || m.Text.Contains("Tactics"));
+        Assert.Contains(fight.Messages, m => m.Text.Contains("fight begins") || m.Text.Contains("[Combat]"));
 
-        world.ExecuteText("hero", "MOVE 2 1");
         var hit = world.ExecuteText("hero", "KILL G");
         Assert.DoesNotContain(hit.Messages, m => m.Text.Contains("No match"));
+        Assert.Contains(hit.Messages, m => m.Text.Contains("engages") || m.Text.Contains("[Combat]"));
     }
 }

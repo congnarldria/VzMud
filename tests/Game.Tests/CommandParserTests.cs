@@ -83,6 +83,8 @@ public class CommandParserTests
         Assert.Equal(ActionType.Say, CommandParser.Parse("'hello").Type);
         Assert.Equal("hello", CommandParser.Parse("'hello").Argument);
         Assert.Equal(ActionType.MoveCompass, CommandParser.Parse("go west").Type);
+        Assert.Equal(ActionType.Flee, CommandParser.Parse("FLEE").Type);
+        Assert.Equal(ActionType.Flee, CommandParser.Parse("escape").Type);
     }
 
     [Fact]
