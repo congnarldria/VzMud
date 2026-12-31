@@ -11,75 +11,162 @@ namespace Game.Core
         {
             if (player.Character.Area != AreaKind.Dungeon)
             {
-                result.Add(player.Name, "城鎮沒有地城小地圖。進入地城後再輸入「地圖」。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.mapTown"));
                 return;
             }
 
             Reveal(player);
-            result.Add(player.Name, TextRenderer.MiniMap(Map, player, _players.Values));
+            result.Add(player.Name, TextRenderer.MiniMap(Map, player, _players.Values, Lang(player)));
         }
 
         private void HandleSay(CommandResult result, PlayerState player, string text)
         {
             if (string.IsNullOrWhiteSpace(text))
             {
-                result.Add(player.Name, "要說什麼？");
+                result.Add(player.Name, Loc.T(Lang(player), "error.sayWhat"));
                 return;
             }
 
-            var line = player.Name + "：「" + text.Trim() + "」";
-            result.Add(player.Name, line);
-            result.Add(player.Name, line, player.PartyId != null ? MessageScope.Party : MessageScope.OthersOnTile);
+            foreach (var other in OnlinePlayers())
+            {
+                if (!SamePlace(other, player))
+                {
+                    continue;
+                }
+
+                result.Add(other.Name, Loc.F(Lang(other), "ok.say", player.Name, text.Trim()));
+            }
+        }
+
+        private void HandleGo(CommandResult result, PlayerState player, ActionCommand command)
+        {
+            var token = (command.DirToken ?? "").ToLowerInvariant();
+            if (token == "u" || token == "d")
+            {
+                HandleVertical(result, player, token == "u");
+                return;
+            }
+
+            if (command.Compass.HasValue)
+            {
+                HandleMove(result, player, command.Compass.Value, true);
+                return;
+            }
+
+            HandleDelta(result, player, command.Dx, command.Dy, token);
+        }
+
+        private void HandleVertical(CommandResult result, PlayerState player, bool up)
+        {
+            if (player.BattleId != null)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.battleMoveHint"));
+                result.Ok = false;
+                return;
+            }
+
+            if (up && player.Character.Area == AreaKind.Dungeon)
+            {
+                var tile = Map[player.Character.X, player.Character.Y];
+                if (tile.Kind == TileKind.Start || tile.Kind == TileKind.Exit)
+                {
+                    LeaveDungeon(result, player);
+                    return;
+                }
+            }
+
+            if (!up && player.Character.Area == AreaKind.Town &&
+                (player.Character.TownRoom == TownRoom.DungeonGate || player.Character.TownRoom == TownRoom.Square))
+            {
+                EnterDungeon(result, player);
+                return;
+            }
+
+            result.Add(player.Name, Loc.T(Lang(player), "error.noVertical"));
+            result.Ok = false;
         }
 
         private void HandleMove(CommandResult result, PlayerState player, Direction direction, bool updateFacing)
         {
+            int dx, dy;
+            Directions.Offset(direction, out dx, out dy);
+            HandleDelta(result, player, dx, dy, Directions.ToGlyph(direction).ToLowerInvariant(), updateFacing, direction);
+        }
+
+        private void HandleDelta(CommandResult result, PlayerState player, int dx, int dy, string dirToken)
+        {
+            Direction facing = player.Character.Facing;
+            var updateFacing = false;
+            if (dx == 0 && dy == -1) { facing = Direction.North; updateFacing = true; }
+            else if (dx == 0 && dy == 1) { facing = Direction.South; updateFacing = true; }
+            else if (dx == 1 && dy == 0) { facing = Direction.East; updateFacing = true; }
+            else if (dx == -1 && dy == 0) { facing = Direction.West; updateFacing = true; }
+            HandleDelta(result, player, dx, dy, dirToken, updateFacing, facing);
+        }
+
+        private void HandleDelta(
+            CommandResult result,
+            PlayerState player,
+            int dx,
+            int dy,
+            string dirToken,
+            bool updateFacing,
+            Direction facing)
+        {
             if (player.BattleId != null)
             {
-                result.Add(player.Name, "戰鬥中請用戰棋指令移動。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.battleMoveHint"));
                 return;
             }
 
             if (!CanLeadExploration(player) && player.PartyId != null)
             {
-                result.Add(player.Name, "隊伍移動由隊長決定。你目前是隊員。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.notLeaderMove"));
                 result.Ok = false;
                 return;
             }
 
             if (player.Character.Area == AreaKind.Town)
             {
-                MoveTown(result, player, direction);
+                if (Math.Abs(dx) + Math.Abs(dy) != 1)
+                {
+                    result.Add(player.Name, Loc.T(Lang(player), "error.noTownExit"));
+                    result.Ok = false;
+                    return;
+                }
+
+                MoveTown(result, player, facing);
                 return;
             }
 
             var members = PartyMembers(player).Where(p => p.Online).ToList();
-            int dx, dy;
-            Directions.Offset(direction, out dx, out dy);
             var nx = player.Character.X + dx;
             var ny = player.Character.Y + dy;
             if (!Map.Walkable(nx, ny))
             {
-                result.Add(player.Name, "那邊是牆，無法前進。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.wall"));
                 result.Ok = false;
                 return;
             }
 
             var destCount = CountOnTile(nx, ny);
-            if (destCount + members.Count > DungeonMap.MaxOccupantsPerTile)
+            var staying = members.Count(m => m.Character.X == nx && m.Character.Y == ny);
+            if (destCount - staying + members.Count > DungeonMap.MaxOccupantsPerTile)
             {
-                result.Add(player.Name, "那一格已有太多冒險者（每格最多 " + DungeonMap.MaxOccupantsPerTile + " 人）。");
+                result.Add(player.Name, Loc.F(Lang(player), "error.tileFull", DungeonMap.MaxOccupantsPerTile));
                 result.Ok = false;
                 return;
             }
 
+            var fromX = player.Character.X;
+            var fromY = player.Character.Y;
             foreach (var m in members)
             {
                 m.Character.X = nx;
                 m.Character.Y = ny;
                 if (updateFacing)
                 {
-                    m.Character.Facing = direction;
+                    m.Character.Facing = facing;
                 }
 
                 Reveal(m);
@@ -94,11 +181,14 @@ namespace Game.Core
                 }
             }
 
+            var dirName = string.IsNullOrEmpty(dirToken) ? facing.ToString().ToLowerInvariant() : dirToken;
             foreach (var m in members)
             {
-                result.Add(m.Name, "隊伍向" + Directions.ToChinese(direction) + "移動。");
+                result.Add(m.Name, Loc.F(Lang(m), "ok.moved", dirName));
                 AppendLook(result, m);
             }
+
+            MoveFollowers(result, members, fromX, fromY, nx, ny);
 
             if (tile.HasMonsters)
             {
@@ -110,7 +200,7 @@ namespace Game.Core
         {
             if (!CanLeadExploration(player) && player.PartyId != null)
             {
-                result.Add(player.Name, "面向由隊長調整。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.notLeaderTurn"));
                 result.Ok = false;
                 return;
             }
@@ -118,7 +208,7 @@ namespace Game.Core
             foreach (var m in PartyMembers(player))
             {
                 m.Character.Facing = facing;
-                result.Add(m.Name, "你轉向" + Directions.ToChinese(facing) + "。");
+                result.Add(m.Name, Loc.F(Lang(m), "ok.turned", Loc.DirectionName(Lang(m), facing)));
             }
         }
 
@@ -148,7 +238,7 @@ namespace Game.Core
 
             if (!moved)
             {
-                result.Add(player.Name, "這個方向沒有出路。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.noTownExit"));
                 result.Ok = false;
                 return;
             }
@@ -158,29 +248,31 @@ namespace Game.Core
             {
                 m.Character.TownRoom = next;
                 m.Character.Facing = direction;
-                result.Add(m.Name, "你們來到" + TownName(next) + "。");
+                result.Add(m.Name, Loc.F(Lang(m), "ok.arrived", TownName(m, next)));
                 AppendLook(result, m);
             }
+
+            MoveTownFollowers(result, members, next);
         }
 
         private void EnterDungeon(CommandResult result, PlayerState player)
         {
             if (player.Character.Area == AreaKind.Dungeon)
             {
-                result.Add(player.Name, "你已經在地城裡。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.alreadyDungeon"));
                 return;
             }
 
             if (player.Character.TownRoom != TownRoom.DungeonGate && player.Character.TownRoom != TownRoom.Square)
             {
-                result.Add(player.Name, "請先到廣場或地城入口，再輸入「進入地城」。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.needGate"));
                 result.Ok = false;
                 return;
             }
 
             if (!CanLeadExploration(player) && player.PartyId != null)
             {
-                result.Add(player.Name, "請由隊長帶隊進入地城。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.notLeaderEnter"));
                 result.Ok = false;
                 return;
             }
@@ -188,7 +280,7 @@ namespace Game.Core
             var members = PartyMembers(player).Where(p => p.Online).ToList();
             if (CountOnTile(Map.StartX, Map.StartY) + members.Count > DungeonMap.MaxOccupantsPerTile)
             {
-                result.Add(player.Name, "入口太擠了，稍後再進去。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.gateCrowded"));
                 result.Ok = false;
                 return;
             }
@@ -204,7 +296,7 @@ namespace Game.Core
 
             foreach (var m in members)
             {
-                result.Add(m.Name, "你們踏入陰暗的地城。");
+                result.Add(m.Name, Loc.T(Lang(m), "ok.enterDungeon"));
                 AppendLook(result, m);
             }
         }
@@ -213,21 +305,21 @@ namespace Game.Core
         {
             if (player.Character.Area != AreaKind.Dungeon)
             {
-                result.Add(player.Name, "你已經在城鎮。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.alreadyTown"));
                 return;
             }
 
             var tile = Map[player.Character.X, player.Character.Y];
             if (tile.Kind != TileKind.Start && tile.Kind != TileKind.Exit)
             {
-                result.Add(player.Name, "只有入口或深處石門可以回城。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.leaveOnlyExit"));
                 result.Ok = false;
                 return;
             }
 
             if (!CanLeadExploration(player) && player.PartyId != null)
             {
-                result.Add(player.Name, "請由隊長帶隊回城。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.notLeaderLeave"));
                 result.Ok = false;
                 return;
             }
@@ -236,7 +328,7 @@ namespace Game.Core
             {
                 m.Character.Area = AreaKind.Town;
                 m.Character.TownRoom = TownRoom.DungeonGate;
-                result.Add(m.Name, "你們回到地城入口。");
+                result.Add(m.Name, Loc.T(Lang(m), "ok.leaveDungeon"));
                 AppendLook(result, m);
             }
         }
@@ -245,14 +337,14 @@ namespace Game.Core
         {
             if (player.Character.Area != AreaKind.Dungeon)
             {
-                result.Add(player.Name, "這裡沒有寶箱。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.noChestHere"));
                 return;
             }
 
             var tile = Map[player.Character.X, player.Character.Y];
             if (tile.Kind != TileKind.Chest || tile.ChestOpened)
             {
-                result.Add(player.Name, "這裡沒有可打開的寶箱。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.noChest"));
                 result.Ok = false;
                 return;
             }
@@ -261,97 +353,114 @@ namespace Game.Core
             var gold = 8 + _rng.Next(10) + tile.Depth * 3;
             tile.GroundGold += gold;
             tile.GroundItems.Add(LootGenerator.RollDrop(_rng, tile.Depth));
-            result.Add(player.Name, "寶箱打開了，地上出現金幣與物品。輸入「撿起」。", MessageScope.Tile);
+            result.Add(player.Name, Loc.T(Lang(player), "ok.chest"), MessageScope.Tile);
         }
 
         private void Pickup(CommandResult result, PlayerState player, string argument)
         {
-            if (player.Character.Area != AreaKind.Dungeon)
+            List<Item> ground;
+            int gold;
+            if (!TryGround(player, out ground, out gold))
             {
-                result.Add(player.Name, "這裡沒有可撿的東西。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.nothingPickup"));
                 return;
             }
 
-            var tile = Map[player.Character.X, player.Character.Y];
-            if (tile.GroundItems.Count == 0 && tile.GroundGold <= 0)
+            if (ground.Count == 0 && gold <= 0)
             {
-                result.Add(player.Name, "地上什麼都沒有。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.nothingGround"));
                 result.Ok = false;
                 return;
             }
 
-            if (tile.GroundGold > 0)
+            var wantAll = string.IsNullOrWhiteSpace(argument) ||
+                          string.Equals(argument.Trim(), "all", StringComparison.OrdinalIgnoreCase) ||
+                          argument.Trim() == "全部";
+
+            if (gold > 0 && (wantAll || string.Equals(argument.Trim(), "gold", StringComparison.OrdinalIgnoreCase) ||
+                             argument.Contains("金")))
             {
-                player.Character.Gold += tile.GroundGold;
-                result.Add(player.Name, "你撿起 " + tile.GroundGold + " 金幣。");
-                tile.GroundGold = 0;
+                player.Character.Gold += gold;
+                result.Add(player.Name, Loc.F(Lang(player), "ok.gold", gold));
+                SetGroundGold(player, 0);
+                gold = 0;
             }
 
-            if (!string.IsNullOrWhiteSpace(argument))
+            if (!wantAll)
             {
-                var item = tile.GroundItems.FirstOrDefault(i =>
-                    i.Name.IndexOf(argument, StringComparison.OrdinalIgnoreCase) >= 0);
-                if (item == null)
+                var match = TargetResolver.Resolve(ground, TargetResolver.ItemIds, argument, Lang(player));
+                if (!match.Success)
                 {
-                    result.Add(player.Name, "地上沒有那樣東西。");
+                    result.Add(player.Name, match.Error);
+                    result.Ok = false;
                     return;
                 }
 
-                tile.GroundItems.Remove(item);
+                var item = match.Value!;
+                ground.Remove(item);
                 LootGenerator.ClampToDepth(item);
                 player.Character.Inventory.Add(item);
-                result.Add(player.Name, "你撿起了 " + item.Describe() + "。");
+                result.Add(player.Name, Loc.F(Lang(player), "ok.item", item.Describe(Lang(player))));
                 return;
             }
 
-            foreach (var item in tile.GroundItems.ToList())
+            foreach (var item in ground.ToList())
             {
                 LootGenerator.ClampToDepth(item);
                 player.Character.Inventory.Add(item);
-                result.Add(player.Name, "你撿起了 " + item.Describe() + "。");
+                result.Add(player.Name, Loc.F(Lang(player), "ok.item", item.Describe(Lang(player))));
             }
 
-            tile.GroundItems.Clear();
+            ground.Clear();
         }
 
         private void Equip(CommandResult result, PlayerState player, string argument)
         {
-            var item = FindInventory(player.Character, argument);
-            if (item == null)
+            var match = TargetResolver.Resolve(player.Character.Inventory, TargetResolver.ItemIds, argument, Lang(player));
+            if (!match.Success)
             {
-                result.Add(player.Name, "背包裡沒有這件裝備。");
+                result.Add(player.Name, string.IsNullOrWhiteSpace(argument) ? Loc.T(Lang(player), "error.noEquip") : match.Error);
                 result.Ok = false;
                 return;
             }
 
+            var item = match.Value!;
             LootGenerator.ClampToDepth(item);
             if (item.Kind == ItemKind.Weapon)
             {
                 player.Character.Weapon = item;
-                result.Add(player.Name, "你裝備了 " + item.Name + "。");
+                result.Add(player.Name, Loc.F(Lang(player), "ok.wield", item.Name));
             }
             else if (item.Kind == ItemKind.Armor)
             {
                 player.Character.Armor = item;
-                result.Add(player.Name, "你裝備了 " + item.Name + "。");
+                result.Add(player.Name, Loc.F(Lang(player), "ok.wear", item.Name));
             }
             else
             {
-                result.Add(player.Name, "這不是可裝備的物品。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.notEquip"));
                 result.Ok = false;
             }
         }
 
         private void UseItem(CommandResult result, PlayerState player, string argument)
         {
-            var item = FindInventory(player.Character, string.IsNullOrWhiteSpace(argument) ? "藥水" : argument);
-            if (item == null || item.Kind != ItemKind.Potion)
+            var query = string.IsNullOrWhiteSpace(argument) ? "potion" : argument;
+            if (query.Contains("藥水") || query.Contains("药水"))
             {
-                result.Add(player.Name, "沒有可用的藥水。");
+                query = "potion";
+            }
+
+            var potions = player.Character.Inventory.Where(i => i.Kind == ItemKind.Potion).ToList();
+            var match = TargetResolver.Resolve(potions.Count > 0 ? potions : player.Character.Inventory, TargetResolver.ItemIds, query, Lang(player));
+            if (!match.Success || match.Value == null || match.Value.Kind != ItemKind.Potion)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.noPotion"));
                 result.Ok = false;
                 return;
             }
 
+            var item = match.Value;
             player.Character.Inventory.Remove(item);
             var before = player.Character.Hp;
             player.Character.Hp = Math.Min(player.Character.MaxHp, player.Character.Hp + item.HealAmount);
@@ -364,34 +473,47 @@ namespace Game.Core
                 }
             }
 
-            result.Add(player.Name, "你喝下" + item.Name + "，HP " + before + " → " + player.Character.Hp + "。");
+            result.Add(player.Name, Loc.F(Lang(player), "ok.potion", item.Name, before, player.Character.Hp));
         }
 
         private void Rest(CommandResult result, PlayerState player)
         {
             if (player.Character.Area != AreaKind.Town || player.Character.TownRoom != TownRoom.Tavern)
             {
-                result.Add(player.Name, "只有酒館可以休息。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.restTavern"));
                 result.Ok = false;
                 return;
             }
 
             player.Character.Hp = player.Character.MaxHp;
-            result.Add(player.Name, "你在酒館休息，HP 完全回復。");
+            result.Add(player.Name, Loc.T(Lang(player), "ok.rest"));
         }
 
-        private void BuyPotion(CommandResult result, PlayerState player)
+        private void Buy(CommandResult result, PlayerState player, string argument)
         {
             if (player.Character.Area != AreaKind.Town || player.Character.TownRoom != TownRoom.Tavern)
             {
-                result.Add(player.Name, "只有酒館出售藥水。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.shopTavern"));
                 result.Ok = false;
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(argument) &&
+                !string.Equals(argument.Trim(), "藥水", StringComparison.OrdinalIgnoreCase))
+            {
+                var goods = new List<Item> { LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth)) };
+                var match = TargetResolver.Resolve(goods, TargetResolver.ItemIds, argument, Lang(player));
+                if (!match.Success)
+                {
+                    result.Add(player.Name, Loc.T(Lang(player), "error.noSuchGood"));
+                    result.Ok = false;
+                    return;
+                }
+            }
+
             if (player.Character.Gold < PotionPrice)
             {
-                result.Add(player.Name, "金幣不足（需要 " + PotionPrice + "）。");
+                result.Add(player.Name, Loc.F(Lang(player), "error.noGold", PotionPrice));
                 result.Ok = false;
                 return;
             }
@@ -399,7 +521,7 @@ namespace Game.Core
             player.Character.Gold -= PotionPrice;
             var potion = LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth));
             player.Character.Inventory.Add(potion);
-            result.Add(player.Name, "你買下 " + potion.Describe() + "，剩餘金幣 " + player.Character.Gold + "。");
+            result.Add(player.Name, Loc.F(Lang(player), "ok.bought", potion.Describe(Lang(player)), player.Character.Gold));
         }
 
         private void SetMode(CommandResult result, PlayerState player, ControlMode mode)
@@ -407,10 +529,21 @@ namespace Game.Core
             player.Character.Mode = mode;
             if (mode == ControlMode.AiByok && AiProvider == null)
             {
-                result.Add(player.Name, "尚未設定可用的 AI 金鑰，軍師模式會在決策時自動改用本地掛機。");
+                result.Add(player.Name, Loc.T(Lang(player), "ok.aiFallbackHint"));
             }
 
-            result.Add(player.Name, "操作模式改為 " + TextRenderer.ModeName(mode) + "。");
+            result.Add(player.Name, Loc.F(Lang(player), "ok.mode", TextRenderer.ModeName(mode, Lang(player))));
+        }
+
+        private void HandleLook(CommandResult result, PlayerState player, string argument)
+        {
+            if (string.IsNullOrWhiteSpace(argument))
+            {
+                AppendLook(result, player);
+                return;
+            }
+
+            result.Add(player.Name, DescribeTarget(player, argument));
         }
 
         private void AppendLook(CommandResult result, PlayerState player)
@@ -421,66 +554,179 @@ namespace Game.Core
         private string DescribePlace(PlayerState player)
         {
             var c = player.Character;
+            var lang = Lang(player);
             var sb = new StringBuilder();
             if (player.BattleId != null && _battles.ContainsKey(player.BattleId))
             {
-                sb.AppendLine(BattleEngine.Render(_battles[player.BattleId]));
-                sb.Append("輸入：移動 x y、攻擊 <目標>、待機、使用 藥水");
+                sb.AppendLine(BattleEngine.Render(_battles[player.BattleId], lang));
+                sb.Append(Loc.T(lang, "look.battleHint"));
                 return sb.ToString();
             }
 
             if (c.Area == AreaKind.Town)
             {
-                sb.AppendLine("【" + TownName(c.TownRoom) + "】");
-                sb.AppendLine(TownDescription(c.TownRoom));
-                sb.AppendLine("出口：" + TownExits(c.TownRoom));
+                sb.AppendLine(Loc.F(lang, "look.town", TownName(player, c.TownRoom), TownDescription(player, c.TownRoom), TownExits(player, c.TownRoom)));
                 var people = PeopleHere(player);
                 if (people.Count > 0)
                 {
-                    sb.AppendLine("在場：" + string.Join("、", people));
+                    sb.AppendLine(Loc.F(lang, "look.people", string.Join(", ", people)));
                 }
 
+                AppendGround(sb, player);
                 return sb.ToString().TrimEnd();
             }
 
             Reveal(player);
             var tile = Map[c.X, c.Y];
-            sb.AppendLine("【地城 (" + c.X + "," + c.Y + ") 深度" + tile.Depth + "】面向" + Directions.ToChinese(c.Facing));
-            sb.AppendLine(tile.Description);
-            var exits = Map.Exits(c.X, c.Y).Select(Directions.ToChinese);
-            sb.AppendLine("出口：" + string.Join("、", exits));
+            sb.AppendLine(Loc.F(lang, "look.dungeon", c.X, c.Y, tile.Depth, Loc.DirectionName(lang, c.Facing)));
+            sb.AppendLine(TileDescription(player, tile));
+            var exits = Map.Exits(c.X, c.Y).Select(d => Loc.DirectionName(lang, d));
+            sb.AppendLine(Loc.F(lang, "look.exits", string.Join(", ", exits)));
             if (tile.HasMonsters)
             {
-                sb.AppendLine("怪物：" + string.Join("、", tile.Monsters.Select(m => m.Name)));
+                sb.AppendLine(Loc.F(lang, "look.monsters", string.Join(", ", tile.Monsters.Select(m => Loc.MonsterName(lang, m.TemplateId)))));
             }
 
             if (tile.Kind == TileKind.Chest && !tile.ChestOpened)
             {
-                sb.AppendLine("這裡有一只寶箱。");
+                sb.AppendLine(Loc.T(lang, "look.chest"));
             }
 
-            if (tile.GroundGold > 0 || tile.GroundItems.Count > 0)
-            {
-                sb.Append("地上：");
-                if (tile.GroundGold > 0) sb.Append(tile.GroundGold + " 金幣 ");
-                foreach (var item in tile.GroundItems) sb.Append(item.Name + " ");
-                sb.AppendLine();
-            }
+            AppendGround(sb, player);
 
             var here = PeopleHere(player);
             if (here.Count > 0)
             {
-                sb.AppendLine("在場：" + string.Join("、", here));
+                sb.AppendLine(Loc.F(lang, "look.people", string.Join(", ", here)));
             }
 
-            sb.Append("隊伍人數 " + PartyMembers(player).Count + "／本格 " + CountOnTile(c.X, c.Y) + "/" + DungeonMap.MaxOccupantsPerTile);
+            sb.Append(Loc.F(lang, "look.party", PartyMembers(player).Count, CountOnTile(c.X, c.Y), DungeonMap.MaxOccupantsPerTile));
             return sb.ToString();
+        }
+
+        private void AppendGround(StringBuilder sb, PlayerState player)
+        {
+            List<Item> ground;
+            int gold;
+            if (!TryGround(player, out ground, out gold))
+            {
+                return;
+            }
+
+            if (gold <= 0 && ground.Count == 0)
+            {
+                return;
+            }
+
+            var bits = new List<string>();
+            if (gold > 0)
+            {
+                bits.Add(Loc.F(Lang(player), "look.gold", gold));
+            }
+
+            foreach (var item in ground)
+            {
+                bits.Add(string.IsNullOrEmpty(item.ShortId) ? item.Name : item.ShortId);
+            }
+
+            sb.AppendLine(Loc.F(Lang(player), "look.ground", string.Join(", ", bits)));
+        }
+
+        private string DescribeTarget(PlayerState player, string argument)
+        {
+            var lang = Lang(player);
+            if (player.BattleId != null && _battles.ContainsKey(player.BattleId))
+            {
+                var battle = _battles[player.BattleId];
+                var units = battle.Units.Where(u => u.Alive).ToList();
+                var unitMatch = TargetResolver.Resolve(units, TargetResolver.UnitIds, argument, lang);
+                if (unitMatch.Success && unitMatch.Value != null)
+                {
+                    var u = unitMatch.Value;
+                    return BattleEngine.Display(u, lang) + " HP " + u.Hp + "/" + u.MaxHp + " at (" + u.X + "," + u.Y + ")";
+                }
+            }
+
+            var people = OnlinePlayers().Where(p => SamePlace(p, player)).ToList();
+            var person = TargetResolver.Resolve(people, TargetResolver.PlayerIds, argument, lang);
+            if (person.Success && person.Value != null)
+            {
+                var t = person.Value;
+                return t.Name + "  HP " + t.Character.Hp + "/" + t.Character.MaxHp;
+            }
+
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                var tile = Map[player.Character.X, player.Character.Y];
+                var monster = TargetResolver.Resolve(tile.Monsters, TargetResolver.MonsterIds, argument, lang);
+                if (monster.Success && monster.Value != null)
+                {
+                    return Loc.MonsterName(lang, monster.Value.TemplateId) + "  HP " + monster.Value.Hp + "/" + monster.Value.MaxHp;
+                }
+            }
+
+            List<Item> ground;
+            int gold;
+            if (TryGround(player, out ground, out gold))
+            {
+                var loot = TargetResolver.Resolve(ground, TargetResolver.ItemIds, argument, lang);
+                if (loot.Success && loot.Value != null)
+                {
+                    return loot.Value.Describe(lang);
+                }
+            }
+
+            var inv = TargetResolver.Resolve(player.Character.Inventory, TargetResolver.ItemIds, argument, lang);
+            if (inv.Success && inv.Value != null)
+            {
+                return inv.Value.Describe(lang);
+            }
+
+            if (person.MatchCount == 0 && !string.IsNullOrEmpty(person.Error) && person.Error.Contains(argument.Trim().Split(' ')[0]))
+            {
+                // Fall through to a generic miss if nothing matched.
+            }
+
+            string prefix;
+            int index;
+            TargetResolver.ParseArgument(argument, out prefix, out index);
+            if (index != 1 || person.MatchCount > 0)
+            {
+                return person.Error;
+            }
+
+            return Loc.F(lang, "error.noMatch", argument.Trim());
+        }
+
+        private string TileDescription(PlayerState player, DungeonTile tile)
+        {
+            var lang = Lang(player);
+            string text;
+            switch (tile.Kind)
+            {
+                case TileKind.Start: text = Loc.T(lang, "tile.start"); break;
+                case TileKind.Exit: text = Loc.T(lang, "tile.exit"); break;
+                case TileKind.Chest: text = Loc.T(lang, "tile.chest"); break;
+                case TileKind.Wall: text = Loc.T(lang, "tile.wall"); break;
+                default:
+                    if (tile.Depth <= 1) text = Loc.F(lang, "tile.floor1", tile.X, tile.Y);
+                    else if (tile.Depth == 2) text = Loc.F(lang, "tile.floor2", tile.X, tile.Y);
+                    else text = Loc.F(lang, "tile.floor3", tile.X, tile.Y);
+                    break;
+            }
+
+            if (tile.HasMonsters)
+            {
+                text += Loc.T(lang, "tile.monsters");
+            }
+
+            return text;
         }
 
         private List<string> PeopleHere(PlayerState player)
         {
             return _players.Values
-                .Where(p => p.Online && p.Name != player.Name && SamePlace(p, player))
+                .Where(p => p.Online && !string.Equals(p.Name, player.Name, StringComparison.OrdinalIgnoreCase) && SamePlace(p, player))
                 .Select(p => p.Name)
                 .ToList();
         }
@@ -527,52 +773,65 @@ namespace Game.Core
             }
         }
 
-        private static Item? FindInventory(Character c, string argument)
+        private bool TryGround(PlayerState player, out List<Item> items, out int gold)
         {
-            if (string.IsNullOrWhiteSpace(argument))
+            items = new List<Item>();
+            gold = 0;
+            if (player.Character.Area == AreaKind.Dungeon)
             {
-                return c.Inventory.FirstOrDefault();
+                var tile = Map[player.Character.X, player.Character.Y];
+                items = tile.GroundItems;
+                gold = tile.GroundGold;
+                return true;
             }
 
-            return c.Inventory.FirstOrDefault(i =>
-                i.Name.IndexOf(argument, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                (argument.Contains("藥水") && i.Kind == ItemKind.Potion));
+            items = _townGround[player.Character.TownRoom];
+            gold = _townGold[player.Character.TownRoom];
+            return true;
         }
 
-        private static string TownName(TownRoom room)
+        private void SetGroundGold(PlayerState player, int gold)
         {
-            switch (room)
+            if (player.Character.Area == AreaKind.Dungeon)
             {
-                case TownRoom.Tavern: return "酒館";
-                case TownRoom.DungeonGate: return "地城入口";
-                case TownRoom.Arena: return "競技場";
-                default: return "城鎮廣場";
+                Map[player.Character.X, player.Character.Y].GroundGold = gold;
             }
-        }
-
-        private static string TownDescription(TownRoom room)
-        {
-            switch (room)
+            else
             {
-                case TownRoom.Tavern:
-                    return "爐火溫暖。老闆擦著杯子，牆上貼著懸賞。可「休息」或「購買 藥水」。";
-                case TownRoom.DungeonGate:
-                    return "巨大的石門通往地下。輸入「進入地城」開始探索。";
-                case TownRoom.Arena:
-                    return "沙地上留著舊日劍痕。輸入「挑戰 <名字>」與其他隊伍用同一套戰棋對決。";
-                default:
-                    return "冒險者來往的廣場。北面是酒館，東面是地城入口，南面是競技場。";
+                _townGold[player.Character.TownRoom] = gold;
             }
         }
 
-        private static string TownExits(TownRoom room)
+        private static string TownName(PlayerState player, TownRoom room)
         {
             switch (room)
             {
-                case TownRoom.Tavern: return "南（廣場）";
-                case TownRoom.DungeonGate: return "西（廣場）";
-                case TownRoom.Arena: return "北（廣場）";
-                default: return "北（酒館）、東（地城入口）、南（競技場）";
+                case TownRoom.Tavern: return Loc.T(Lang(player), "town.tavern");
+                case TownRoom.DungeonGate: return Loc.T(Lang(player), "town.gate");
+                case TownRoom.Arena: return Loc.T(Lang(player), "town.arena");
+                default: return Loc.T(Lang(player), "town.square");
+            }
+        }
+
+        private static string TownDescription(PlayerState player, TownRoom room)
+        {
+            switch (room)
+            {
+                case TownRoom.Tavern: return Loc.T(Lang(player), "town.tavern.desc");
+                case TownRoom.DungeonGate: return Loc.T(Lang(player), "town.gate.desc");
+                case TownRoom.Arena: return Loc.T(Lang(player), "town.arena.desc");
+                default: return Loc.T(Lang(player), "town.square.desc");
+            }
+        }
+
+        private static string TownExits(PlayerState player, TownRoom room)
+        {
+            switch (room)
+            {
+                case TownRoom.Tavern: return Loc.T(Lang(player), "town.tavern.exits");
+                case TownRoom.DungeonGate: return Loc.T(Lang(player), "town.gate.exits");
+                case TownRoom.Arena: return Loc.T(Lang(player), "town.arena.exits");
+                default: return Loc.T(Lang(player), "town.square.exits");
             }
         }
     }

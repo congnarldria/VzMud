@@ -14,17 +14,38 @@ public class BattleAndLootTests
         var foe = battle.Units.First(u => u.IsMonster);
 
         var far = BattleEngine.TryAttack(battle, unit, foe);
-        Assert.Contains("範圍", far);
+        Assert.Contains("range", far);
 
         var tooFar = BattleEngine.TryMove(battle, unit, 5, 0);
-        Assert.Contains("超出", tooFar);
+        Assert.Contains("Out of move range", tooFar);
 
         var moved = BattleEngine.TryMove(battle, unit, 2, 1);
-        Assert.Contains("移動", moved);
+        Assert.Contains("moves", moved);
         Assert.Equal(2, unit.X);
 
         var again = BattleEngine.TryMove(battle, unit, 3, 1);
-        Assert.Contains("已經移動", again);
+        Assert.Contains("already moved", again);
+    }
+
+    [Fact]
+    public void Battle_targets_accept_prefix_and_index()
+    {
+        var a = Character.CreateNew("Ann");
+        var battle = BattleEngine.CreatePartyVsMonsters(
+            new[] { a },
+            new[] { MonsterCatalog.Goblin(1), MonsterCatalog.Goblin(1) },
+            3, 1, 1);
+        var unit = battle.FindUnit("Ann")!;
+        string error;
+        var first = BattleEngine.FindTarget(battle, unit, "g", null, null, "en", out error);
+        var second = BattleEngine.FindTarget(battle, unit, "GOBLIN 2", null, null, "en", out error);
+        Assert.NotNull(first);
+        Assert.NotNull(second);
+        Assert.NotEqual(first!.Id, second!.Id);
+
+        var missing = BattleEngine.FindTarget(battle, unit, "g 3", null, null, "en", out error);
+        Assert.Null(missing);
+        Assert.Contains("g 3", error);
     }
 
     [Fact]
@@ -38,7 +59,7 @@ public class BattleAndLootTests
         world.ExecuteText("甲", "進入地城");
         world.ExecuteText("甲", "東");
         var encounter = world.ExecuteText("甲", "東");
-        Assert.Contains(encounter.Messages, m => m.Text.Contains("遭遇戰"));
+        Assert.Contains(encounter.Messages, m => m.Text.Contains("fight begins") || m.Text.Contains("Tactics"));
 
         world.ExecuteText("甲", "自動");
         world.ExecuteText("乙", "自動");
@@ -46,7 +67,7 @@ public class BattleAndLootTests
         for (var i = 0; i < 40; i++)
         {
             var tick = world.TickAuto();
-            if (tick.Messages.Any(m => m.Text.Contains("戰鬥勝利")))
+            if (tick.Messages.Any(m => m.Text.Contains("Victory")))
             {
                 won = true;
                 break;
@@ -56,7 +77,7 @@ public class BattleAndLootTests
         Assert.True(won);
         Assert.Null(world.GetPlayer("甲")!.BattleId);
         var loot = world.ExecuteText("甲", "撿起");
-        Assert.Contains(loot.Messages, m => m.Text.Contains("撿起"));
+        Assert.Contains(loot.Messages, m => m.Text.Contains("pick up") || m.Text.Contains("gold"));
         Assert.True(world.GetPlayer("甲")!.Character.Gold > 30 || world.GetPlayer("甲")!.Character.Inventory.Count > 3);
     }
 

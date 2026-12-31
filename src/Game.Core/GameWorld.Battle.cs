@@ -14,8 +14,8 @@ namespace Game.Core
             foreach (var m in members)
             {
                 m.BattleId = battle.Id;
-                result.Add(m.Name, "遭遇戰開始！怪物擋住去路。");
-                result.Add(m.Name, BattleEngine.Render(battle));
+                result.Add(m.Name, Loc.T(Lang(m), "ok.encounter"));
+                result.Add(m.Name, BattleEngine.Render(battle, Lang(m)));
             }
         }
 
@@ -23,43 +23,44 @@ namespace Game.Core
         {
             if (player.Character.Area != AreaKind.Town || player.Character.TownRoom != TownRoom.Arena)
             {
-                result.Add(player.Name, "請先到競技場再挑戰。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.needArena"));
                 result.Ok = false;
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(targetName))
             {
-                result.Add(player.Name, "挑戰誰？");
+                result.Add(player.Name, Loc.T(Lang(player), "error.challengeWho"));
                 result.Ok = false;
                 return;
             }
 
-            var target = Find(targetName.Trim());
-            if (target == null || !target.Online)
+            var match = TargetResolver.Resolve(OnlinePlayers(), TargetResolver.PlayerIds, targetName, Lang(player));
+            if (!match.Success || match.Value == null)
             {
-                result.Add(player.Name, "對方不在線上。");
+                result.Add(player.Name, match.Error);
                 result.Ok = false;
                 return;
             }
 
+            var target = match.Value;
             if (target.Character.Area != AreaKind.Town || target.Character.TownRoom != TownRoom.Arena)
             {
-                result.Add(player.Name, "對方不在競技場。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.targetNotArena"));
                 result.Ok = false;
                 return;
             }
 
             if (player.BattleId != null || target.BattleId != null)
             {
-                result.Add(player.Name, "有人正在戰鬥中。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.someoneFighting"));
                 result.Ok = false;
                 return;
             }
 
             if (player.PartyId != null && player.PartyId == target.PartyId)
             {
-                result.Add(player.Name, "不能挑戰自己的隊友。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.challengeAlly"));
                 result.Ok = false;
                 return;
             }
@@ -71,8 +72,8 @@ namespace Game.Core
             foreach (var p in PartyMembers(player).Concat(PartyMembers(target)).Where(p => p.Online).Distinct())
             {
                 p.BattleId = battle.Id;
-                result.Add(p.Name, "競技場開戰！" + player.Name + " 對上 " + target.Name + "。");
-                result.Add(p.Name, BattleEngine.Render(battle));
+                result.Add(p.Name, Loc.F(Lang(p), "ok.arenaStart", player.Name, target.Name));
+                result.Add(p.Name, BattleEngine.Render(battle, Lang(p)));
             }
         }
 
@@ -81,25 +82,37 @@ namespace Game.Core
             var battle = _battles[player.BattleId!];
             if (command.Type == ActionType.Look || command.Type == ActionType.Map)
             {
-                result.Add(player.Name, BattleEngine.Render(battle));
+                if (command.Type == ActionType.Look && !string.IsNullOrWhiteSpace(command.Argument))
+                {
+                    HandleLook(result, player, command.Argument);
+                    return;
+                }
+
+                result.Add(player.Name, BattleEngine.Render(battle, Lang(player)));
                 return;
             }
 
             if (command.Type == ActionType.Help)
             {
-                result.Add(player.Name, TextRenderer.Help());
+                result.Add(player.Name, TextRenderer.Help(Lang(player), command.Argument));
                 return;
             }
 
-            if (command.Type == ActionType.Status)
+            if (command.Type == ActionType.Status || command.Type == ActionType.Score)
             {
-                result.Add(player.Name, TextRenderer.Status(player.Character, player.Character.Mode));
+                result.Add(player.Name, TextRenderer.Status(player.Character, player.Character.Mode, Lang(player)));
+                return;
+            }
+
+            if (command.Type == ActionType.Hp)
+            {
+                result.Add(player.Name, Loc.F(Lang(player), "ok.hp", player.Character.Hp, player.Character.MaxHp));
                 return;
             }
 
             if (command.Type == ActionType.Inventory)
             {
-                result.Add(player.Name, TextRenderer.Inventory(player.Character));
+                result.Add(player.Name, TextRenderer.Inventory(player.Character, Lang(player)));
                 return;
             }
 
@@ -109,9 +122,57 @@ namespace Game.Core
                 return;
             }
 
+            if (command.Type == ActionType.Tell)
+            {
+                Tell(result, player, command.Argument);
+                return;
+            }
+
+            if (command.Type == ActionType.Reply)
+            {
+                Reply(result, player, command.Argument);
+                return;
+            }
+
+            if (command.Type == ActionType.Chat)
+            {
+                Chat(result, player, command.Argument);
+                return;
+            }
+
+            if (command.Type == ActionType.Emote)
+            {
+                Emote(result, player, command.Argument);
+                return;
+            }
+
+            if (command.Type == ActionType.Who)
+            {
+                result.Add(player.Name, Loc.F(Lang(player), "ok.who", string.Join(", ", OnlineNamesUnlocked())));
+                return;
+            }
+
+            if (command.Type == ActionType.Alias)
+            {
+                HandleAlias(result, player, command.Argument);
+                return;
+            }
+
+            if (command.Type == ActionType.History)
+            {
+                ShowHistory(result, player);
+                return;
+            }
+
+            if (command.Type == ActionType.SetLang)
+            {
+                SetLang(result, player, command.Argument);
+                return;
+            }
+
             if (command.Type == ActionType.Quit)
             {
-                result.Add(player.Name, "戰鬥中離線將視為倒下。");
+                result.Add(player.Name, Loc.T(Lang(player), "ok.battleQuit"));
                 result.Disconnect = true;
                 return;
             }
@@ -136,7 +197,7 @@ namespace Game.Core
 
             if (!IsActorsPhase(battle, player))
             {
-                result.Add(player.Name, "現在不是你的行動階段。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.notYourPhase"));
                 result.Ok = false;
                 return;
             }
@@ -144,7 +205,7 @@ namespace Game.Core
             var unit = battle.FindUnit(player.Name);
             if (unit == null || !unit.Alive)
             {
-                result.Add(player.Name, "你已倒下，等待戰鬥結束。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.downed"));
                 result.Ok = false;
                 return;
             }
@@ -153,14 +214,19 @@ namespace Game.Core
             if (command.Type == ActionType.BattleWait)
             {
                 BattleEngine.Wait(unit);
-                message = unit.DisplayName + " 待機。";
+                message = Loc.F(Lang(player), "ok.wait", unit.DisplayName);
             }
             else if (command.Type == ActionType.BattleMove || command.Type == ActionType.MoveCompass ||
+                     command.Type == ActionType.Go ||
                      command.Type == ActionType.Forward || command.Type == ActionType.Back)
             {
                 if (command.TargetX.HasValue && command.TargetY.HasValue)
                 {
-                    message = BattleEngine.TryMove(battle, unit, command.TargetX.Value, command.TargetY.Value);
+                    message = BattleEngine.TryMove(battle, unit, command.TargetX.Value, command.TargetY.Value, Lang(player));
+                }
+                else if (command.Type == ActionType.Go && (command.Dx != 0 || command.Dy != 0))
+                {
+                    message = BattleEngine.TryMoveDelta(battle, unit, command.Dx, command.Dy, Lang(player));
                 }
                 else
                 {
@@ -172,30 +238,36 @@ namespace Game.Core
                         dir = command.Compass.Value;
                     }
 
-                    message = BattleEngine.TryMoveStep(battle, unit, dir);
+                    message = BattleEngine.TryMoveStep(battle, unit, dir, Lang(player));
                 }
             }
             else if (command.Type == ActionType.Attack)
             {
-                var target = BattleEngine.FindTarget(battle, unit, command.Argument, command.TargetX, command.TargetY);
+                string error;
+                var target = BattleEngine.FindTarget(battle, unit, command.Argument, command.TargetX, command.TargetY, Lang(player), out error);
                 if (target == null)
                 {
-                    result.Add(player.Name, "射程內沒有可攻擊的目標。先移動靠近。");
+                    result.Add(player.Name, string.IsNullOrEmpty(error) ? Loc.T(Lang(player), "error.noTarget") : error);
                     result.Ok = false;
                     return;
                 }
 
-                message = BattleEngine.TryAttack(battle, unit, target);
+                message = BattleEngine.TryAttack(battle, unit, target, Lang(player));
             }
             else
             {
-                result.Add(player.Name, "戰鬥中無法執行這個指令。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.battleCommand"));
                 result.Ok = false;
                 return;
             }
 
             BroadcastBattle(result, battle, message);
-            BroadcastBattle(result, battle, BattleEngine.Render(battle));
+            foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames).Distinct())
+            {
+                var viewer = Find(name);
+                result.Add(name, BattleEngine.Render(battle, viewer != null ? Lang(viewer) : "en"));
+            }
+
             AfterPlayerAction(result, battle);
         }
 
@@ -234,8 +306,14 @@ namespace Game.Core
 
                 battle.TurnNumber++;
                 BattleEngine.BeginPhase(battle, BattlePhase.Player);
-                BroadcastBattle(result, battle, "—— 我方回合 " + battle.TurnNumber + " ——");
-                BroadcastBattle(result, battle, BattleEngine.Render(battle));
+                foreach (var name in battle.PartyNames)
+                {
+                    var viewer = Find(name);
+                    var lang = viewer != null ? Lang(viewer) : "en";
+                    result.Add(name, Loc.F(lang, "ok.phasePlayer", battle.TurnNumber));
+                    result.Add(name, BattleEngine.Render(battle, lang));
+                }
+
                 return;
             }
 
@@ -244,22 +322,30 @@ namespace Game.Core
                 if (battle.Phase == BattlePhase.Player)
                 {
                     BattleEngine.BeginPhase(battle, BattlePhase.Enemy);
-                    BroadcastBattle(result, battle, "—— 對手行動 ——");
+                    BroadcastBattleKey(result, battle, "ok.phaseFoePlayers");
                 }
                 else
                 {
                     battle.TurnNumber++;
                     BattleEngine.BeginPhase(battle, BattlePhase.Player);
-                    BroadcastBattle(result, battle, "—— 回合 " + battle.TurnNumber + " ——");
+                    foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames).Distinct())
+                    {
+                        var viewer = Find(name);
+                        result.Add(name, Loc.F(viewer != null ? Lang(viewer) : "en", "ok.phaseRound", battle.TurnNumber));
+                    }
                 }
 
-                BroadcastBattle(result, battle, BattleEngine.Render(battle));
+                foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames).Distinct())
+                {
+                    var viewer = Find(name);
+                    result.Add(name, BattleEngine.Render(battle, viewer != null ? Lang(viewer) : "en"));
+                }
             }
         }
 
         private void RunMonsterPhase(CommandResult result, BattleState battle)
         {
-            BroadcastBattle(result, battle, "—— 敵方回合 ——");
+            BroadcastBattleKey(result, battle, "ok.phaseEnemy");
             BattleEngine.BeginPhase(battle, BattlePhase.Enemy);
             foreach (var monster in battle.Units.Where(u => u.Alive && u.IsMonster).ToList())
             {
@@ -272,7 +358,6 @@ namespace Game.Core
                     Hp = monster.Hp,
                     MaxHp = monster.MaxHp
                 };
-                // 怪物沒有藥水，直接走戰棋規則
                 ctx.HasPotion = false;
                 var guard = 0;
                 while (!monster.HasActed && monster.Alive && guard++ < 4)
@@ -280,14 +365,14 @@ namespace Game.Core
                     var cmd = _localAuto.Decide(ctx);
                     if (cmd.Type == ActionType.BattleMove && cmd.TargetX.HasValue && cmd.TargetY.HasValue)
                     {
-                        BroadcastBattle(result, battle, BattleEngine.TryMove(battle, monster, cmd.TargetX.Value, cmd.TargetY.Value));
+                        BroadcastBattle(result, battle, BattleEngine.TryMove(battle, monster, cmd.TargetX.Value, cmd.TargetY.Value, "en"));
                     }
                     else if (cmd.Type == ActionType.Attack)
                     {
                         var target = BattleEngine.FindTarget(battle, monster, cmd.Argument, cmd.TargetX, cmd.TargetY);
                         if (target != null)
                         {
-                            BroadcastBattle(result, battle, BattleEngine.TryAttack(battle, monster, target));
+                            BroadcastBattle(result, battle, BattleEngine.TryAttack(battle, monster, target, "en"));
                         }
                         else
                         {
@@ -327,13 +412,13 @@ namespace Game.Core
 
             if (battle.IsArena)
             {
-                var msg = partyWon ? "挑戰方獲勝！" : "應戰方獲勝！";
+                var key = partyWon ? "ok.arenaWinA" : "ok.arenaWinB";
                 foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames))
                 {
                     var p = Find(name);
                     if (p == null) continue;
                     p.Character.Hp = p.Character.MaxHp;
-                    result.Add(name, msg + " 雙方 HP 已在競技場回復。");
+                    result.Add(name, Loc.T(Lang(p), key));
                     AppendLook(result, p);
                 }
             }
@@ -343,7 +428,6 @@ namespace Game.Core
                 if (partyWon)
                 {
                     tile.Monsters.Clear();
-                    tile.Description = tile.Description.Replace("這裡有怪物徘徊。", "戰鬥後的地面還留著腳印。");
                     var gold = 6 + _rng.Next(8) + battle.Depth * 2;
                     tile.GroundGold += gold;
                     tile.GroundItems.Add(LootGenerator.RollDrop(_rng, battle.Depth));
@@ -352,7 +436,7 @@ namespace Game.Core
                         var p = Find(name);
                         if (p == null) continue;
                         GrantExp(result, p, 8 + battle.Depth * 2);
-                        result.Add(name, "戰鬥勝利！地上留下戰利品，輸入「撿起」。");
+                        result.Add(name, Loc.T(Lang(p), "ok.victory"));
                         AppendLook(result, p);
                     }
                 }
@@ -365,7 +449,7 @@ namespace Game.Core
                         p.Character.Area = AreaKind.Town;
                         p.Character.TownRoom = TownRoom.Tavern;
                         p.Character.Hp = Math.Max(1, p.Character.MaxHp / 2);
-                        result.Add(name, "你們被打敗，被送回酒館休養。");
+                        result.Add(name, Loc.T(Lang(p), "ok.defeat"));
                         AppendLook(result, p);
                     }
                 }
@@ -393,7 +477,7 @@ namespace Game.Core
             player.BattleId = null;
             player.Character.Hp = 1;
             BattleEngine.CheckEnd(battle);
-            BroadcastBattle(result, battle, player.Name + " 離線，視同倒下。");
+            BroadcastBattle(result, battle, Loc.F("en", "ok.forfeit", player.Name));
             if (battle.Phase == BattlePhase.Ended)
             {
                 FinishBattle(result, battle);
@@ -403,7 +487,7 @@ namespace Game.Core
         private void GrantExp(CommandResult result, PlayerState player, int exp)
         {
             player.Character.Exp += exp;
-            result.Add(player.Name, "獲得經驗 " + exp + "。");
+            result.Add(player.Name, Loc.F(Lang(player), "ok.exp", exp));
             while (player.Character.Exp >= player.Character.ExpToNext())
             {
                 player.Character.Exp -= player.Character.ExpToNext();
@@ -412,7 +496,7 @@ namespace Game.Core
                 player.Character.Hp = player.Character.MaxHp;
                 player.Character.BaseAtk += 1;
                 player.Character.BaseDef += 1;
-                result.Add(player.Name, "升級！現在是 Lv" + player.Character.Level + "。");
+                result.Add(player.Name, Loc.F(Lang(player), "ok.level", player.Character.Level));
             }
         }
 
@@ -444,7 +528,6 @@ namespace Game.Core
                 result.Add(name, text);
             }
 
-            // 怪物戰的 FoePlayerNames 是空的，PartyNames 已涵蓋玩家
             if (!battle.IsArena)
             {
                 foreach (var unit in battle.Units.Where(u => u.OwnerPlayerName != null))
@@ -454,6 +537,15 @@ namespace Game.Core
                         result.Add(unit.OwnerPlayerName!, text);
                     }
                 }
+            }
+        }
+
+        private void BroadcastBattleKey(CommandResult result, BattleState battle, string key)
+        {
+            foreach (var name in battle.PartyNames.Concat(battle.FoePlayerNames).Distinct())
+            {
+                var viewer = Find(name);
+                result.Add(name, Loc.T(viewer != null ? Lang(viewer) : "en", key));
             }
         }
 

@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Game.Core
 {
     /// <summary>
-    /// 第一層手工地城。之後可換成程序生成，但座標與佔格規則維持不變。
-    /// 圖例：#牆 .地板 S入口 E出口 C寶箱 G哥布林 L史萊姆 M骷髏
+    /// Hand-built first dungeon floor. Later floors can be procedural; coordinates and occupancy stay the same.
+    /// Legend: # wall, . floor, S start, E exit, C chest, G goblin, L slime, M skeleton.
     /// </summary>
     public sealed class DungeonMap
     {
@@ -48,7 +48,7 @@ namespace Game.Core
 
         public static DungeonMap CreateDefault()
         {
-            // 入口附近就有哥布林，方便第一輪試玩：從 S 向東走兩步即遭遇。
+            // A goblin sits two steps east of the start so a first session reaches combat quickly.
             var rows = new[]
             {
                 "################",
@@ -73,7 +73,7 @@ namespace Game.Core
         {
             if (rows == null || rows.Length == 0)
             {
-                throw new ArgumentException("地圖不可為空。", nameof(rows));
+                throw new ArgumentException("Map cannot be empty.", nameof(rows));
             }
 
             var height = rows.Length;
@@ -86,7 +86,7 @@ namespace Game.Core
             {
                 if (rows[y].Length != width)
                 {
-                    throw new ArgumentException("地圖每一列寬度必須相同。");
+                    throw new ArgumentException("Every map row must have the same width.");
                 }
 
                 for (var x = 0; x < width; x++)
@@ -99,7 +99,7 @@ namespace Game.Core
                         Y = y,
                         Depth = depth,
                         Kind = TileKind.Wall,
-                        Description = "厚實的石牆擋住去路。"
+                        Description = Loc.T("en", "tile.wall")
                     };
 
                     switch (ch)
@@ -109,24 +109,24 @@ namespace Game.Core
                             break;
                         case 'S':
                             tile.Kind = TileKind.Start;
-                            tile.Description = "地城入口。潮濕的階梯通往城鎮，火把在牆上噼啪作響。";
+                            tile.Description = Loc.T("en", "tile.start");
                             startX = x;
                             startY = y;
                             break;
                         case 'E':
                             tile.Kind = TileKind.Exit;
-                            tile.Description = "深處的石門。推開後可以返回城鎮。";
+                            tile.Description = Loc.T("en", "tile.exit");
                             break;
                         case 'C':
                             tile.Kind = TileKind.Chest;
-                            tile.Description = "角落放著一只落滿灰塵的寶箱。";
+                            tile.Description = Loc.T("en", "tile.chest");
                             break;
                         case 'G':
                         case 'L':
                         case 'M':
                             tile.Kind = TileKind.Floor;
                             tile.Monsters.Add(MonsterCatalog.FromGlyph(ch, depth));
-                            tile.Description = DescribeFloor(x, y, depth) + "這裡有怪物徘徊。";
+                            tile.Description = DescribeFloor(x, y, depth) + Loc.T("en", "tile.monsters");
                             break;
                         default:
                             tile.Kind = TileKind.Floor;
@@ -201,15 +201,15 @@ namespace Game.Core
         {
             if (depth <= 1)
             {
-                return "石板地面微微潮濕，牆上長著青苔。座標 (" + x + "," + y + ")。";
+                return Loc.F("en", "tile.floor1", x, y);
             }
 
             if (depth == 2)
             {
-                return "甬道轉暗，空氣帶著霉味。座標 (" + x + "," + y + ")。";
+                return Loc.F("en", "tile.floor2", x, y);
             }
 
-            return "深處迴廊，腳步聲被黑暗吞沒。座標 (" + x + "," + y + ")。";
+            return Loc.F("en", "tile.floor3", x, y);
         }
     }
 }

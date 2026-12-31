@@ -10,36 +10,37 @@ namespace Game.Core
         {
             if (string.IsNullOrWhiteSpace(targetName))
             {
-                result.Add(player.Name, "邀請誰？");
+                result.Add(player.Name, Loc.T(Lang(player), "error.inviteWho"));
                 result.Ok = false;
                 return;
             }
 
-            var target = Find(targetName.Trim());
-            if (target == null || !target.Online)
+            var match = TargetResolver.Resolve(OnlinePlayers(), TargetResolver.PlayerIds, targetName, Lang(player));
+            if (!match.Success || match.Value == null)
             {
-                result.Add(player.Name, "對方不在線上。");
+                result.Add(player.Name, match.Success ? Loc.T(Lang(player), "error.notOnline") : match.Error);
                 result.Ok = false;
                 return;
             }
 
+            var target = match.Value;
             if (string.Equals(target.Name, player.Name, StringComparison.OrdinalIgnoreCase))
             {
-                result.Add(player.Name, "不能邀請自己。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.inviteSelf"));
                 result.Ok = false;
                 return;
             }
 
             if (!SamePlace(player, target))
             {
-                result.Add(player.Name, "只能邀請站在同一地點的冒險者。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.inviteSamePlace"));
                 result.Ok = false;
                 return;
             }
 
             if (target.PartyId != null)
             {
-                result.Add(player.Name, "對方已有隊伍。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.alreadyParty"));
                 result.Ok = false;
                 return;
             }
@@ -47,29 +48,29 @@ namespace Game.Core
             var party = EnsureParty(player);
             if (party.MemberNames.Count >= DungeonMap.MaxOccupantsPerTile)
             {
-                result.Add(player.Name, "隊伍已滿（最多 4 人）。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.partyFull"));
                 result.Ok = false;
                 return;
             }
 
             target.PendingInvitePartyId = party.Id;
             party.PendingInviteFrom = player.Name;
-            result.Add(player.Name, "已邀請 " + target.Name + "。");
-            result.Add(target.Name, player.Name + " 邀請你加入隊伍。輸入「接受」或「拒絕」。");
+            result.Add(player.Name, Loc.F(Lang(player), "ok.inviteSent", target.Name));
+            result.Add(target.Name, Loc.F(Lang(target), "ok.inviteRecv", player.Name));
         }
 
         private void AcceptInvite(CommandResult result, PlayerState player)
         {
             if (player.PartyId != null)
             {
-                result.Add(player.Name, "你已經在隊伍中。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.youHaveParty"));
                 result.Ok = false;
                 return;
             }
 
             if (player.PendingInvitePartyId == null || !_parties.ContainsKey(player.PendingInvitePartyId))
             {
-                result.Add(player.Name, "目前沒有隊伍邀請。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.noInvite"));
                 result.Ok = false;
                 return;
             }
@@ -79,14 +80,14 @@ namespace Game.Core
             if (leader == null || !leader.Online || !SamePlace(leader, player))
             {
                 player.PendingInvitePartyId = null;
-                result.Add(player.Name, "邀請已失效（對方離線或不在同一地點）。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.inviteExpired"));
                 result.Ok = false;
                 return;
             }
 
             if (party.MemberNames.Count >= DungeonMap.MaxOccupantsPerTile)
             {
-                result.Add(player.Name, "隊伍已滿。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.partyFull"));
                 result.Ok = false;
                 return;
             }
@@ -99,12 +100,13 @@ namespace Game.Core
             player.Character.X = leader.Character.X;
             player.Character.Y = leader.Character.Y;
             player.Character.Facing = leader.Character.Facing;
-            result.Add(player.Name, "你加入了 " + party.LeaderName + " 的隊伍。", MessageScope.Self);
+            result.Add(player.Name, Loc.F(Lang(player), "ok.joined", party.LeaderName), MessageScope.Self);
             foreach (var name in party.MemberNames)
             {
                 if (!string.Equals(name, player.Name, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.Add(name, player.Name + " 加入了隊伍。");
+                    var member = Find(name);
+                    result.Add(name, Loc.F(member != null ? Lang(member) : "en", "ok.memberJoined", player.Name));
                 }
             }
         }
@@ -113,37 +115,68 @@ namespace Game.Core
         {
             if (player.PendingInvitePartyId == null)
             {
-                result.Add(player.Name, "目前沒有隊伍邀請。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.noInvite"));
                 return;
             }
 
             Party party;
             if (_parties.TryGetValue(player.PendingInvitePartyId, out party))
             {
-                result.Add(party.LeaderName, player.Name + " 拒絕了邀請。");
+                var leader = Find(party.LeaderName);
+                result.Add(party.LeaderName, Loc.F(leader != null ? Lang(leader) : "en", "ok.inviteDeclined", player.Name));
             }
 
             player.PendingInvitePartyId = null;
-            result.Add(player.Name, "你拒絕了邀請。");
+            result.Add(player.Name, Loc.T(Lang(player), "ok.declined"));
         }
 
         private void LeaveParty(CommandResult result, PlayerState player)
         {
             if (player.PartyId == null)
             {
-                result.Add(player.Name, "你沒有隊伍。");
+                result.Add(player.Name, Loc.T(Lang(player), "error.noParty"));
                 return;
             }
 
-            RemoveFromParty(result, player, "離開了隊伍。");
+            RemoveFromParty(result, player, false);
+        }
+
+        private void DisbandParty(CommandResult result, PlayerState player)
+        {
+            if (player.PartyId == null || !_parties.ContainsKey(player.PartyId))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.noParty"));
+                result.Ok = false;
+                return;
+            }
+
+            if (!IsLeader(player))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.notLeaderMove"));
+                result.Ok = false;
+                return;
+            }
+
+            var party = _parties[player.PartyId];
+            foreach (var name in party.MemberNames.ToList())
+            {
+                var member = Find(name);
+                if (member != null)
+                {
+                    member.PartyId = null;
+                    result.Add(name, Loc.T(Lang(member), "ok.disbanded"));
+                }
+            }
+
+            _parties.Remove(party.Id);
         }
 
         private void ShowParty(CommandResult result, PlayerState player)
         {
             var members = PartyMembers(player);
             var lines = members.Select(m =>
-                (IsLeader(m) ? "★" : "・") + m.Name + " HP " + m.Character.Hp + "/" + m.Character.MaxHp);
-            result.Add(player.Name, "【隊伍】\n" + string.Join("\n", lines));
+                (IsLeader(m) ? "* " : "- ") + m.Name + " HP " + m.Character.Hp + "/" + m.Character.MaxHp);
+            result.Add(player.Name, Loc.T(Lang(player), "party.title") + "\n" + string.Join("\n", lines));
         }
 
         private Party EnsureParty(PlayerState player)
@@ -160,7 +193,7 @@ namespace Game.Core
             return party;
         }
 
-        private void RemoveFromParty(CommandResult result, PlayerState player, string reason)
+        private void RemoveFromParty(CommandResult result, PlayerState player, bool offline)
         {
             if (player.PartyId == null || !_parties.ContainsKey(player.PartyId))
             {
@@ -171,10 +204,16 @@ namespace Game.Core
             var party = _parties[player.PartyId];
             party.MemberNames.RemoveAll(n => string.Equals(n, player.Name, StringComparison.OrdinalIgnoreCase));
             player.PartyId = null;
-            result.Add(player.Name, "你" + reason);
+            if (!offline)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "ok.leftParty"));
+            }
+
             foreach (var name in party.MemberNames.ToList())
             {
-                result.Add(name, player.Name + reason);
+                var member = Find(name);
+                var lang = member != null ? Lang(member) : "en";
+                result.Add(name, Loc.F(lang, offline ? "ok.offlineLeft" : "ok.memberLeft", player.Name));
             }
 
             if (party.MemberNames.Count <= 1)
@@ -185,7 +224,7 @@ namespace Game.Core
                     if (m != null)
                     {
                         m.PartyId = null;
-                        result.Add(name, "隊伍已解散。");
+                        result.Add(name, Loc.T(Lang(m), "ok.disbanded"));
                     }
                 }
 
@@ -196,7 +235,8 @@ namespace Game.Core
             if (string.Equals(party.LeaderName, player.Name, StringComparison.OrdinalIgnoreCase))
             {
                 party.LeaderName = party.MemberNames[0];
-                result.Add(party.LeaderName, "你成為新隊長。");
+                var leader = Find(party.LeaderName);
+                result.Add(party.LeaderName, Loc.T(leader != null ? Lang(leader) : "en", "ok.newLeader"));
             }
         }
 

@@ -23,7 +23,7 @@ public class MovementAndPartyTests
         world.ExecuteText("甲", "左轉");
         Assert.Equal(Direction.North, p.Character.Facing);
         var blocked = world.ExecuteText("甲", "前進");
-        Assert.Contains(blocked.Messages, m => m.Text.Contains("牆"));
+        Assert.Contains(blocked.Messages, m => m.Text.Contains("wall") || m.Text.Contains("Wall"));
         Assert.Equal(2, p.Character.X);
         Assert.Equal(1, p.Character.Y);
 
@@ -62,7 +62,7 @@ public class MovementAndPartyTests
         world.Join(Character.CreateNew("戊"));
         var blocked = world.ExecuteText("戊", "進入地城");
         Assert.False(blocked.Ok);
-        Assert.Contains(blocked.Messages, m => m.Text.Contains("擠") || m.Text.Contains("最多"));
+        Assert.Contains(blocked.Messages, m => m.Text.Contains("crowded") || m.Text.Contains("at most"));
         Assert.Equal(AreaKind.Town, world.GetPlayer("戊")!.Character.Area);
     }
 
@@ -90,7 +90,7 @@ public class MovementAndPartyTests
         world.ExecuteText("戊", "進入地城");
         var blocked = world.ExecuteText("戊", "東");
         Assert.False(blocked.Ok);
-        Assert.Contains(blocked.Messages, m => m.Text.Contains("最多"));
+        Assert.Contains(blocked.Messages, m => m.Text.Contains("at most"));
         Assert.Equal(1, world.GetPlayer("戊")!.Character.X);
     }
 
@@ -103,5 +103,20 @@ public class MovementAndPartyTests
         var beforeX = world.GetPlayer("甲")!.Character.X;
         world.ExecuteText("甲", "移動 9 9");
         Assert.Equal(beforeX, world.GetPlayer("甲")!.Character.X);
+    }
+
+    [Fact]
+    public void Prefix_and_index_work_for_inventory_targets()
+    {
+        var world = new GameWorld(6);
+        world.Join(Character.CreateNew("Ann"));
+        var first = world.ExecuteText("Ann", "drop p");
+        Assert.Contains(first.Messages, m => m.Text.Contains("drop"));
+        Assert.Equal(1, world.GetPlayer("Ann")!.Character.Inventory.Count(i => i.Kind == ItemKind.Potion));
+
+        world.ExecuteText("Ann", "get all");
+        var bad = world.ExecuteText("Ann", "drop potion 9");
+        Assert.False(bad.Ok);
+        Assert.Contains(bad.Messages, m => m.Text.Contains("potion 9") || m.Text.Contains("no potion 9") || m.Text.Contains("There is no"));
     }
 }

@@ -5,7 +5,8 @@ using System.Linq;
 namespace Game.Core
 {
     /// <summary>
-    /// 伺服器權威世界。所有移動、組隊、戰鬥、掉落都在此驗證，絕不信任客戶端數值。
+    /// Server-authoritative world. Movement, parties, combat, and loot are validated here.
+    /// Client-supplied numbers are never trusted.
     /// </summary>
     public sealed partial class GameWorld
     {
@@ -17,17 +18,24 @@ namespace Game.Core
             new Dictionary<string, PlayerState>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Party> _parties = new Dictionary<string, Party>();
         private readonly Dictionary<string, BattleState> _battles = new Dictionary<string, BattleState>();
+        private readonly Dictionary<TownRoom, List<Item>> _townGround = new Dictionary<TownRoom, List<Item>>();
+        private readonly Dictionary<TownRoom, int> _townGold = new Dictionary<TownRoom, int>();
         private readonly LocalAutoDecisionProvider _localAuto = new LocalAutoDecisionProvider();
 
         public GameWorld(int seed = 20261231)
         {
             _rng = new Random(seed);
             Map = DungeonMap.CreateDefault();
+            foreach (TownRoom room in Enum.GetValues(typeof(TownRoom)))
+            {
+                _townGround[room] = new List<Item>();
+                _townGold[room] = 0;
+            }
         }
 
         public DungeonMap Map { get; }
 
-        /// <summary>可選的 AI_BYOK 決策器；未設定時軍師模式會降級為 LocalAuto。</summary>
+        /// <summary>Optional AI_BYOK provider. Without it, advisor mode falls back to LocalAuto.</summary>
         public IDecisionProvider? AiProvider { get; set; }
 
         public CommandResult Join(Character character)
@@ -44,7 +52,7 @@ namespace Game.Core
                 if (_players.TryGetValue(character.Name, out existing) && existing.Online)
                 {
                     result.Ok = false;
-                    result.Add(character.Name, "此角色已在線上。");
+                    result.Add(character.Name, Loc.T(character.Lang, "login.alreadyOnline"));
                     return result;
                 }
 
@@ -55,12 +63,13 @@ namespace Game.Core
                 state.BattleId = null;
                 state.PartyId = null;
                 state.PendingInvitePartyId = null;
+                state.FollowTarget = null;
                 state.Explored = new HashSet<string>(character.ExploredKeys ?? new List<string>());
                 _players[character.Name] = state;
 
-                result.Add(character.Name, "歡迎回來，" + character.Name + "。輸入「說明」查看指令。");
+                result.Add(character.Name, Loc.F(Lang(state), "login.welcome", character.Name));
                 AppendLook(result, state);
-                result.Add(character.Name, character.Name + " 進入了世界。", MessageScope.OthersOnTile);
+                result.Add(character.Name, Loc.F(Lang(state), "login.enterWorld", character.Name), MessageScope.OthersOnTile);
                 return result;
             }
         }
@@ -83,12 +92,13 @@ namespace Game.Core
 
                 if (player.PartyId != null)
                 {
-                    RemoveFromParty(result, player, "離線離開隊伍。");
+                    RemoveFromParty(result, player, true);
                 }
 
                 player.Online = false;
+                player.FollowTarget = null;
                 PersistExplored(player);
-                result.Add(player.Name, player.Name + " 離開了世界。", MessageScope.OthersOnTile);
+                result.Add(player.Name, Loc.F(Lang(player), "login.leaveWorld", player.Name), MessageScope.OthersOnTile);
                 result.Disconnect = true;
                 return result;
             }
@@ -96,7 +106,22 @@ namespace Game.Core
 
         public CommandResult ExecuteText(string name, string line)
         {
-            return Execute(name, CommandParser.Parse(line));
+            lock (_sync)
+            {
+                var result = new CommandResult();
+                var player = Find(name);
+                if (player == null || !player.Online)
+                {
+                    result.Ok = false;
+                    result.Add(name, Loc.T("en", "login.notInWorld"));
+                    return result;
+                }
+
+                var expanded = ExpandAlias(player, line ?? "");
+                RememberHistory(player, line ?? "");
+                Dispatch(result, player, CommandParser.Parse(expanded));
+                return result;
+            }
         }
 
         public CommandResult Execute(string name, ActionCommand command)
@@ -108,7 +133,7 @@ namespace Game.Core
                 if (player == null || !player.Online)
                 {
                     result.Ok = false;
-                    result.Add(name, "尚未進入世界。");
+                    result.Add(name, Loc.T("en", "login.notInWorld"));
                     return result;
                 }
 
@@ -122,7 +147,7 @@ namespace Game.Core
             }
         }
 
-        /// <summary>讓所有 LocalAuto / AI_BYOK 玩家各走一步。由伺服器定時呼叫。</summary>
+        /// <summary>Advance every LocalAuto / AI_BYOK player one step. The server calls this on a timer.</summary>
         public CommandResult TickAuto()
         {
             lock (_sync)
@@ -171,7 +196,7 @@ namespace Game.Core
                     catch (Exception)
                     {
                         cmd = _localAuto.Decide(ctx);
-                        result.Add(player.Name, "AI 暫時離線，已自動切換為本地掛機模式。");
+                        result.Add(player.Name, Loc.T(Lang(player), "ok.aiOffline"));
                     }
 
                     if (player.Character.Mode == ControlMode.AiByok && provider != _localAuto)
@@ -179,11 +204,11 @@ namespace Game.Core
                         var fallback = provider as FallbackDecisionProvider;
                         if (fallback != null && fallback.LastFallbackReason != null)
                         {
-                            result.Add(player.Name, "AI 暫時離線，已自動切換為本地掛機模式。");
+                            result.Add(player.Name, Loc.T(Lang(player), "ok.aiOffline"));
                         }
                     }
 
-                    result.Add(player.Name, "〔掛機〕" + (string.IsNullOrEmpty(cmd.Raw) ? cmd.Type.ToString() : cmd.Raw));
+                    result.Add(player.Name, Loc.F(Lang(player), "ok.auto", string.IsNullOrEmpty(cmd.Raw) ? cmd.Type.ToString() : cmd.Raw));
                     Dispatch(result, player, cmd);
                 }
 
@@ -343,13 +368,14 @@ namespace Game.Core
                     Directions.Offset(d, out dx, out dy);
                     var nx = c.X + dx;
                     var ny = c.Y + dy;
+                    var label = Loc.DirectionName("en", d);
                     if (!player.Explored.Contains(DungeonMap.Key(nx, ny)))
                     {
-                        ctx.VisibleExits.Insert(0, Directions.ToChinese(d));
+                        ctx.VisibleExits.Insert(0, label);
                     }
                     else
                     {
-                        ctx.VisibleExits.Add(Directions.ToChinese(d));
+                        ctx.VisibleExits.Add(label);
                     }
                 }
             }
@@ -373,19 +399,23 @@ namespace Game.Core
             switch (command.Type)
             {
                 case ActionType.Look:
-                    AppendLook(result, player);
+                    HandleLook(result, player, command.Argument);
                     break;
                 case ActionType.Help:
-                    result.Add(player.Name, TextRenderer.Help());
+                    result.Add(player.Name, TextRenderer.Help(Lang(player), command.Argument));
                     break;
                 case ActionType.Status:
-                    result.Add(player.Name, TextRenderer.Status(player.Character, player.Character.Mode));
+                case ActionType.Score:
+                    result.Add(player.Name, TextRenderer.Status(player.Character, player.Character.Mode, Lang(player)));
+                    break;
+                case ActionType.Hp:
+                    result.Add(player.Name, Loc.F(Lang(player), "ok.hp", player.Character.Hp, player.Character.MaxHp));
                     break;
                 case ActionType.Inventory:
-                    result.Add(player.Name, TextRenderer.Inventory(player.Character));
+                    result.Add(player.Name, TextRenderer.Inventory(player.Character, Lang(player)));
                     break;
                 case ActionType.Who:
-                    result.Add(player.Name, "在線：" + string.Join("、", OnlineNamesUnlocked()));
+                    result.Add(player.Name, Loc.F(Lang(player), "ok.who", string.Join(", ", OnlineNamesUnlocked())));
                     break;
                 case ActionType.Map:
                     HandleMap(result, player);
@@ -394,11 +424,14 @@ namespace Game.Core
                     HandleSay(result, player, command.Argument);
                     break;
                 case ActionType.Quit:
-                    result.Add(player.Name, "再見。進度已交由伺服器保存。");
+                    result.Add(player.Name, Loc.T(Lang(player), "login.bye"));
                     result.Disconnect = true;
                     break;
                 case ActionType.MoveCompass:
                     HandleMove(result, player, command.Compass ?? Direction.North, true);
+                    break;
+                case ActionType.Go:
+                    HandleGo(result, player, command);
                     break;
                 case ActionType.Forward:
                     HandleMove(result, player, player.Character.Facing, false);
@@ -424,8 +457,26 @@ namespace Game.Core
                 case ActionType.Pickup:
                     Pickup(result, player, command.Argument);
                     break;
+                case ActionType.Drop:
+                    DropItem(result, player, command.Argument);
+                    break;
+                case ActionType.Give:
+                    GiveItem(result, player, command.Argument);
+                    break;
                 case ActionType.Equip:
                     Equip(result, player, command.Argument);
+                    break;
+                case ActionType.Wield:
+                    Wield(result, player, command.Argument);
+                    break;
+                case ActionType.Unwield:
+                    Unwield(result, player);
+                    break;
+                case ActionType.Wear:
+                    Wear(result, player, command.Argument);
+                    break;
+                case ActionType.Remove:
+                    RemoveGear(result, player, command.Argument);
                     break;
                 case ActionType.UseItem:
                     UseItem(result, player, command.Argument);
@@ -434,12 +485,16 @@ namespace Game.Core
                     Rest(result, player);
                     break;
                 case ActionType.BuyPotion:
-                    BuyPotion(result, player);
+                    Buy(result, player, command.Argument);
+                    break;
+                case ActionType.ShopList:
+                    ShopList(result, player);
                     break;
                 case ActionType.PartyInvite:
                     Invite(result, player, command.Argument);
                     break;
                 case ActionType.PartyAccept:
+                case ActionType.PartyJoin:
                     AcceptInvite(result, player);
                     break;
                 case ActionType.PartyDecline:
@@ -448,16 +503,42 @@ namespace Game.Core
                 case ActionType.PartyLeave:
                     LeaveParty(result, player);
                     break;
+                case ActionType.PartyDisband:
+                    DisbandParty(result, player);
+                    break;
                 case ActionType.PartyStatus:
                     ShowParty(result, player);
                     break;
+                case ActionType.Follow:
+                    Follow(result, player, command.Argument);
+                    break;
+                case ActionType.Tell:
+                    Tell(result, player, command.Argument);
+                    break;
+                case ActionType.Reply:
+                    Reply(result, player, command.Argument);
+                    break;
+                case ActionType.Chat:
+                    Chat(result, player, command.Argument);
+                    break;
+                case ActionType.Emote:
+                    Emote(result, player, command.Argument);
+                    break;
+                case ActionType.Alias:
+                    HandleAlias(result, player, command.Argument);
+                    break;
+                case ActionType.History:
+                    ShowHistory(result, player);
+                    break;
+                case ActionType.SetLang:
+                    SetLang(result, player, command.Argument);
+                    break;
                 case ActionType.Attack:
-                    result.Add(player.Name, "現在不在戰鬥中。靠近怪物或進入競技場後再攻擊。");
-                    result.Ok = false;
+                    StartOrRefuseCombat(result, player, command.Argument);
                     break;
                 case ActionType.BattleMove:
                 case ActionType.BattleWait:
-                    result.Add(player.Name, "現在不在戰鬥中。");
+                    result.Add(player.Name, Loc.T(Lang(player), "error.notInBattleShort"));
                     result.Ok = false;
                     break;
                 case ActionType.ArenaChallenge:
@@ -476,11 +557,11 @@ namespace Game.Core
                     SetMode(result, player, ControlMode.AiByok);
                     break;
                 case ActionType.SetAiConfig:
-                    result.Add(player.Name, "請在伺服器端以環境變數或之後的客戶端設定 BYOK，不要把金鑰打在公開頻道。核心不會保存明文金鑰。");
+                    result.Add(player.Name, Loc.T(Lang(player), "ok.keyHint"));
                     break;
                 default:
                     result.Ok = false;
-                    result.Add(player.Name, "聽不懂「" + command.Raw + "」。輸入「說明」查看指令。");
+                    result.Add(player.Name, Loc.F(Lang(player), "error.unknown", command.Raw));
                     break;
             }
         }
@@ -493,15 +574,26 @@ namespace Game.Core
                 case ActionType.BattleMove:
                 case ActionType.BattleWait:
                 case ActionType.MoveCompass:
+                case ActionType.Go:
                 case ActionType.Forward:
                 case ActionType.Back:
                 case ActionType.Look:
                 case ActionType.Map:
                 case ActionType.UseItem:
                 case ActionType.Status:
+                case ActionType.Score:
+                case ActionType.Hp:
                 case ActionType.Inventory:
                 case ActionType.Say:
+                case ActionType.Tell:
+                case ActionType.Reply:
+                case ActionType.Chat:
+                case ActionType.Emote:
+                case ActionType.Who:
                 case ActionType.Help:
+                case ActionType.Alias:
+                case ActionType.History:
+                case ActionType.SetLang:
                 case ActionType.SetAuto:
                 case ActionType.SetManual:
                 case ActionType.SetAi:
@@ -543,6 +635,16 @@ namespace Game.Core
             return _players.Values.Where(p => p.Online).Select(p => p.Name).ToList();
         }
 
+        private List<PlayerState> OnlinePlayers()
+        {
+            return _players.Values.Where(p => p.Online).ToList();
+        }
+
+        private static string Lang(PlayerState player)
+        {
+            return Loc.Normalize(player.Character.Lang);
+        }
+
         private static void ClampCharacter(Character c)
         {
             if (c.MaxHp < 1) c.MaxHp = 36;
@@ -550,6 +652,8 @@ namespace Game.Core
             if (c.Hp > c.MaxHp) c.Hp = c.MaxHp;
             if (c.Level < 1) c.Level = 1;
             if (c.Inventory == null) c.Inventory = new List<Item>();
+            if (c.Aliases == null) c.Aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            c.Lang = Loc.Normalize(c.Lang);
             foreach (var item in c.Inventory)
             {
                 LootGenerator.ClampToDepth(item);
@@ -615,6 +719,56 @@ namespace Game.Core
             }
 
             return snap;
+        }
+
+        private static string ExpandAlias(PlayerState player, string line)
+        {
+            var text = CommandParser.Normalize(line);
+            if (player.Character.Aliases == null)
+            {
+                player.Character.Aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            }
+
+            for (var depth = 0; depth < 8; depth++)
+            {
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    return text;
+                }
+
+                var space = text.IndexOf(' ');
+                var verb = space < 0 ? text : text.Substring(0, space);
+                var rest = space < 0 ? "" : text.Substring(space + 1).Trim();
+                if (string.Equals(verb, "alias", StringComparison.OrdinalIgnoreCase))
+                {
+                    return text;
+                }
+
+                string replacement;
+                if (!player.Character.Aliases.TryGetValue(verb, out replacement) || string.IsNullOrWhiteSpace(replacement))
+                {
+                    return text;
+                }
+
+                text = replacement.Replace("$*", rest).Trim();
+            }
+
+            return text;
+        }
+
+        private static void RememberHistory(PlayerState player, string line)
+        {
+            var text = (line ?? "").Trim();
+            if (text.Length == 0)
+            {
+                return;
+            }
+
+            player.History.Add(text);
+            while (player.History.Count > 30)
+            {
+                player.History.RemoveAt(0);
+            }
         }
     }
 }

@@ -5,8 +5,8 @@ using System.Text;
 namespace Game.Core
 {
     /// <summary>
-    /// FEH 風格小棋盤戰鬥：先移動再攻擊。所有距離、佔格、傷害都在此驗證。
-    /// 預設 8x6（任務示例為 6x8，此處取較寬的 telnet 顯示）。
+    /// FEH-style tactics board: move, then attack. Distance, occupancy, and damage are all validated here.
+    /// Default board is 8x6 for a wider telnet display.
     /// </summary>
     public static class BattleEngine
     {
@@ -50,93 +50,113 @@ namespace Game.Core
 
         public static string TryMove(BattleState battle, BattleUnit unit, int x, int y)
         {
+            return TryMove(battle, unit, x, y, "en");
+        }
+
+        public static string TryMove(BattleState battle, BattleUnit unit, int x, int y, string lang)
+        {
             if (battle.Phase == BattlePhase.Ended)
             {
-                return "戰鬥已結束。";
+                return Loc.T(lang, "battle.ended");
             }
 
             if (!unit.Alive)
             {
-                return "你已倒下，無法移動。";
+                return Loc.T(lang, "battle.downMove");
             }
 
             if (unit.HasActed)
             {
-                return "本回合已行動完畢。";
+                return Loc.T(lang, "battle.acted");
             }
 
             if (unit.HasMoved)
             {
-                return "本回合已經移動過。";
+                return Loc.T(lang, "battle.moved");
             }
 
             if (!battle.InBounds(x, y) || battle.Blocked[x, y])
             {
-                return "無法移動到該格。";
+                return Loc.T(lang, "battle.badTile");
             }
 
             var occupant = battle.UnitAt(x, y);
             if (occupant != null && occupant != unit)
             {
-                return "該格已有單位。";
+                return Loc.T(lang, "battle.occupied");
             }
 
             if (unit.X == x && unit.Y == y)
             {
                 unit.HasMoved = true;
-                return unit.DisplayName + " 原地待命。";
+                return Loc.F(lang, "battle.stay", Display(unit, lang));
             }
 
             var dist = PathDistance(battle, unit, x, y);
             if (dist < 0 || dist > unit.MoveRange)
             {
-                return "超出移動範圍（移動力 " + unit.MoveRange + "）。";
+                return Loc.F(lang, "battle.range", unit.MoveRange);
             }
 
             unit.X = x;
             unit.Y = y;
             unit.HasMoved = true;
-            return unit.DisplayName + " 移動到 (" + x + "," + y + ")。";
+            return Loc.F(lang, "battle.movedTo", Display(unit, lang), x, y);
         }
 
         public static string TryMoveStep(BattleState battle, BattleUnit unit, Direction direction)
         {
+            return TryMoveStep(battle, unit, direction, "en");
+        }
+
+        public static string TryMoveStep(BattleState battle, BattleUnit unit, Direction direction, string lang)
+        {
             int dx, dy;
             Directions.Offset(direction, out dx, out dy);
-            return TryMove(battle, unit, unit.X + dx, unit.Y + dy);
+            return TryMove(battle, unit, unit.X + dx, unit.Y + dy, lang);
+        }
+
+        public static string TryMoveDelta(BattleState battle, BattleUnit unit, int dx, int dy, string lang)
+        {
+            return TryMove(battle, unit, unit.X + dx, unit.Y + dy, lang);
         }
 
         public static string TryAttack(BattleState battle, BattleUnit attacker, BattleUnit defender)
         {
+            return TryAttack(battle, attacker, defender, "en");
+        }
+
+        public static string TryAttack(BattleState battle, BattleUnit attacker, BattleUnit defender, string lang)
+        {
             if (battle.Phase == BattlePhase.Ended)
             {
-                return "戰鬥已結束。";
+                return Loc.T(lang, "battle.ended");
             }
 
             if (!attacker.Alive)
             {
-                return "你已倒下，無法攻擊。";
+                return Loc.T(lang, "battle.downAtk");
             }
 
             if (attacker.HasActed)
             {
-                return "本回合已行動完畢。";
+                return Loc.T(lang, "battle.acted");
             }
 
             if (defender == null || !defender.Alive)
             {
-                return "找不到攻擊目標。";
+                return Loc.T(lang, "battle.noTarget");
             }
 
             if (defender.Side == attacker.Side)
             {
-                return "不能攻擊同伴。";
+                return Loc.T(lang, "battle.ally");
             }
 
             var dist = Directions.Manhattan(attacker.X, attacker.Y, defender.X, defender.Y);
             if (dist < 1 || dist > attacker.AttackRange)
             {
-                return "目標不在攻擊範圍內（射程 " + attacker.AttackRange + "）。";
+                return Loc.F(lang, "battle.outOfRange", attacker.AttackRange);
             }
 
             var dmg = Math.Max(1, attacker.Atk - defender.Def);
@@ -149,14 +169,14 @@ namespace Game.Core
             attacker.HasMoved = true;
             attacker.HasActed = true;
 
-            var text = attacker.DisplayName + " 攻擊 " + defender.DisplayName + "，造成 " + dmg + " 傷害。";
+            var text = Loc.F(lang, "battle.hit", Display(attacker, lang), Display(defender, lang), dmg);
             if (!defender.Alive)
             {
-                text += defender.DisplayName + " 倒下了。";
+                text += Loc.F(lang, "battle.kill", Display(defender, lang));
             }
             else
             {
-                text += defender.DisplayName + " 剩餘 HP " + defender.Hp + "/" + defender.MaxHp + "。";
+                text += Loc.F(lang, "battle.hp", Display(defender, lang), defender.Hp, defender.MaxHp);
             }
 
             CheckEnd(battle);
@@ -222,6 +242,20 @@ namespace Game.Core
 
         public static BattleUnit? FindTarget(BattleState battle, BattleUnit attacker, string argument, int? x, int? y)
         {
+            string error;
+            return FindTarget(battle, attacker, argument, x, y, "en", out error);
+        }
+
+        public static BattleUnit? FindTarget(
+            BattleState battle,
+            BattleUnit attacker,
+            string argument,
+            int? x,
+            int? y,
+            string lang,
+            out string error)
+        {
+            error = "";
             if (x.HasValue && y.HasValue)
             {
                 return battle.UnitAt(x.Value, y.Value);
@@ -229,34 +263,26 @@ namespace Game.Core
 
             if (!string.IsNullOrWhiteSpace(argument))
             {
-                BattleUnit? partial = null;
+                var foes = new System.Collections.Generic.List<BattleUnit>();
                 foreach (var u in battle.Units)
                 {
-                    if (!u.Alive || u.Side == attacker.Side)
+                    if (u.Alive && u.Side != attacker.Side)
                     {
-                        continue;
-                    }
-
-                    if (string.Equals(u.DisplayName, argument, StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(u.Id, argument, StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(u.Glyph, argument, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return u;
-                    }
-
-                    if (u.DisplayName.IndexOf(argument, StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        partial = u;
+                        foes.Add(u);
                     }
                 }
 
-                if (partial != null)
+                var match = TargetResolver.Resolve(foes, TargetResolver.UnitIds, argument, lang);
+                if (!match.Success)
                 {
-                    return partial;
+                    error = match.Error;
+                    return null;
                 }
+
+                return match.Value;
             }
 
-            // 未指定目標時，自動選擇射程內最近的敵人
+            // With no named target, pick the nearest foe already in range.
             BattleUnit? best = null;
             var bestDist = int.MaxValue;
             foreach (var u in battle.Units)
@@ -279,9 +305,16 @@ namespace Game.Core
 
         public static string Render(BattleState battle)
         {
+            return Render(battle, "en");
+        }
+
+        public static string Render(BattleState battle, string lang)
+        {
             var sb = new StringBuilder();
-            sb.AppendLine("【戰棋 " + battle.Width + "x" + battle.Height + "】回合 " + battle.TurnNumber +
-                          "  階段：" + (battle.Phase == BattlePhase.Player ? "我方" : battle.Phase == BattlePhase.Enemy ? "敵方" : "結束"));
+            var phase = battle.Phase == BattlePhase.Player
+                ? Loc.T(lang, "battle.phase.player")
+                : battle.Phase == BattlePhase.Enemy ? Loc.T(lang, "battle.phase.enemy") : Loc.T(lang, "battle.phase.ended");
+            sb.AppendLine(Loc.F(lang, "battle.title", battle.Width, battle.Height, battle.TurnNumber, phase));
             sb.Append("   ");
             for (var x = 0; x < battle.Width; x++)
             {
@@ -312,7 +345,7 @@ namespace Game.Core
                 sb.AppendLine();
             }
 
-            sb.AppendLine("圖例：");
+            sb.AppendLine(Loc.T(lang, "battle.legend"));
             foreach (var u in battle.Units)
             {
                 if (!u.Alive)
@@ -320,14 +353,29 @@ namespace Game.Core
                     continue;
                 }
 
-                sb.Append("  ").Append(u.Glyph).Append(' ').Append(u.DisplayName)
-                    .Append(" HP ").Append(u.Hp).Append('/').Append(u.MaxHp)
-                    .Append(" 位置(").Append(u.X).Append(',').Append(u.Y).Append(')')
-                    .Append(u.HasActed ? " [已行動]" : "")
-                    .AppendLine();
+                sb.AppendLine(Loc.F(
+                    lang,
+                    "battle.unit",
+                    u.Glyph,
+                    Display(u, lang),
+                    u.Hp,
+                    u.MaxHp,
+                    u.X,
+                    u.Y,
+                    u.HasActed ? Loc.T(lang, "battle.actedMark") : ""));
             }
 
             return sb.ToString().TrimEnd();
+        }
+
+        public static string Display(BattleUnit unit, string lang)
+        {
+            if (unit.IsMonster)
+            {
+                return Loc.MonsterName(lang, string.IsNullOrEmpty(unit.TemplateId) ? "goblin" : unit.TemplateId);
+            }
+
+            return unit.DisplayName;
         }
 
         public static int PathDistance(BattleState battle, BattleUnit mover, int tx, int ty)
@@ -371,7 +419,7 @@ namespace Game.Core
                     var occ = battle.UnitAt(nx, ny);
                     if (occ != null && occ != mover)
                     {
-                        // 可穿越同伴，不可穿越敵人，也不可停在任何活人格子（終點另判）
+                        // Allies may be passed; enemies may not. Stopping on any living unit is rejected later.
                         if (occ.Side != mover.Side)
                         {
                             continue;
@@ -404,7 +452,7 @@ namespace Game.Core
                 Height = DefaultHeight,
                 Blocked = new bool[DefaultWidth, DefaultHeight]
             };
-            // 少量掩體，讓戰棋不是完全空地
+            // A little cover so the board is not completely open.
             battle.Blocked[3, 2] = true;
             battle.Blocked[4, 3] = true;
             return battle;
@@ -460,6 +508,7 @@ namespace Game.Core
                 {
                     Id = "m" + i + "-" + m.TemplateId,
                     DisplayName = m.Name,
+                    TemplateId = m.TemplateId,
                     Glyph = glyphs[i],
                     Side = BattleSide.Foe,
                     X = slot.Item1,

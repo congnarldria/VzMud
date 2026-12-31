@@ -51,7 +51,7 @@ namespace Game.Server
             _ = AcceptLoopAsync(_telnet, false, _cts.Token);
             _ = AcceptLoopAsync(_json, true, _cts.Token);
             _ = AutoLoopAsync(_cts.Token);
-            Console.WriteLine("Telnet 埠：" + TelnetPort + "  JSON 埠：" + JsonPort);
+            Console.WriteLine(Loc.F("en", "server.ports", TelnetPort, JsonPort));
             return Task.CompletedTask;
         }
 
@@ -103,16 +103,16 @@ namespace Game.Server
                 try
                 {
                     await telnet.HandshakeAsync(ct);
-                    await telnet.WriteAsync(WelcomeBanner(), ct);
-                    var name = await PromptAsync(telnet, "角色名稱：", true, ct);
+                    await telnet.WriteAsync(Loc.T("en", "login.banner"), ct);
+                    var name = await PromptAsync(telnet, Loc.T("en", "login.name"), true, ct);
                     if (name == null) return;
-                    var password = await PromptAsync(telnet, "密碼：", false, ct);
+                    var password = await PromptAsync(telnet, Loc.T("en", "login.password"), false, ct);
                     if (password == null) return;
                     await telnet.WriteAsync("\r\n", ct);
 
                     if (!await LoginAsync(client, name.Trim(), password, ct))
                     {
-                        await telnet.WriteAsync("登入失敗，連線結束。\r\n", ct);
+                        await telnet.WriteAsync(Loc.T("en", "login.failed") + "\r\n", ct);
                         return;
                     }
 
@@ -162,7 +162,7 @@ namespace Game.Server
                         }
                         catch (JsonException)
                         {
-                            await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"JSON 無法解析\"}");
+                            await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"" + Loc.T("en", "json.bad") + "\"}");
                             continue;
                         }
 
@@ -173,7 +173,7 @@ namespace Game.Server
                             {
                                 if (op != "login")
                                 {
-                                    await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"請先 login\"}");
+                                    await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"" + Loc.T("en", "json.needLogin") + "\"}");
                                     continue;
                                 }
 
@@ -181,7 +181,7 @@ namespace Game.Server
                                 var password = doc.RootElement.GetProperty("password").GetString() ?? "";
                                 if (!await LoginAsync(client, name, password, ct))
                                 {
-                                    await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"登入失敗\"}");
+                                    await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"" + Loc.T("en", "json.loginFailed") + "\"}");
                                     return;
                                 }
 
@@ -438,16 +438,6 @@ namespace Game.Server
         {
             await telnet.WriteAsync(prompt, ct);
             return await telnet.ReadLineAsync(echo, ct);
-        }
-
-        private static string WelcomeBanner()
-        {
-            return
-                "========================================\r\n" +
-                "  地城戰棋 MUD  ·  伺服器權威  ·  UTF-8\r\n" +
-                "  新名稱會自動建立角色。密碼至少 4 碼。\r\n" +
-                "  輸入「說明」查看指令。禁止客戶端作弊。\r\n" +
-                "========================================\r\n";
         }
 
         private sealed class ConnectedClient

@@ -3,34 +3,44 @@ using System;
 namespace Game.Core
 {
     /// <summary>
-    /// 本地詞綴庫：前綴 + 屬性 + 武器類型 + 後綴。
-    /// 數值依地城深度設上限，確保掛機裝與未來 AI 命名裝都能公平 PK。
+    /// Local affix table: prefix + attribute + item type + suffix.
+    /// Stats are capped by dungeon depth so auto-play gear and later AI-named gear stay fair.
     /// </summary>
     public static class LootGenerator
     {
         private static readonly string[] Prefixes =
         {
-            "生鏽的", "鋒利的", "古老的", "詛咒的", "祝福的", "沉重的", "輕盈的", "破損的", "華麗的", "無名的"
+            "Rusty", "Sharp", "Ancient", "Cursed", "Blessed", "Heavy", "Light", "Broken", "Ornate", "Nameless"
         };
 
         private static readonly string[] Attributes =
         {
-            "劇毒", "火焰", "寒冰", "雷電", "神聖", "暗影", "吸血", "疾風"
+            "Venom", "Flame", "Frost", "Storm", "Holy", "Shadow", "Drain", "Gale"
         };
 
         private static readonly string[] WeaponTypes =
         {
-            "短劍", "長劍", "斧", "法杖", "弓", "匕首", "槍", "錘"
+            "Shortsword", "Longsword", "Axe", "Staff", "Bow", "Dagger", "Spear", "Hammer"
+        };
+
+        private static readonly string[] WeaponIds =
+        {
+            "shortsword", "longsword", "axe", "staff", "bow", "dagger", "spear", "hammer"
         };
 
         private static readonly string[] ArmorTypes =
         {
-            "皮甲", "鎖甲", "長袍", "盾牌", "斗篷"
+            "Leather", "Mail", "Robe", "Shield", "Cloak"
+        };
+
+        private static readonly string[] ArmorIds =
+        {
+            "leather", "mail", "robe", "shield", "cloak"
         };
 
         private static readonly string[] Suffixes =
         {
-            "哥布林", "之牙", "的低語", "守護者", "旅人", "地城", "遺跡", "初心者"
+            "of the Goblin", "Fang", "Whisper", "Guardian", "Traveler", "Dungeon", "Ruin", "Novice"
         };
 
         public static int AttackCap(int depth)
@@ -53,7 +63,8 @@ namespace Game.Core
             var heal = Math.Min(12 + depth * 2, HealCap(depth));
             return new Item
             {
-                Name = depth >= 3 ? "濃縮治療藥水" : "治療藥水",
+                Name = depth >= 3 ? Loc.T("en", "item.potionStrong") : Loc.T("en", "item.potion"),
+                ShortId = "potion",
                 Kind = ItemKind.Potion,
                 HealAmount = heal,
                 Depth = depth,
@@ -75,7 +86,7 @@ namespace Game.Core
             var suffix = Suffixes[rng.Next(Suffixes.Length)];
             if (weapon)
             {
-                var type = WeaponTypes[rng.Next(WeaponTypes.Length)];
+                var typeIndex = rng.Next(WeaponTypes.Length);
                 var cap = AttackCap(depth);
                 var bonus = 1 + rng.Next(cap);
                 if (bonus > cap)
@@ -85,7 +96,8 @@ namespace Game.Core
 
                 return new Item
                 {
-                    Name = prefix + attr + type + "・" + suffix,
+                    Name = prefix + " " + attr + " " + WeaponTypes[typeIndex] + " " + suffix,
+                    ShortId = WeaponIds[typeIndex],
                     Kind = ItemKind.Weapon,
                     AtkBonus = bonus,
                     Depth = depth,
@@ -94,7 +106,7 @@ namespace Game.Core
             }
             else
             {
-                var type = ArmorTypes[rng.Next(ArmorTypes.Length)];
+                var typeIndex = rng.Next(ArmorTypes.Length);
                 var cap = DefenseCap(depth);
                 var bonus = 1 + rng.Next(cap);
                 if (bonus > cap)
@@ -104,7 +116,8 @@ namespace Game.Core
 
                 return new Item
                 {
-                    Name = prefix + attr + type + "・" + suffix,
+                    Name = prefix + " " + attr + " " + ArmorTypes[typeIndex] + " " + suffix,
+                    ShortId = ArmorIds[typeIndex],
                     Kind = ItemKind.Armor,
                     DefBonus = bonus,
                     Depth = depth,
@@ -123,7 +136,7 @@ namespace Game.Core
             return RollEquipment(rng, depth);
         }
 
-        /// <summary>將任意來源的裝備數值夾在深度上限內，防止客戶端或外部 AI 灌數值。</summary>
+        /// <summary>Clamp any source of gear to the depth cap so clients or external AI cannot inflate stats.</summary>
         public static void ClampToDepth(Item item)
         {
             if (item == null)
@@ -131,6 +144,7 @@ namespace Game.Core
                 return;
             }
 
+            EnsureIds(item);
             var depth = Math.Max(1, item.Depth);
             if (item.Kind == ItemKind.Weapon)
             {
@@ -145,6 +159,30 @@ namespace Game.Core
             else if (item.Kind == ItemKind.Potion)
             {
                 item.HealAmount = Clamp(item.HealAmount, 1, HealCap(depth));
+            }
+        }
+
+        public static void EnsureIds(Item item)
+        {
+            if (item == null)
+            {
+                return;
+            }
+
+            if (string.IsNullOrEmpty(item.ShortId))
+            {
+                if (item.Kind == ItemKind.Potion)
+                {
+                    item.ShortId = "potion";
+                }
+                else if (item.Kind == ItemKind.Weapon)
+                {
+                    item.ShortId = "weapon";
+                }
+                else if (item.Kind == ItemKind.Armor)
+                {
+                    item.ShortId = "armor";
+                }
             }
         }
 

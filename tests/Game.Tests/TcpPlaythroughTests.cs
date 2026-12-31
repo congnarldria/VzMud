@@ -23,29 +23,53 @@ public class TcpPlaythroughTests
         await b.LoginAsync("測試乙", "pass-b");
 
         await a.SendAsync("邀請 測試乙");
-        await b.WaitForAsync("邀請");
+        await b.WaitForAsync("invited");
         await b.SendAsync("接受");
-        await a.WaitForAsync("加入");
+        await a.WaitForAsync("joined");
 
         await a.SendAsync("進入地城");
-        await a.WaitForAsync("踏入陰暗的地城");
+        await a.WaitForAsync("dark dungeon");
         await a.SendAsync("東");
         await a.WaitForAsync("(2,1)");
         await a.SendAsync("東");
-        var battleText = await a.WaitForAsync("遭遇戰");
-        Assert.Contains("戰棋", battleText);
+        var battleText = await a.WaitForAsync("fight begins");
+        Assert.Contains("Tactics", battleText);
 
         await a.SendAsync("自動");
         await b.SendAsync("自動");
-        var victory = await a.WaitForAsync("戰鬥勝利", TimeSpan.FromSeconds(25));
-        Assert.Contains("戰利品", victory);
+        var victory = await a.WaitForAsync("Victory", TimeSpan.FromSeconds(25));
+        Assert.Contains("Loot", victory);
 
         await a.SendAsync("手動");
         await b.SendAsync("手動");
         await a.SendAsync("撿起");
         await a.SendAsync("狀態");
-        var after = await a.WaitForAsync("金幣");
-        Assert.Contains("金幣", after);
+        var after = await a.WaitForAsync("Gold");
+        Assert.Contains("Gold", after);
+    }
+
+    [Fact]
+    public async Task Login_name_is_case_insensitive()
+    {
+        var dataDir = Path.Combine(Path.GetTempPath(), "mudrpg-case-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataDir);
+        await using var host = new GameServerHost(0, 0, dataDir, seed: 12);
+        await host.StartAsync();
+
+        using (var first = new TelnetTestClient())
+        {
+            await first.ConnectAsync("127.0.0.1", host.TelnetPort);
+            await first.LoginAsync("CaseHero", "pass-c");
+            await first.SendAsync("quit");
+            await first.WaitForAsync("Goodbye");
+        }
+
+        using var second = new TelnetTestClient();
+        await second.ConnectAsync("127.0.0.1", host.TelnetPort);
+        await second.LoginAsync("casehero", "pass-c");
+        await second.SendAsync("WHO");
+        var who = await second.WaitForAsync("CaseHero");
+        Assert.Contains("CaseHero", who);
     }
 
     private sealed class TelnetTestClient : IDisposable
@@ -68,11 +92,11 @@ public class TcpPlaythroughTests
 
         public async Task LoginAsync(string name, string password)
         {
-            await WaitForAsync("角色名稱");
+            await WaitForAsync("Character name");
             await SendAsync(name);
-            await WaitForAsync("密碼");
+            await WaitForAsync("Password");
             await SendAsync(password);
-            await WaitForAsync("歡迎回來");
+            await WaitForAsync("Welcome back");
         }
 
         public async Task SendAsync(string line)
@@ -107,7 +131,7 @@ public class TcpPlaythroughTests
                 AppendDecoded(_buf, n);
             }
 
-            throw new TimeoutException("等待「" + token + "」逾時。目前輸出：\n" + _all);
+            throw new TimeoutException("Timed out waiting for \"" + token + "\". Output so far:\n" + _all);
         }
 
         private void AppendDecoded(byte[] buf, int n)

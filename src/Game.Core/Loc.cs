@@ -1,0 +1,622 @@
+using System;
+using System.Collections.Generic;
+
+namespace Game.Core
+{
+    /// <summary>
+    /// Player-facing strings. Default language is English. Traditional Chinese is optional via lang zh-TW.
+    /// Command aliases stay bilingual regardless of the display language.
+    /// </summary>
+    public static class Loc
+    {
+        public const string English = "en";
+        public const string Chinese = "zh-TW";
+
+        public static string Normalize(string? lang)
+        {
+            if (string.IsNullOrWhiteSpace(lang))
+            {
+                return English;
+            }
+
+            var value = lang.Trim().ToLowerInvariant().Replace('_', '-');
+            if (value == "zh" || value == "zh-tw" || value == "zh-hant" || value == "tw" || value == "chinese")
+            {
+                return Chinese;
+            }
+
+            return English;
+        }
+
+        public static bool IsChinese(string? lang)
+        {
+            return Normalize(lang) == Chinese;
+        }
+
+        public static string T(string? lang, string key)
+        {
+            Dictionary<string, string> table = IsChinese(lang) ? Zh : En;
+            string value;
+            if (table.TryGetValue(key, out value))
+            {
+                return value;
+            }
+
+            if (En.TryGetValue(key, out value))
+            {
+                return value;
+            }
+
+            return key;
+        }
+
+        public static string F(string? lang, string key, params object[] args)
+        {
+            return string.Format(T(lang, key), args);
+        }
+
+        public static string DirectionName(string? lang, Direction direction)
+        {
+            if (IsChinese(lang))
+            {
+                return Directions.ToChinese(direction);
+            }
+
+            switch (direction)
+            {
+                case Direction.North: return "north";
+                case Direction.East: return "east";
+                case Direction.South: return "south";
+                default: return "west";
+            }
+        }
+
+        public static string MonsterName(string? lang, string templateId)
+        {
+            switch (templateId)
+            {
+                case "slime": return T(lang, "monster.slime");
+                case "skeleton": return T(lang, "monster.skeleton");
+                default: return T(lang, "monster.goblin");
+            }
+        }
+
+        public static bool MatchesMonster(string argument, string templateId, string displayName)
+        {
+            if (string.IsNullOrWhiteSpace(argument))
+            {
+                return false;
+            }
+
+            if (displayName.IndexOf(argument, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                string.Equals(displayName, argument, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            var aliases = MonsterAliases(templateId);
+            for (var i = 0; i < aliases.Length; i++)
+            {
+                if (aliases[i].IndexOf(argument, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    argument.IndexOf(aliases[i], StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public static string[] MonsterAliases(string templateId)
+        {
+            switch (templateId)
+            {
+                case "slime": return new[] { "Slime", "史萊姆" };
+                case "skeleton": return new[] { "Skeleton", "骷髏兵", "骷髅兵" };
+                default: return new[] { "Goblin", "哥布林" };
+            }
+        }
+
+        private static readonly Dictionary<string, string> En = new Dictionary<string, string>
+        {
+            ["login.banner"] = "========================================\r\n  VzMud  ·  server-authoritative  ·  UTF-8\r\n  A new name creates a character. Password must be at least 4 characters.\r\n  Type help for commands. The client cannot cheat; the server checks every action.\r\n========================================\r\n",
+            ["login.name"] = "Character name: ",
+            ["login.password"] = "Password: ",
+            ["login.failed"] = "Login failed. Connection closed.",
+            ["login.badName"] = "Name must be 1-16 characters and cannot contain path symbols.",
+            ["login.badPassword"] = "Password must be at least 4 characters.",
+            ["login.created"] = "New character created.",
+            ["login.ok"] = "Login successful.",
+            ["login.wrongPassword"] = "Wrong password.",
+            ["login.alreadyOnline"] = "That character is already online.",
+            ["login.welcome"] = "Welcome back, {0}. Type help for commands.",
+            ["login.enterWorld"] = "{0} entered the world.",
+            ["login.leaveWorld"] = "{0} left the world.",
+            ["login.notInWorld"] = "You are not in the world yet.",
+            ["login.bye"] = "Goodbye. Progress is saved by the server.",
+            ["error.unknown"] = "I don't understand \"{0}\". Type help for commands.",
+            ["error.wall"] = "A wall blocks the way.",
+            ["error.tileFull"] = "That tile already has too many adventurers (at most {0}).",
+            ["error.gateCrowded"] = "The entrance is too crowded. Try again later.",
+            ["error.notLeaderMove"] = "The party leader decides movement. You are a member.",
+            ["error.notLeaderTurn"] = "The party leader sets facing.",
+            ["error.notLeaderEnter"] = "The party leader must lead the party into the dungeon.",
+            ["error.notLeaderLeave"] = "The party leader must lead the party back to town.",
+            ["error.noTownExit"] = "There is no exit that way.",
+            ["error.alreadyDungeon"] = "You are already in the dungeon.",
+            ["error.alreadyTown"] = "You are already in town.",
+            ["error.needGate"] = "Go to the square or the dungeon gate, then type enter.",
+            ["error.leaveOnlyExit"] = "You can return to town only from the entrance or the far stone door.",
+            ["error.noChestHere"] = "There is no chest here.",
+            ["error.noChest"] = "There is no unopened chest here.",
+            ["error.nothingPickup"] = "There is nothing here to pick up.",
+            ["error.nothingGround"] = "There is nothing on the ground.",
+            ["error.noSuchLoot"] = "That item is not on the ground.",
+            ["error.noEquip"] = "You do not have that equipment.",
+            ["error.notEquip"] = "That is not equipment.",
+            ["error.noPotion"] = "You have no potion to use.",
+            ["error.restTavern"] = "You can only rest in the tavern.",
+            ["error.shopTavern"] = "Only the tavern sells potions.",
+            ["error.noGold"] = "Not enough gold (need {0}).",
+            ["error.inviteWho"] = "Invite whom?",
+            ["error.notOnline"] = "That player is not online.",
+            ["error.inviteSelf"] = "You cannot invite yourself.",
+            ["error.inviteSamePlace"] = "You can only invite someone standing in the same place.",
+            ["error.alreadyParty"] = "That player is already in a party.",
+            ["error.partyFull"] = "The party is full (at most 4).",
+            ["error.youHaveParty"] = "You are already in a party.",
+            ["error.noInvite"] = "You have no party invite.",
+            ["error.inviteExpired"] = "The invite expired (the other player is offline or elsewhere).",
+            ["error.noParty"] = "You are not in a party.",
+            ["error.notInBattle"] = "You are not in combat. Approach a monster or enter the arena first.",
+            ["error.notInBattleShort"] = "You are not in combat.",
+            ["error.needArena"] = "Go to the arena before challenging anyone.",
+            ["error.challengeWho"] = "Challenge whom?",
+            ["error.targetNotArena"] = "That player is not in the arena.",
+            ["error.someoneFighting"] = "Someone is already fighting.",
+            ["error.challengeAlly"] = "You cannot challenge your own party.",
+            ["error.notYourPhase"] = "It is not your turn.",
+            ["error.downed"] = "You are down and must wait for the battle to end.",
+            ["error.noTarget"] = "No target is in range. Move closer first.",
+            ["error.battleCommand"] = "You cannot use that command in combat.",
+            ["error.battleMoveHint"] = "Use battle commands to move during combat.",
+            ["error.sayWhat"] = "Say what?",
+            ["error.mapTown"] = "Town has no dungeon minimap. Enter the dungeon, then type map.",
+            ["ok.inviteSent"] = "Invited {0}.",
+            ["ok.inviteRecv"] = "{0} invited you to a party. Type accept or decline.",
+            ["ok.joined"] = "You joined {0}'s party.",
+            ["ok.memberJoined"] = "{0} joined the party.",
+            ["ok.declined"] = "You declined the invite.",
+            ["ok.inviteDeclined"] = "{0} declined the invite.",
+            ["ok.leftParty"] = "You left the party.",
+            ["ok.memberLeft"] = "{0} left the party.",
+            ["ok.offlineLeft"] = "{0} went offline and left the party.",
+            ["ok.disbanded"] = "The party disbanded.",
+            ["ok.newLeader"] = "You are the new party leader.",
+            ["ok.enterDungeon"] = "You step into the dark dungeon.",
+            ["ok.leaveDungeon"] = "You return to the dungeon gate.",
+            ["ok.moved"] = "The party moves {0}.",
+            ["ok.turned"] = "You turn to face {0}.",
+            ["ok.arrived"] = "You arrive at {0}.",
+            ["ok.chest"] = "The chest opens. Gold and items spill onto the ground. Type get.",
+            ["ok.gold"] = "You pick up {0} gold.",
+            ["ok.item"] = "You pick up {0}.",
+            ["ok.equip"] = "You equip {0}.",
+            ["ok.potion"] = "You drink {0}. HP {1} -> {2}.",
+            ["ok.rest"] = "You rest in the tavern. HP is fully restored.",
+            ["ok.bought"] = "You buy {0}. Gold left: {1}.",
+            ["ok.mode"] = "Control mode is now {0}.",
+            ["ok.aiFallbackHint"] = "No usable AI key is configured. Advisor mode will fall back to local auto.",
+            ["ok.aiOffline"] = "AI is temporarily offline. Switched to local auto.",
+            ["ok.auto"] = "[auto] {0}",
+            ["ok.who"] = "Online: {0}",
+            ["ok.say"] = "{0}: \"{1}\"",
+            ["ok.exp"] = "Gained {0} experience.",
+            ["ok.level"] = "Level up! You are now Lv{0}.",
+            ["ok.victory"] = "Victory! Loot is on the ground. Type get.",
+            ["ok.defeat"] = "You were defeated and sent back to the tavern to recover.",
+            ["ok.arenaWinA"] = "The challenger wins! HP is restored in the arena.",
+            ["ok.arenaWinB"] = "The defender wins! HP is restored in the arena.",
+            ["ok.encounter"] = "A fight begins! Monsters block the way.",
+            ["ok.arenaStart"] = "Arena battle! {0} versus {1}.",
+            ["ok.battleQuit"] = "Disconnecting during combat counts as being downed.",
+            ["ok.forfeit"] = "{0} disconnected and is treated as downed.",
+            ["ok.wait"] = "{0} waits.",
+            ["ok.phasePlayer"] = "-- Your turn {0} --",
+            ["ok.phaseEnemy"] = "-- Enemy turn --",
+            ["ok.phaseFoePlayers"] = "-- Opponent turn --",
+            ["ok.phaseRound"] = "-- Round {0} --",
+            ["ok.lang"] = "Language set to {0}.",
+            ["ok.langBad"] = "Use lang en or lang zh-TW.",
+            ["ok.keyHint"] = "Configure BYOK on the server with environment variables. Do not paste API keys into a public channel. The core never stores a plaintext key.",
+            ["town.square"] = "Town Square",
+            ["town.tavern"] = "Tavern",
+            ["town.gate"] = "Dungeon Gate",
+            ["town.arena"] = "Arena",
+            ["town.square.desc"] = "A square busy with adventurers. North is the tavern, east is the dungeon gate, south is the arena.",
+            ["town.tavern.desc"] = "The hearth is warm. The keeper polishes a mug. Type rest, or buy potion.",
+            ["town.gate.desc"] = "A huge stone door leads underground. Type enter to start exploring.",
+            ["town.arena.desc"] = "Old sword marks scar the sand. Type challenge <name> to fight with the same tactics engine.",
+            ["town.square.exits"] = "north (tavern), east (dungeon gate), south (arena)",
+            ["town.tavern.exits"] = "south (square)",
+            ["town.gate.exits"] = "west (square)",
+            ["town.arena.exits"] = "north (square)",
+            ["look.town"] = "[{0}]\n{1}\nExits: {2}",
+            ["look.people"] = "Present: {0}",
+            ["look.dungeon"] = "[Dungeon ({0},{1}) depth {2}] facing {3}",
+            ["look.exits"] = "Exits: {0}",
+            ["look.monsters"] = "Monsters: {0}",
+            ["look.chest"] = "There is a chest here.",
+            ["look.ground"] = "On the ground: {0}",
+            ["look.gold"] = "{0} gold",
+            ["look.party"] = "Party size {0} / tile {1}/{2}",
+            ["look.battleHint"] = "Commands: move x y, kill <id>, hit <id>, wait, use potion",
+            ["tile.wall"] = "A thick stone wall blocks the way.",
+            ["tile.start"] = "Dungeon entrance. Damp stairs lead back to town. Torches crackle on the walls.",
+            ["tile.exit"] = "A stone door at the far end. Beyond it you can return to town.",
+            ["tile.chest"] = "A dust-covered chest sits in the corner.",
+            ["tile.floor1"] = "The flagstones are damp, and moss climbs the walls. ({0},{1}).",
+            ["tile.floor2"] = "The corridor darkens. The air smells of mildew. ({0},{1}).",
+            ["tile.floor3"] = "A deep passage swallows every footstep. ({0},{1}).",
+            ["tile.monsters"] = " Monsters lurk here.",
+            ["tile.cleared"] = " Footprints remain after the fight.",
+            ["monster.goblin"] = "Goblin",
+            ["monster.slime"] = "Slime",
+            ["monster.skeleton"] = "Skeleton",
+            ["item.potion"] = "Healing Potion",
+            ["item.potionStrong"] = "Concentrated Healing Potion",
+            ["item.starter"] = "Training Shortsword",
+            ["item.weapon"] = "{0} (weapon ATK+{1})",
+            ["item.armor"] = "{0} (armor DEF+{1})",
+            ["item.potionDesc"] = "{0} (restores {1} HP)",
+            ["mode.manual"] = "Manual",
+            ["mode.auto"] = "LocalAuto",
+            ["mode.ai"] = "AI advisor AI_BYOK",
+            ["status.line1"] = "[{0}] Lv{1}  EXP {2}/{3}",
+            ["status.line2"] = "HP {0}/{1}  ATK {2}  DEF {3}  SPD {4}",
+            ["status.line3"] = "Move {0}  Range {1}  Gold {2}",
+            ["status.weapon"] = "Weapon: {0}",
+            ["status.armor"] = "Armor: {0}",
+            ["status.none"] = "none",
+            ["status.mode"] = "Mode: {0}",
+            ["inv.empty"] = "Your pack is empty.",
+            ["inv.title"] = "[Inventory]",
+            ["map.title"] = "[Minimap] facing {0}  position ({1},{2})",
+            ["map.legend"] = "Legend: arrow=you  #wall  .floor  !monster  Cchest  Sstart  Eexit  @other",
+            ["party.title"] = "[Party]",
+            ["battle.ended"] = "The battle is already over.",
+            ["battle.downMove"] = "You are down and cannot move.",
+            ["battle.acted"] = "You have already acted this turn.",
+            ["battle.moved"] = "You have already moved this turn.",
+            ["battle.badTile"] = "You cannot move to that tile.",
+            ["battle.occupied"] = "That tile is occupied.",
+            ["battle.stay"] = "{0} holds position.",
+            ["battle.range"] = "Out of move range (move {0}).",
+            ["battle.movedTo"] = "{0} moves to ({1},{2}).",
+            ["battle.downAtk"] = "You are down and cannot attack.",
+            ["battle.noTarget"] = "No attack target found.",
+            ["battle.ally"] = "You cannot attack an ally.",
+            ["battle.outOfRange"] = "Target is out of range (range {0}).",
+            ["battle.hit"] = "{0} attacks {1} for {2} damage.",
+            ["battle.kill"] = " {0} falls.",
+            ["battle.hp"] = " {0} has {1}/{2} HP left.",
+            ["battle.title"] = "[Tactics {0}x{1}] round {2}  phase: {3}",
+            ["battle.phase.player"] = "party",
+            ["battle.phase.enemy"] = "enemy",
+            ["battle.phase.ended"] = "ended",
+            ["battle.legend"] = "Legend:",
+            ["battle.unit"] = "  {0} {1} HP {2}/{3} at ({4},{5}){6}",
+            ["battle.actedMark"] = " [acted]",
+            ["help"] = "======== Commands ========\nTopics: help movement | look | items | combat | party | shop | social | battle | match\nMove: n s e w ne nw se sw u d | go <dir> | forward back left right\nLook: l / look [id]    Items: i / inventory | sc / score | hp\nLoot: get <id|all> | drop <id> | give <id|amount> to <player>\nGear: wield <id> | unwield | wear <id> | remove <id|all>\nFight: kill <id> | hit <id>    Battle grid: move x y | kill <id> | wait\nParty: party | party invite <id> | party join | party leave | party disband | follow <id>\nShop: list | buy <id>     Talk: say <msg> | 'msg | tell <id> <msg> | reply <msg> | chat <msg> | emote <text> | who\nOther: alias | alias <name> <command $*> | h | lang en | lang zh-TW | help | quit\nTargets: any prefix of the id works, case-insensitive. kill g, kill gob, and kill goblin all match.\nIf several things match, the first in room/list order wins. Add a number for the Nth match: kill g 2, potion 3.\nCommands, aliases, ids, and player names are all case-insensitive, including login.\nTraditional Chinese aliases still work, for example 北 and 攻擊哥布林.\nThe server validates every action.",
+            ["help.movement"] = "Movement: n s e w ne nw se sw u d, or go <dir>. Dungeon crawl also accepts forward, back, left, right. At the dungeon entrance, u returns to town.",
+            ["help.look"] = "l or look shows the room. look <id> examines a player, monster, or item. map shows the dungeon minimap.",
+            ["help.items"] = "i / inventory lists items. get <id> or get all picks up loot. drop <id> puts an item down. give <id|amount> to <player> transfers an item or gold. wield/unwield weapons; wear/remove armor.",
+            ["help.combat"] = "Entering a monster tile starts a fight. kill <id> or hit <id> attacks. In battle use move x y, kill <id>, hit <id>, wait.",
+            ["help.party"] = "party shows the group. party invite <id>, party join, party leave, party disband. follow <id> walks with another player. A tile holds at most 4 characters.",
+            ["help.shop"] = "In the tavern, list shows goods and buy <id> purchases them. rest restores HP.",
+            ["help.social"] = "say <msg> or '<msg> speaks to the room. tell <id> <msg> whispers. reply <msg> answers the last tell. chat <msg> talks to everyone online. emote <text> performs an action. who lists online players.",
+            ["help.battle"] = "FEH-style grid: move x y, then kill <id> or hit <id>. wait ends your action. Compass steps move one tile. Unit targets use the same prefix and index rules.",
+            ["help.match"] = "Target matching: type any prefix of the English id, ignoring case. kill g, look gob, get p, tell a hi, and party invite b all work. The first match in room or list order wins. An optional number picks the Nth match: kill goblin 2, get potion 1. An index past the last match is an error. The same rules apply on the battle board and to player names.",
+            ["json.bad"] = "JSON could not be parsed",
+            ["json.needLogin"] = "login first",
+            ["json.loginFailed"] = "login failed",
+            ["server.start"] = "Starting VzMud server...",
+            ["server.data"] = "Data directory: {0}",
+            ["server.key"] = "Put the AI key in environment variable MUD_AI_API_KEY. Do not hardcode it.",
+            ["server.ports"] = "Telnet port: {0}  JSON port: {1}",
+            ["server.telnet"] = "On Windows 10: telnet localhost {0}",
+            ["server.stop"] = "Press Ctrl+C to stop.",
+            ["ok.drop"] = "You drop {0}.",
+            ["ok.give"] = "You give {0} to {1}.",
+            ["ok.receive"] = "{0} gives you {1}.",
+            ["ok.unwield"] = "You unwield {0}.",
+            ["ok.remove"] = "You remove {0}.",
+            ["ok.tell"] = "You tell {0}: {1}",
+            ["ok.tellRecv"] = "{0} tells you: {1}",
+            ["ok.chat"] = "[chat] {0}: {1}",
+            ["ok.emote"] = "{0} {1}",
+            ["ok.follow"] = "You follow {0}.",
+            ["ok.unfollow"] = "You stop following.",
+            ["ok.aliasSet"] = "Alias {0} = {1}",
+            ["ok.aliasList"] = "Aliases:\n{0}",
+            ["ok.aliasEmpty"] = "You have no aliases.",
+            ["ok.history"] = "History:\n{0}",
+            ["ok.historyEmpty"] = "No command history yet.",
+            ["ok.shop"] = "Shop:\n{0}",
+            ["ok.hp"] = "HP {0}/{1}",
+            ["ok.lookAt"] = "{0}",
+            ["error.noItem"] = "You do not have that item.",
+            ["error.giveSyntax"] = "Use: give <id|amount> to <player>",
+            ["error.notHere"] = "That person is not here.",
+            ["error.noTell"] = "Tell whom, and what?",
+            ["error.noReply"] = "You have nobody to reply to.",
+            ["error.nothingWielded"] = "You are not wielding anything.",
+            ["error.nothingWorn"] = "You are not wearing that.",
+            ["error.aliasSyntax"] = "Use: alias <name> <command>",
+            ["error.shopOnly"] = "There is no shop here.",
+            ["error.noSuchGood"] = "The shop does not sell that.",
+            ["error.followSelf"] = "You cannot follow yourself.",
+            ["error.noFollow"] = "You are not following anyone.",
+            ["error.cantDrop"] = "You cannot drop that here.",
+            ["error.needTarget"] = "Name a target.",
+            ["error.noMatch"] = "No match for '{0}'.",
+            ["error.badIndex"] = "There is no '{0} {1}' here. {2} match(es).",
+            ["error.noVertical"] = "There is no exit that way.",
+            ["error.notWeapon"] = "That is not a weapon.",
+            ["error.notArmor"] = "That is not armor.",
+            ["ok.wield"] = "You wield {0}.",
+            ["ok.wear"] = "You wear {0}."
+        };
+
+        private static readonly Dictionary<string, string> Zh = new Dictionary<string, string>
+        {
+            ["login.banner"] = "========================================\r\n  VzMud  ·  伺服器權威  ·  UTF-8\r\n  新名稱會自動建立角色。密碼至少 4 碼。\r\n  輸入 help 或「說明」查看指令。禁止客戶端作弊。\r\n========================================\r\n",
+            ["login.name"] = "角色名稱：",
+            ["login.password"] = "密碼：",
+            ["login.failed"] = "登入失敗，連線結束。",
+            ["login.badName"] = "名稱需為 1～16 個字，且不可含路徑符號。",
+            ["login.badPassword"] = "密碼至少 4 個字元。",
+            ["login.created"] = "新角色已建立。",
+            ["login.ok"] = "登入成功。",
+            ["login.wrongPassword"] = "密碼錯誤。",
+            ["login.alreadyOnline"] = "此角色已在線上。",
+            ["login.welcome"] = "歡迎回來，{0}。輸入 help 查看指令。",
+            ["login.enterWorld"] = "{0} 進入了世界。",
+            ["login.leaveWorld"] = "{0} 離開了世界。",
+            ["login.notInWorld"] = "尚未進入世界。",
+            ["login.bye"] = "再見。進度已交由伺服器保存。",
+            ["error.unknown"] = "聽不懂「{0}」。輸入 help 查看指令。",
+            ["error.wall"] = "那邊是牆，無法前進。",
+            ["error.tileFull"] = "那一格已有太多冒險者（每格最多 {0} 人）。",
+            ["error.gateCrowded"] = "入口太擠了，稍後再進去。",
+            ["error.notLeaderMove"] = "隊伍移動由隊長決定。你目前是隊員。",
+            ["error.notLeaderTurn"] = "面向由隊長調整。",
+            ["error.notLeaderEnter"] = "請由隊長帶隊進入地城。",
+            ["error.notLeaderLeave"] = "請由隊長帶隊回城。",
+            ["error.noTownExit"] = "這個方向沒有出路。",
+            ["error.alreadyDungeon"] = "你已經在地城裡。",
+            ["error.alreadyTown"] = "你已經在城鎮。",
+            ["error.needGate"] = "請先到廣場或地城入口，再輸入 enter。",
+            ["error.leaveOnlyExit"] = "只有入口或深處石門可以回城。",
+            ["error.noChestHere"] = "這裡沒有寶箱。",
+            ["error.noChest"] = "這裡沒有可打開的寶箱。",
+            ["error.nothingPickup"] = "這裡沒有可撿的東西。",
+            ["error.nothingGround"] = "地上什麼都沒有。",
+            ["error.noSuchLoot"] = "地上沒有那樣東西。",
+            ["error.noEquip"] = "背包裡沒有這件裝備。",
+            ["error.notEquip"] = "這不是可裝備的物品。",
+            ["error.noPotion"] = "沒有可用的藥水。",
+            ["error.restTavern"] = "只有酒館可以休息。",
+            ["error.shopTavern"] = "只有酒館出售藥水。",
+            ["error.noGold"] = "金幣不足（需要 {0}）。",
+            ["error.inviteWho"] = "邀請誰？",
+            ["error.notOnline"] = "對方不在線上。",
+            ["error.inviteSelf"] = "不能邀請自己。",
+            ["error.inviteSamePlace"] = "只能邀請站在同一地點的冒險者。",
+            ["error.alreadyParty"] = "對方已有隊伍。",
+            ["error.partyFull"] = "隊伍已滿（最多 4 人）。",
+            ["error.youHaveParty"] = "你已經在隊伍中。",
+            ["error.noInvite"] = "目前沒有隊伍邀請。",
+            ["error.inviteExpired"] = "邀請已失效（對方離線或不在同一地點）。",
+            ["error.noParty"] = "你沒有隊伍。",
+            ["error.notInBattle"] = "現在不在戰鬥中。靠近怪物或進入競技場後再攻擊。",
+            ["error.notInBattleShort"] = "現在不在戰鬥中。",
+            ["error.needArena"] = "請先到競技場再挑戰。",
+            ["error.challengeWho"] = "挑戰誰？",
+            ["error.targetNotArena"] = "對方不在競技場。",
+            ["error.someoneFighting"] = "有人正在戰鬥中。",
+            ["error.challengeAlly"] = "不能挑戰自己的隊友。",
+            ["error.notYourPhase"] = "現在不是你的行動階段。",
+            ["error.downed"] = "你已倒下，等待戰鬥結束。",
+            ["error.noTarget"] = "射程內沒有可攻擊的目標。先移動靠近。",
+            ["error.battleCommand"] = "戰鬥中無法執行這個指令。",
+            ["error.battleMoveHint"] = "戰鬥中請用戰棋指令移動。",
+            ["error.sayWhat"] = "要說什麼？",
+            ["error.mapTown"] = "城鎮沒有地城小地圖。進入地城後再輸入 map。",
+            ["ok.inviteSent"] = "已邀請 {0}。",
+            ["ok.inviteRecv"] = "{0} 邀請你加入隊伍。輸入 accept 或 decline。",
+            ["ok.joined"] = "你加入了 {0} 的隊伍。",
+            ["ok.memberJoined"] = "{0} 加入了隊伍。",
+            ["ok.declined"] = "你拒絕了邀請。",
+            ["ok.inviteDeclined"] = "{0} 拒絕了邀請。",
+            ["ok.leftParty"] = "你離開了隊伍。",
+            ["ok.memberLeft"] = "{0} 離開了隊伍。",
+            ["ok.offlineLeft"] = "{0} 離線離開隊伍。",
+            ["ok.disbanded"] = "隊伍已解散。",
+            ["ok.newLeader"] = "你成為新隊長。",
+            ["ok.enterDungeon"] = "你們踏入陰暗的地城。",
+            ["ok.leaveDungeon"] = "你們回到地城入口。",
+            ["ok.moved"] = "隊伍向{0}移動。",
+            ["ok.turned"] = "你轉向{0}。",
+            ["ok.arrived"] = "你們來到{0}。",
+            ["ok.chest"] = "寶箱打開了，地上出現金幣與物品。輸入 get。",
+            ["ok.gold"] = "你撿起 {0} 金幣。",
+            ["ok.item"] = "你撿起了 {0}。",
+            ["ok.equip"] = "你裝備了 {0}。",
+            ["ok.potion"] = "你喝下{0}，HP {1} → {2}。",
+            ["ok.rest"] = "你在酒館休息，HP 完全回復。",
+            ["ok.bought"] = "你買下 {0}，剩餘金幣 {1}。",
+            ["ok.mode"] = "操作模式改為 {0}。",
+            ["ok.aiFallbackHint"] = "尚未設定可用的 AI 金鑰，軍師模式會在決策時自動改用本地掛機。",
+            ["ok.aiOffline"] = "AI 暫時離線，已自動切換為本地掛機模式。",
+            ["ok.auto"] = "〔掛機〕{0}",
+            ["ok.who"] = "在線：{0}",
+            ["ok.say"] = "{0}：「{1}」",
+            ["ok.exp"] = "獲得經驗 {0}。",
+            ["ok.level"] = "升級！現在是 Lv{0}。",
+            ["ok.victory"] = "戰鬥勝利！地上留下戰利品，輸入 get。",
+            ["ok.defeat"] = "你們被打敗，被送回酒館休養。",
+            ["ok.arenaWinA"] = "挑戰方獲勝！雙方 HP 已在競技場回復。",
+            ["ok.arenaWinB"] = "應戰方獲勝！雙方 HP 已在競技場回復。",
+            ["ok.encounter"] = "遭遇戰開始！怪物擋住去路。",
+            ["ok.arenaStart"] = "競技場開戰！{0} 對上 {1}。",
+            ["ok.battleQuit"] = "戰鬥中離線將視為倒下。",
+            ["ok.forfeit"] = "{0} 離線，視同倒下。",
+            ["ok.wait"] = "{0} 待機。",
+            ["ok.phasePlayer"] = "—— 我方回合 {0} ——",
+            ["ok.phaseEnemy"] = "—— 敵方回合 ——",
+            ["ok.phaseFoePlayers"] = "—— 對手行動 ——",
+            ["ok.phaseRound"] = "—— 回合 {0} ——",
+            ["ok.lang"] = "語言已設為 {0}。",
+            ["ok.langBad"] = "請使用 lang en 或 lang zh-TW。",
+            ["ok.keyHint"] = "請在伺服器端以環境變數設定 BYOK，不要把金鑰打在公開頻道。核心不會保存明文金鑰。",
+            ["town.square"] = "城鎮廣場",
+            ["town.tavern"] = "酒館",
+            ["town.gate"] = "地城入口",
+            ["town.arena"] = "競技場",
+            ["town.square.desc"] = "冒險者來往的廣場。北面是酒館，東面是地城入口，南面是競技場。",
+            ["town.tavern.desc"] = "爐火溫暖。老闆擦著杯子。可 rest 或 buy potion。",
+            ["town.gate.desc"] = "巨大的石門通往地下。輸入 enter 開始探索。",
+            ["town.arena.desc"] = "沙地上留著舊日劍痕。輸入 challenge <名字> 用同一套戰棋對決。",
+            ["town.square.exits"] = "北（酒館）、東（地城入口）、南（競技場）",
+            ["town.tavern.exits"] = "南（廣場）",
+            ["town.gate.exits"] = "西（廣場）",
+            ["town.arena.exits"] = "北（廣場）",
+            ["look.town"] = "【{0}】\n{1}\n出口：{2}",
+            ["look.people"] = "在場：{0}",
+            ["look.dungeon"] = "【地城 ({0},{1}) 深度{2}】面向{3}",
+            ["look.exits"] = "出口：{0}",
+            ["look.monsters"] = "怪物：{0}",
+            ["look.chest"] = "這裡有一只寶箱。",
+            ["look.ground"] = "地上：{0}",
+            ["look.gold"] = "{0} 金幣",
+            ["look.party"] = "隊伍人數 {0}／本格 {1}/{2}",
+            ["look.battleHint"] = "輸入：move x y、kill <id>、hit <id>、wait、use potion",
+            ["tile.wall"] = "厚實的石牆擋住去路。",
+            ["tile.start"] = "地城入口。潮濕的階梯通往城鎮，火把在牆上噼啪作響。",
+            ["tile.exit"] = "深處的石門。推開後可以返回城鎮。",
+            ["tile.chest"] = "角落放著一只落滿灰塵的寶箱。",
+            ["tile.floor1"] = "石板地面微微潮濕，牆上長著青苔。（{0},{1}）。",
+            ["tile.floor2"] = "甬道轉暗，空氣帶著霉味。（{0},{1}）。",
+            ["tile.floor3"] = "深處迴廊，腳步聲被黑暗吞沒。（{0},{1}）。",
+            ["tile.monsters"] = "這裡有怪物徘徊。",
+            ["tile.cleared"] = "戰鬥後的地面還留著腳印。",
+            ["monster.goblin"] = "哥布林",
+            ["monster.slime"] = "史萊姆",
+            ["monster.skeleton"] = "骷髏兵",
+            ["item.potion"] = "治療藥水",
+            ["item.potionStrong"] = "濃縮治療藥水",
+            ["item.starter"] = "練習用短劍",
+            ["item.weapon"] = "{0}（武器 攻擊+{1}）",
+            ["item.armor"] = "{0}（防具 防禦+{1}）",
+            ["item.potionDesc"] = "{0}（回復 {1} HP）",
+            ["mode.manual"] = "手動 Manual",
+            ["mode.auto"] = "本地掛機 LocalAuto",
+            ["mode.ai"] = "AI 軍師 AI_BYOK",
+            ["status.line1"] = "【{0}】 Lv{1}  EXP {2}/{3}",
+            ["status.line2"] = "HP {0}/{1}  攻擊 {2}  防禦 {3}  速度 {4}",
+            ["status.line3"] = "移動 {0}  射程 {1}  金幣 {2}",
+            ["status.weapon"] = "武器：{0}",
+            ["status.armor"] = "防具：{0}",
+            ["status.none"] = "無",
+            ["status.mode"] = "模式：{0}",
+            ["inv.empty"] = "背包是空的。",
+            ["inv.title"] = "【背包】",
+            ["map.title"] = "【小地圖】面向{0}  位置({1},{2})",
+            ["map.legend"] = "符號：箭頭=你  #牆  .地板  !怪  C箱  S入口  E出口  @其他冒險者",
+            ["party.title"] = "【隊伍】",
+            ["battle.ended"] = "戰鬥已結束。",
+            ["battle.downMove"] = "你已倒下，無法移動。",
+            ["battle.acted"] = "本回合已行動完畢。",
+            ["battle.moved"] = "本回合已經移動過。",
+            ["battle.badTile"] = "無法移動到該格。",
+            ["battle.occupied"] = "該格已有單位。",
+            ["battle.stay"] = "{0} 原地待命。",
+            ["battle.range"] = "超出移動範圍（移動力 {0}）。",
+            ["battle.movedTo"] = "{0} 移動到 ({1},{2})。",
+            ["battle.downAtk"] = "你已倒下，無法攻擊。",
+            ["battle.noTarget"] = "找不到攻擊目標。",
+            ["battle.ally"] = "不能攻擊同伴。",
+            ["battle.outOfRange"] = "目標不在攻擊範圍內（射程 {0}）。",
+            ["battle.hit"] = "{0} 攻擊 {1}，造成 {2} 傷害。",
+            ["battle.kill"] = "{0} 倒下了。",
+            ["battle.hp"] = "{0} 剩餘 HP {1}/{2}。",
+            ["battle.title"] = "【戰棋 {0}x{1}】回合 {2}  階段：{3}",
+            ["battle.phase.player"] = "我方",
+            ["battle.phase.enemy"] = "敵方",
+            ["battle.phase.ended"] = "結束",
+            ["battle.legend"] = "圖例：",
+            ["battle.unit"] = "  {0} {1} HP {2}/{3} 位置({4},{5}){6}",
+            ["battle.actedMark"] = " [已行動]",
+            ["help"] = "======== 指令說明 ========\n主題：help movement | look | items | combat | party | shop | social | battle | match\n移動：n s e w ne nw se sw u d｜go <方向>｜forward back left right\n觀察：l / look [id]　物品：i / inventory｜sc / score｜hp\n撿取：get <id|all>｜drop <id>｜give <id|數量> to <玩家>\n裝備：wield <id>｜unwield｜wear <id>｜remove <id|all>\n戰鬥：kill <id>｜hit <id>　戰棋：move x y｜kill <id>｜wait\n隊伍：party｜party invite <id>｜party join｜party leave｜party disband｜follow <id>\n商店：list｜buy <id>　交談：say｜'｜tell｜reply｜chat｜emote｜who\n其他：alias｜h｜lang en｜lang zh-TW｜help｜quit\n目標可用 id 的任意前綴，不分大小寫。kill g、kill gob、kill goblin 都可以。\n多個符合時取房間／列表中的第一個。加數字可選第 N 個：kill g 2、potion 3。\n指令、別名、id、玩家名稱（含登入）都不分大小寫。\n繁中別名仍可用，例如 北、攻擊哥布林。",
+            ["help.movement"] = "移動：n s e w ne nw se sw u d，或 go <方向>。地城也可 forward、back、left、right。在入口輸入 u 可回城。",
+            ["help.look"] = "l 或 look 查看房間。look <id> 查看玩家、怪物或物品。map 顯示小地圖。",
+            ["help.items"] = "i 查看背包。get <id> 或 get all 撿取。drop <id> 丟下。give <id|數量> to <玩家> 給予物品或金幣。wield/unwield 武器；wear/remove 防具。",
+            ["help.combat"] = "走進有怪物的格子會開戰。kill <id> 或 hit <id> 攻擊。戰棋中使用 move x y、kill、hit、wait。",
+            ["help.party"] = "party 顯示隊伍。party invite / join / leave / disband。follow <id> 跟隨其他玩家。每格最多 4 人。",
+            ["help.shop"] = "酒館中 list 查看商品，buy <id> 購買。rest 回復 HP。",
+            ["help.social"] = "say 或 ' 對房間說話。tell 密語。reply 回覆。chat 對全服說話。emote 做動作。who 列出在線玩家。",
+            ["help.battle"] = "戰棋：先 move x y，再 kill <id> 或 hit <id>。wait 結束行動。單位目標同樣使用前綴與序號。",
+            ["help.match"] = "目標比對：輸入英文 id 的任意前綴，不分大小寫。kill g、look gob、get p、tell a hi、party invite b 都可以。多個符合時取第一個。加數字選第 N 個：kill goblin 2。序號超出範圍會提示錯誤。戰棋單位與玩家名稱使用同一套規則。",
+            ["json.bad"] = "JSON 無法解析",
+            ["json.needLogin"] = "請先 login",
+            ["json.loginFailed"] = "登入失敗",
+            ["server.start"] = "啟動 VzMud 伺服器…",
+            ["server.data"] = "資料目錄：{0}",
+            ["server.key"] = "AI 金鑰請放環境變數 MUD_AI_API_KEY，不要寫進程式。",
+            ["server.ports"] = "Telnet 埠：{0}  JSON 埠：{1}",
+            ["server.telnet"] = "Windows 10 可用： telnet localhost {0}",
+            ["server.stop"] = "按 Ctrl+C 結束。",
+            ["ok.drop"] = "你丟下 {0}。",
+            ["ok.give"] = "你把 {0} 給了 {1}。",
+            ["ok.receive"] = "{0} 給了你 {1}。",
+            ["ok.unwield"] = "你卸下 {0}。",
+            ["ok.remove"] = "你脫下 {0}。",
+            ["ok.tell"] = "你告訴 {0}：{1}",
+            ["ok.tellRecv"] = "{0} 告訴你：{1}",
+            ["ok.chat"] = "[chat] {0}：{1}",
+            ["ok.emote"] = "{0} {1}",
+            ["ok.follow"] = "你開始跟隨 {0}。",
+            ["ok.unfollow"] = "你停止跟隨。",
+            ["ok.aliasSet"] = "別名 {0} = {1}",
+            ["ok.aliasList"] = "別名：\n{0}",
+            ["ok.aliasEmpty"] = "你還沒有別名。",
+            ["ok.history"] = "歷史：\n{0}",
+            ["ok.historyEmpty"] = "還沒有指令紀錄。",
+            ["ok.shop"] = "商店：\n{0}",
+            ["ok.hp"] = "HP {0}/{1}",
+            ["ok.lookAt"] = "{0}",
+            ["error.noItem"] = "你沒有那樣東西。",
+            ["error.giveSyntax"] = "用法：give <id|數量> to <玩家>",
+            ["error.notHere"] = "對方不在這裡。",
+            ["error.noTell"] = "要告訴誰、說什麼？",
+            ["error.noReply"] = "沒有可以回覆的對象。",
+            ["error.nothingWielded"] = "你沒有裝備武器。",
+            ["error.nothingWorn"] = "你沒有穿戴那樣東西。",
+            ["error.aliasSyntax"] = "用法：alias <名稱> <指令>",
+            ["error.shopOnly"] = "這裡沒有商店。",
+            ["error.noSuchGood"] = "商店沒有賣那樣東西。",
+            ["error.followSelf"] = "不能跟隨自己。",
+            ["error.noFollow"] = "你沒有在跟隨任何人。",
+            ["error.cantDrop"] = "這裡不能丟東西。",
+            ["error.needTarget"] = "請指定目標。",
+            ["error.noMatch"] = "找不到「{0}」。",
+            ["error.badIndex"] = "這裡沒有「{0} {1}」。符合的只有 {2} 個。",
+            ["error.noVertical"] = "這個方向沒有出路。",
+            ["error.notWeapon"] = "這不是武器。",
+            ["error.notArmor"] = "這不是防具。",
+            ["ok.wield"] = "你裝備了 {0}。",
+            ["ok.wear"] = "你穿上了 {0}。"
+        };
+    }
+}

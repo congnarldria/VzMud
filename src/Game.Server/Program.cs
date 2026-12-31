@@ -13,14 +13,14 @@ for (var i = 0; i < args.Length; i++)
 }
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
-Console.WriteLine("啟動地城戰棋伺服器…");
-Console.WriteLine("資料目錄：" + dataDir);
-Console.WriteLine("AI 金鑰請放環境變數 MUD_AI_API_KEY，不要寫進程式。");
+Console.WriteLine(Game.Core.Loc.T("en", "server.start"));
+Console.WriteLine(Game.Core.Loc.F("en", "server.data", dataDir));
+Console.WriteLine(Game.Core.Loc.T("en", "server.key"));
 
 await using var host = new GameServerHost(telnetPort, jsonPort, dataDir);
 await host.StartAsync();
-Console.WriteLine("Windows 10 可用： telnet localhost " + host.TelnetPort);
-Console.WriteLine("按 Ctrl+C 結束。");
+Console.WriteLine(Game.Core.Loc.F("en", "server.telnet", host.TelnetPort));
+Console.WriteLine(Game.Core.Loc.T("en", "server.stop"));
 
 var exit = new TaskCompletionSource();
 Console.CancelKeyPress += (_, e) =>

@@ -1,13 +1,17 @@
-# 貢獻說明
+# Contributing
 
-歡迎任何人 fork 本倉庫，並送出 Pull Request。
+Anyone may fork this repository and open a pull request.
 
-你可以：
+You can:
 
-- 修正錯誤、補測試、改文件
-- 提出新功能或玩法
-- 回報問題與重現步驟
+- Fix bugs, add tests, or improve documentation
+- Propose features or play changes
+- Report problems with reproduction steps
 
-請盡量讓變更小而清楚，並在說明裡寫你改了什麼、為什麼改。送出的貢獻會以本倉庫相同的 GPL-3.0-only 授權釋出。
+Keep changes small and clear, and say what changed and why. Contributions are released under the same GPL-3.0-only license as this repository.
 
-若你修改程式後再對外散布（包含散布修改過的執行檔），必須依 GPL-3.0 一併提供對應原始碼。細節見根目錄的 `LICENSE` 與 README 的授權章節。
+If you modify the program and distribute it (including a modified binary), GPL-3.0 requires you to provide the corresponding source. See [`LICENSE`](LICENSE) and the license section of the README.
+
+## 繁體中文
+
+歡迎 fork 並送出 Pull Request。請盡量讓變更小而清楚。若你修改後再散布程式或執行檔，必須依 GPL-3.0 提供對應原始碼。

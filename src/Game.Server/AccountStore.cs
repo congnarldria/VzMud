@@ -34,46 +34,52 @@ namespace Game.Server
             message = "";
             if (!IsValidName(name))
             {
-                message = "名稱需為 1～16 個字，且不可含路徑符號。";
+                message = Loc.T("en", "login.badName");
                 return false;
             }
 
             if (string.IsNullOrEmpty(password) || password.Length < 4)
             {
-                message = "密碼至少 4 個字元。";
+                message = Loc.T("en", "login.badPassword");
                 return false;
             }
 
             lock (_sync)
             {
-                var path = PathFor(name);
-                if (!File.Exists(path))
+                var path = FindAccountPath(name);
+                if (path == null)
                 {
                     PasswordHasher.Hash(password, out var salt, out var hash);
-                    var created = Character.CreateNew(name);
+                    var created = Character.CreateNew(name.Trim());
+                    path = PathFor(name);
                     var record = new AccountRecord
                     {
-                        Name = name,
+                        Name = name.Trim(),
                         Salt = salt,
                         PasswordHash = hash,
                         Character = created
                     };
                     Write(path, record);
                     character = created;
-                    message = "新角色已建立。";
+                    message = Loc.T("en", "login.created");
                     return true;
                 }
 
                 var loaded = Read(path);
                 if (loaded == null || !PasswordHasher.Verify(password, loaded.Salt, loaded.PasswordHash))
                 {
-                    message = "密碼錯誤。";
+                    message = Loc.T("en", "login.wrongPassword");
                     return false;
                 }
 
-                character = loaded.Character ?? Character.CreateNew(name);
+                character = loaded.Character ?? Character.CreateNew(loaded.Name);
                 character.Name = loaded.Name;
-                message = "登入成功。";
+                if (string.IsNullOrWhiteSpace(character.Lang))
+                {
+                    character.Lang = "en";
+                }
+
+                message = Loc.T(character.Lang, "login.ok");
                 return true;
             }
         }
@@ -82,7 +88,7 @@ namespace Game.Server
         {
             lock (_sync)
             {
-                var path = PathFor(character.Name);
+                var path = FindAccountPath(character.Name) ?? PathFor(character.Name);
                 var record = File.Exists(path) ? Read(path) : null;
                 if (record == null)
                 {
@@ -116,6 +122,32 @@ namespace Game.Server
         {
             var safe = name.Trim();
             return Path.Combine(_dir, safe + ".json");
+        }
+
+        private string? FindAccountPath(string name)
+        {
+            var trimmed = (name ?? "").Trim();
+            if (trimmed.Length == 0 || !Directory.Exists(_dir))
+            {
+                return null;
+            }
+
+            var exact = PathFor(trimmed);
+            if (File.Exists(exact))
+            {
+                return exact;
+            }
+
+            foreach (var file in Directory.GetFiles(_dir, "*.json"))
+            {
+                var fileName = Path.GetFileNameWithoutExtension(file);
+                if (string.Equals(fileName, trimmed, StringComparison.OrdinalIgnoreCase))
+                {
+                    return file;
+                }
+            }
+
+            return null;
         }
 
         private static AccountRecord? Read(string path)

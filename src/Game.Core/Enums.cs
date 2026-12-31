@@ -54,7 +54,27 @@ namespace Game.Core
         SetAuto,
         SetManual,
         SetAi,
-        SetAiConfig
+        SetAiConfig,
+        SetLang,
+        Score,
+        Hp,
+        Drop,
+        Give,
+        Wield,
+        Unwield,
+        Wear,
+        Remove,
+        Tell,
+        Reply,
+        Chat,
+        Emote,
+        Follow,
+        PartyJoin,
+        PartyDisband,
+        ShopList,
+        Alias,
+        History,
+        Go
     }
 
     public enum AreaKind

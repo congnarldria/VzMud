@@ -1,6 +1,6 @@
 namespace Game.Core
 {
-    /// <summary>怪物模板。實際數值由伺服器複製到格子上，客戶端不能指定。</summary>
+    /// <summary>Monster templates. The server copies stats onto tiles; clients cannot choose them.</summary>
     public static class MonsterCatalog
     {
         public static MonsterSpawn Goblin(int depth)
@@ -8,7 +8,7 @@ namespace Game.Core
             return new MonsterSpawn
             {
                 TemplateId = "goblin",
-                Name = "哥布林",
+                Name = "Goblin",
                 Hp = 12 + depth,
                 MaxHp = 12 + depth,
                 Atk = 5 + depth / 2,
@@ -25,7 +25,7 @@ namespace Game.Core
             return new MonsterSpawn
             {
                 TemplateId = "slime",
-                Name = "史萊姆",
+                Name = "Slime",
                 Hp = 10 + depth,
                 MaxHp = 10 + depth,
                 Atk = 4,
@@ -42,7 +42,7 @@ namespace Game.Core
             return new MonsterSpawn
             {
                 TemplateId = "skeleton",
-                Name = "骷髏兵",
+                Name = "Skeleton",
                 Hp = 16 + depth * 2,
                 MaxHp = 16 + depth * 2,
                 Atk = 7 + depth / 2,

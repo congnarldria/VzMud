@@ -45,7 +45,7 @@ namespace Game.Core
 
             if (context.Hp * 100 < context.MaxHp * 35 && context.HasPotion)
             {
-                return ActionCommand.Of(ActionType.UseItem, "使用 藥水", "藥水");
+                return ActionCommand.Of(ActionType.UseItem, "use potion", "potion");
             }
 
             if (context.InBattle && context.Battle != null)
@@ -55,27 +55,27 @@ namespace Game.Core
 
             if (context.TileHasLoot)
             {
-                return ActionCommand.Of(ActionType.Pickup, "撿起");
+                return ActionCommand.Of(ActionType.Pickup, "get all", "all");
             }
 
             if (context.TileHasChest)
             {
-                return ActionCommand.Of(ActionType.OpenChest, "打開");
+                return ActionCommand.Of(ActionType.OpenChest, "open");
             }
 
             if (context.Area == AreaKind.Town)
             {
                 if (context.TownRoom == TownRoom.DungeonGate || context.TownRoom == TownRoom.Square)
                 {
-                    return ActionCommand.Of(ActionType.EnterDungeon, "進入地城");
+                    return ActionCommand.Of(ActionType.EnterDungeon, "enter");
                 }
 
-                return ActionCommand.Of(ActionType.MoveCompass, "北");
+                return ActionCommand.Of(ActionType.MoveCompass, "north");
             }
 
             if (!context.IsPartyLeader)
             {
-                return ActionCommand.Of(ActionType.Look, "看");
+                return ActionCommand.Of(ActionType.Look, "look");
             }
 
             if (context.VisibleExits.Count > 0)
@@ -88,7 +88,7 @@ namespace Game.Core
                 return cmd;
             }
 
-            return ActionCommand.Of(ActionType.Look, "看");
+            return ActionCommand.Of(ActionType.Look, "look");
         }
 
         private static ActionCommand DecideBattle(DecisionContext context)
@@ -97,7 +97,7 @@ namespace Game.Core
             var unit = battle.FindUnit(context.BattleUnitId ?? context.PlayerName);
             if (unit == null || !unit.Alive || unit.HasActed)
             {
-                return ActionCommand.Of(ActionType.BattleWait, "待機");
+                return ActionCommand.Of(ActionType.BattleWait, "wait");
             }
 
             BattleUnit? weakest = null;
@@ -120,12 +120,12 @@ namespace Game.Core
 
             if (weakest != null)
             {
-                return ActionCommand.Of(ActionType.Attack, "攻擊 " + weakest.DisplayName, weakest.DisplayName);
+                return ActionCommand.Of(ActionType.Attack, "kill " + weakest.DisplayName, weakest.DisplayName);
             }
 
             if (unit.HasMoved)
             {
-                return ActionCommand.Of(ActionType.BattleWait, "待機");
+                return ActionCommand.Of(ActionType.BattleWait, "wait");
             }
 
             BattleUnit? nearest = null;
@@ -147,7 +147,7 @@ namespace Game.Core
 
             if (nearest == null)
             {
-                return ActionCommand.Of(ActionType.BattleWait, "待機");
+                return ActionCommand.Of(ActionType.BattleWait, "wait");
             }
 
             int bestX = unit.X, bestY = unit.Y;
@@ -185,13 +185,13 @@ namespace Game.Core
 
             if (bestX != unit.X || bestY != unit.Y)
             {
-                var move = ActionCommand.Of(ActionType.BattleMove, "移動 " + bestX + " " + bestY);
+                var move = ActionCommand.Of(ActionType.BattleMove, "move " + bestX + " " + bestY);
                 move.TargetX = bestX;
                 move.TargetY = bestY;
                 return move;
             }
 
-            return ActionCommand.Of(ActionType.BattleWait, "待機");
+            return ActionCommand.Of(ActionType.BattleWait, "wait");
         }
     }
 

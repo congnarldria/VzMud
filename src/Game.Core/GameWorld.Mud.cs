@@ -1,0 +1,551 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Game.Core
+{
+    public sealed partial class GameWorld
+    {
+        private void DropItem(CommandResult result, PlayerState player, string argument)
+        {
+            var match = TargetResolver.Resolve(player.Character.Inventory, TargetResolver.ItemIds, argument, Lang(player));
+            if (!match.Success || match.Value == null)
+            {
+                result.Add(player.Name, string.IsNullOrWhiteSpace(argument) ? Loc.T(Lang(player), "error.needTarget") : match.Error);
+                result.Ok = false;
+                return;
+            }
+
+            var item = match.Value;
+            player.Character.Inventory.Remove(item);
+            if (player.Character.Weapon == item)
+            {
+                player.Character.Weapon = null;
+            }
+
+            if (player.Character.Armor == item)
+            {
+                player.Character.Armor = null;
+            }
+
+            List<Item> ground;
+            int gold;
+            TryGround(player, out ground, out gold);
+            ground.Add(item);
+            result.Add(player.Name, Loc.F(Lang(player), "ok.drop", item.Describe(Lang(player))));
+        }
+
+        private void GiveItem(CommandResult result, PlayerState player, string argument)
+        {
+            string what;
+            string who;
+            if (!SplitGive(argument, out what, out who))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.giveSyntax"));
+                result.Ok = false;
+                return;
+            }
+
+            var targetMatch = TargetResolver.Resolve(OnlinePlayers(), TargetResolver.PlayerIds, who, Lang(player));
+            if (!targetMatch.Success || targetMatch.Value == null)
+            {
+                result.Add(player.Name, targetMatch.Error);
+                result.Ok = false;
+                return;
+            }
+
+            var target = targetMatch.Value;
+            if (!SamePlace(player, target))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.notHere"));
+                result.Ok = false;
+                return;
+            }
+
+            int amount;
+            var goldToken = what.Trim();
+            if (goldToken.EndsWith(" gold", StringComparison.OrdinalIgnoreCase))
+            {
+                goldToken = goldToken.Substring(0, goldToken.Length - 5).Trim();
+            }
+
+            if (int.TryParse(goldToken, out amount) && amount > 0)
+            {
+                if (player.Character.Gold < amount)
+                {
+                    result.Add(player.Name, Loc.F(Lang(player), "error.noGold", amount));
+                    result.Ok = false;
+                    return;
+                }
+
+                player.Character.Gold -= amount;
+                target.Character.Gold += amount;
+                var label = amount + " gold";
+                result.Add(player.Name, Loc.F(Lang(player), "ok.give", label, target.Name));
+                result.Add(target.Name, Loc.F(Lang(target), "ok.receive", player.Name, label));
+                return;
+            }
+
+            var itemMatch = TargetResolver.Resolve(player.Character.Inventory, TargetResolver.ItemIds, what, Lang(player));
+            if (!itemMatch.Success || itemMatch.Value == null)
+            {
+                result.Add(player.Name, itemMatch.Error);
+                result.Ok = false;
+                return;
+            }
+
+            var item = itemMatch.Value;
+            player.Character.Inventory.Remove(item);
+            if (player.Character.Weapon == item) player.Character.Weapon = null;
+            if (player.Character.Armor == item) player.Character.Armor = null;
+            target.Character.Inventory.Add(item);
+            result.Add(player.Name, Loc.F(Lang(player), "ok.give", item.Describe(Lang(player)), target.Name));
+            result.Add(target.Name, Loc.F(Lang(target), "ok.receive", player.Name, item.Describe(Lang(target))));
+        }
+
+        private static bool SplitGive(string argument, out string what, out string who)
+        {
+            what = "";
+            who = "";
+            var text = (argument ?? "").Trim();
+            var idx = text.LastIndexOf(" to ", StringComparison.OrdinalIgnoreCase);
+            var tokenLen = 4;
+            if (idx < 0)
+            {
+                idx = text.LastIndexOf(" 給 ", StringComparison.Ordinal);
+                tokenLen = 3;
+            }
+
+            if (idx <= 0)
+            {
+                return false;
+            }
+
+            what = text.Substring(0, idx).Trim();
+            who = text.Substring(idx + tokenLen).Trim();
+            return what.Length > 0 && who.Length > 0;
+        }
+
+        private void Wield(CommandResult result, PlayerState player, string argument)
+        {
+            var match = TargetResolver.Resolve(player.Character.Inventory, TargetResolver.ItemIds, argument, Lang(player));
+            if (!match.Success || match.Value == null)
+            {
+                result.Add(player.Name, match.Error);
+                result.Ok = false;
+                return;
+            }
+
+            if (match.Value.Kind != ItemKind.Weapon)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.notWeapon"));
+                result.Ok = false;
+                return;
+            }
+
+            LootGenerator.ClampToDepth(match.Value);
+            player.Character.Weapon = match.Value;
+            result.Add(player.Name, Loc.F(Lang(player), "ok.wield", match.Value.Name));
+        }
+
+        private void Unwield(CommandResult result, PlayerState player)
+        {
+            if (player.Character.Weapon == null)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.nothingWielded"));
+                result.Ok = false;
+                return;
+            }
+
+            var name = player.Character.Weapon.Name;
+            player.Character.Weapon = null;
+            result.Add(player.Name, Loc.F(Lang(player), "ok.unwield", name));
+        }
+
+        private void Wear(CommandResult result, PlayerState player, string argument)
+        {
+            var match = TargetResolver.Resolve(player.Character.Inventory, TargetResolver.ItemIds, argument, Lang(player));
+            if (!match.Success || match.Value == null)
+            {
+                result.Add(player.Name, match.Error);
+                result.Ok = false;
+                return;
+            }
+
+            if (match.Value.Kind != ItemKind.Armor)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.notArmor"));
+                result.Ok = false;
+                return;
+            }
+
+            LootGenerator.ClampToDepth(match.Value);
+            player.Character.Armor = match.Value;
+            result.Add(player.Name, Loc.F(Lang(player), "ok.wear", match.Value.Name));
+        }
+
+        private void RemoveGear(CommandResult result, PlayerState player, string argument)
+        {
+            if (string.Equals((argument ?? "").Trim(), "all", StringComparison.OrdinalIgnoreCase) ||
+                (argument ?? "").Trim() == "全部")
+            {
+                if (player.Character.Weapon != null)
+                {
+                    Unwield(result, player);
+                }
+
+                if (player.Character.Armor != null)
+                {
+                    var armorName = player.Character.Armor.Name;
+                    player.Character.Armor = null;
+                    result.Add(player.Name, Loc.F(Lang(player), "ok.remove", armorName));
+                }
+
+                return;
+            }
+
+            if (player.Character.Armor == null)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.nothingWorn"));
+                result.Ok = false;
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(argument))
+            {
+                var worn = new List<Item> { player.Character.Armor };
+                var match = TargetResolver.Resolve(worn, TargetResolver.ItemIds, argument, Lang(player));
+                if (!match.Success)
+                {
+                    result.Add(player.Name, match.Error);
+                    result.Ok = false;
+                    return;
+                }
+            }
+
+            var name = player.Character.Armor.Name;
+            player.Character.Armor = null;
+            result.Add(player.Name, Loc.F(Lang(player), "ok.remove", name));
+        }
+
+        private void ShopList(CommandResult result, PlayerState player)
+        {
+            if (player.Character.Area != AreaKind.Town || player.Character.TownRoom != TownRoom.Tavern)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.shopOnly"));
+                result.Ok = false;
+                return;
+            }
+
+            var potion = LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.shop", "potion  " + potion.Describe(Lang(player)) + "  " + PotionPrice + " gold"));
+        }
+
+        private void Tell(CommandResult result, PlayerState player, string argument)
+        {
+            string who;
+            string msg;
+            SplitFirst(argument, out who, out msg);
+            string indexToken;
+            string afterIndex;
+            SplitFirst(msg, out indexToken, out afterIndex);
+            int index;
+            if (int.TryParse(indexToken, out index) && index > 0 && !string.IsNullOrWhiteSpace(afterIndex))
+            {
+                who = who + " " + index;
+                msg = afterIndex;
+            }
+
+            if (string.IsNullOrWhiteSpace(who) || string.IsNullOrWhiteSpace(msg))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.noTell"));
+                result.Ok = false;
+                return;
+            }
+
+            var match = TargetResolver.Resolve(OnlinePlayers(), TargetResolver.PlayerIds, who, Lang(player));
+            if (!match.Success || match.Value == null)
+            {
+                result.Add(player.Name, match.Error);
+                result.Ok = false;
+                return;
+            }
+
+            var target = match.Value;
+            target.LastTellFrom = player.Name;
+            result.Add(player.Name, Loc.F(Lang(player), "ok.tell", target.Name, msg));
+            if (!string.Equals(target.Name, player.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                result.Add(target.Name, Loc.F(Lang(target), "ok.tellRecv", player.Name, msg));
+            }
+        }
+
+        private void Reply(CommandResult result, PlayerState player, string argument)
+        {
+            if (string.IsNullOrWhiteSpace(player.LastTellFrom))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.noReply"));
+                result.Ok = false;
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(argument))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.sayWhat"));
+                result.Ok = false;
+                return;
+            }
+
+            Tell(result, player, player.LastTellFrom + " " + argument.Trim());
+        }
+
+        private void Chat(CommandResult result, PlayerState player, string argument)
+        {
+            if (string.IsNullOrWhiteSpace(argument))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.sayWhat"));
+                result.Ok = false;
+                return;
+            }
+
+            foreach (var other in OnlinePlayers())
+            {
+                result.Add(other.Name, Loc.F(Lang(other), "ok.chat", player.Name, argument.Trim()));
+            }
+        }
+
+        private void Emote(CommandResult result, PlayerState player, string argument)
+        {
+            if (string.IsNullOrWhiteSpace(argument))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.sayWhat"));
+                result.Ok = false;
+                return;
+            }
+
+            foreach (var other in OnlinePlayers())
+            {
+                if (SamePlace(other, player))
+                {
+                    result.Add(other.Name, Loc.F(Lang(other), "ok.emote", player.Name, argument.Trim()));
+                }
+            }
+        }
+
+        private void Follow(CommandResult result, PlayerState player, string argument)
+        {
+            if (string.IsNullOrWhiteSpace(argument))
+            {
+                if (player.PartyId != null && !IsLeader(player))
+                {
+                    var party = _parties[player.PartyId];
+                    argument = party.LeaderName;
+                }
+                else if (player.FollowTarget == null)
+                {
+                    result.Add(player.Name, Loc.T(Lang(player), "error.noFollow"));
+                    result.Ok = false;
+                    return;
+                }
+                else
+                {
+                    player.FollowTarget = null;
+                    result.Add(player.Name, Loc.T(Lang(player), "ok.unfollow"));
+                    return;
+                }
+            }
+
+            var match = TargetResolver.Resolve(OnlinePlayers(), TargetResolver.PlayerIds, argument, Lang(player));
+            if (!match.Success || match.Value == null)
+            {
+                result.Add(player.Name, match.Error);
+                result.Ok = false;
+                return;
+            }
+
+            if (string.Equals(match.Value.Name, player.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.followSelf"));
+                result.Ok = false;
+                return;
+            }
+
+            player.FollowTarget = match.Value.Name;
+            result.Add(player.Name, Loc.F(Lang(player), "ok.follow", match.Value.Name));
+        }
+
+        private void HandleAlias(CommandResult result, PlayerState player, string argument)
+        {
+            if (player.Character.Aliases == null)
+            {
+                player.Character.Aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            }
+
+            if (string.IsNullOrWhiteSpace(argument))
+            {
+                if (player.Character.Aliases.Count == 0)
+                {
+                    result.Add(player.Name, Loc.T(Lang(player), "ok.aliasEmpty"));
+                    return;
+                }
+
+                var lines = player.Character.Aliases.Select(kv => kv.Key + " = " + kv.Value);
+                result.Add(player.Name, Loc.F(Lang(player), "ok.aliasList", string.Join("\n", lines)));
+                return;
+            }
+
+            string name;
+            string command;
+            SplitFirst(argument, out name, out command);
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(command))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.aliasSyntax"));
+                result.Ok = false;
+                return;
+            }
+
+            player.Character.Aliases[name] = command;
+            result.Add(player.Name, Loc.F(Lang(player), "ok.aliasSet", name, command));
+        }
+
+        private void ShowHistory(CommandResult result, PlayerState player)
+        {
+            if (player.History.Count == 0)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "ok.historyEmpty"));
+                return;
+            }
+
+            result.Add(player.Name, Loc.F(Lang(player), "ok.history", string.Join("\n", player.History)));
+        }
+
+        private void SetLang(CommandResult result, PlayerState player, string argument)
+        {
+            var raw = (argument ?? "").Trim();
+            if (raw.Length == 0)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "ok.langBad"));
+                result.Ok = false;
+                return;
+            }
+
+            var normalized = Loc.Normalize(raw);
+            var lowered = raw.ToLowerInvariant().Replace('_', '-');
+            var chinese = lowered == "zh" || lowered == "zh-tw" || lowered == "zh-hant" || lowered == "tw" || lowered == "chinese";
+            var english = lowered == "en" || lowered == "english";
+            if (!chinese && !english)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "ok.langBad"));
+                result.Ok = false;
+                return;
+            }
+
+            player.Character.Lang = chinese ? Loc.Chinese : Loc.English;
+            result.Add(player.Name, Loc.F(Lang(player), "ok.lang", player.Character.Lang));
+        }
+
+        private void StartOrRefuseCombat(CommandResult result, PlayerState player, string argument)
+        {
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                var tile = Map[player.Character.X, player.Character.Y];
+                if (tile.HasMonsters)
+                {
+                    if (!string.IsNullOrWhiteSpace(argument))
+                    {
+                        var match = TargetResolver.Resolve(tile.Monsters, TargetResolver.MonsterIds, argument, Lang(player));
+                        if (!match.Success)
+                        {
+                            result.Add(player.Name, match.Error);
+                            result.Ok = false;
+                            return;
+                        }
+                    }
+
+                    StartMonsterBattle(result, PartyMembers(player).Where(p => p.Online).ToList(), tile);
+                    return;
+                }
+            }
+
+            result.Add(player.Name, Loc.T(Lang(player), "error.notInBattle"));
+            result.Ok = false;
+        }
+
+        private void MoveFollowers(CommandResult result, List<PlayerState> moved, int fromX, int fromY, int toX, int toY)
+        {
+            foreach (var follower in OnlinePlayers())
+            {
+                if (moved.Any(m => string.Equals(m.Name, follower.Name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(follower.FollowTarget) || follower.BattleId != null)
+                {
+                    continue;
+                }
+
+                if (!moved.Any(m => string.Equals(m.Name, follower.FollowTarget, StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
+                if (follower.Character.Area != AreaKind.Dungeon || follower.Character.X != fromX || follower.Character.Y != fromY)
+                {
+                    continue;
+                }
+
+                if (CountOnTile(toX, toY) >= DungeonMap.MaxOccupantsPerTile)
+                {
+                    continue;
+                }
+
+                follower.Character.X = toX;
+                follower.Character.Y = toY;
+                Reveal(follower);
+                result.Add(follower.Name, Loc.F(Lang(follower), "ok.follow", follower.FollowTarget));
+                AppendLook(result, follower);
+            }
+        }
+
+        private void MoveTownFollowers(CommandResult result, List<PlayerState> moved, TownRoom next)
+        {
+            foreach (var follower in OnlinePlayers())
+            {
+                if (moved.Any(m => string.Equals(m.Name, follower.Name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(follower.FollowTarget) || follower.Character.Area != AreaKind.Town)
+                {
+                    continue;
+                }
+
+                if (!moved.Any(m => string.Equals(m.Name, follower.FollowTarget, StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
+                follower.Character.TownRoom = next;
+                result.Add(follower.Name, Loc.F(Lang(follower), "ok.arrived", TownName(follower, next)));
+                AppendLook(result, follower);
+            }
+        }
+
+        private static void SplitFirst(string argument, out string first, out string rest)
+        {
+            var text = (argument ?? "").Trim();
+            var idx = text.IndexOf(' ');
+            if (idx < 0)
+            {
+                first = text;
+                rest = "";
+                return;
+            }
+
+            first = text.Substring(0, idx);
+            rest = text.Substring(idx + 1).Trim();
+        }
+    }
+}

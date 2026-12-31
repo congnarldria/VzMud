@@ -8,6 +8,7 @@ namespace Game.Core
     {
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
         public string Name { get; set; } = "";
+        public string ShortId { get; set; } = "";
         public ItemKind Kind { get; set; }
         public int AtkBonus { get; set; }
         public int DefBonus { get; set; }
@@ -21,6 +22,7 @@ namespace Game.Core
             {
                 Id = Id,
                 Name = Name,
+                ShortId = ShortId,
                 Kind = Kind,
                 AtkBonus = AtkBonus,
                 DefBonus = DefBonus,
@@ -32,17 +34,30 @@ namespace Game.Core
 
         public string Describe()
         {
+            return Describe("en");
+        }
+
+        public string Describe(string lang)
+        {
             switch (Kind)
             {
                 case ItemKind.Weapon:
-                    return Name + "（武器 攻擊+" + AtkBonus + "）";
+                    return Loc.F(lang, "item.weapon", Name, AtkBonus);
                 case ItemKind.Armor:
-                    return Name + "（防具 防禦+" + DefBonus + "）";
+                    return Loc.F(lang, "item.armor", Name, DefBonus);
                 case ItemKind.Potion:
-                    return Name + "（回復 " + HealAmount + " HP）";
+                    return Loc.F(lang, "item.potionDesc", Name, HealAmount);
                 default:
                     return Name;
             }
+        }
+
+        public bool Matches(string argument)
+        {
+            string prefix;
+            int index;
+            TargetResolver.ParseArgument(argument, out prefix, out index);
+            return TargetResolver.MatchesAny(TargetResolver.ItemIds(this), prefix);
         }
     }
 
@@ -71,6 +86,8 @@ namespace Game.Core
         public ControlMode Mode { get; set; } = ControlMode.Manual;
         public int DeepestDepth { get; set; } = 1;
         public List<string> ExploredKeys { get; set; } = new List<string>();
+        public string Lang { get; set; } = "en";
+        public Dictionary<string, string> Aliases { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public int TotalAtk
         {
@@ -84,12 +101,13 @@ namespace Game.Core
 
         public static Character CreateNew(string name)
         {
-            var c = new Character { Name = name };
+            var c = new Character { Name = name, Lang = "en" };
             c.Inventory.Add(LootGenerator.CreatePotion(1));
             c.Inventory.Add(LootGenerator.CreatePotion(1));
             var starter = new Item
             {
-                Name = "練習用短劍",
+                Name = Loc.T("en", "item.starter"),
+                ShortId = "sword",
                 Kind = ItemKind.Weapon,
                 AtkBonus = 2,
                 Depth = 1,
@@ -110,7 +128,7 @@ namespace Game.Core
     public sealed class MonsterSpawn
     {
         public string TemplateId { get; set; } = "goblin";
-        public string Name { get; set; } = "哥布林";
+        public string Name { get; set; } = "Goblin";
         public int Hp { get; set; }
         public int MaxHp { get; set; }
         public int Atk { get; set; }
@@ -158,6 +176,7 @@ namespace Game.Core
         public string Id { get; set; } = "";
         public string DisplayName { get; set; } = "";
         public string Glyph { get; set; } = "?";
+        public string TemplateId { get; set; } = "";
         public BattleSide Side { get; set; }
         public string? OwnerPlayerName { get; set; }
         public int X { get; set; }
@@ -241,6 +260,9 @@ namespace Game.Core
         public string? AiBaseUrl { get; set; }
         public string? AiModel { get; set; }
         public bool HasAiKey { get; set; }
+        public string? FollowTarget { get; set; }
+        public string? LastTellFrom { get; set; }
+        public List<string> History { get; set; } = new List<string>();
 
         public string Name
         {
@@ -276,6 +298,9 @@ namespace Game.Core
         public Direction? Compass { get; set; }
         public int? TargetX { get; set; }
         public int? TargetY { get; set; }
+        public int Dx { get; set; }
+        public int Dy { get; set; }
+        public string DirToken { get; set; } = "";
 
         public static ActionCommand Of(ActionType type, string raw = "", string argument = "")
         {
