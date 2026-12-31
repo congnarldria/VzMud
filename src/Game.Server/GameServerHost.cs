@@ -277,7 +277,8 @@ namespace Game.Server
 
                     while (!ct.IsCancellationRequested)
                     {
-                        await telnet.WriteAsync("> ", ct);
+                        var promptLine = client.PlayerName != null ? _world.FormatPrompt(client.PlayerName) : "";
+                        await telnet.WriteAsync(string.IsNullOrEmpty(promptLine) ? "> " : promptLine + " > ", ct);
                         var line = await ReadIdleAsync(() => telnet.ReadLineAsync(true, ct), ct);
                         if (line == null) break;
                         if (line.Length > _maxTelnetLine)

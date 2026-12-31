@@ -271,6 +271,7 @@ namespace Game.Core
         public static GemCatalog Gems { get; private set; } = GemCatalog.CreateDefault();
         public static QualityCatalog Quality { get; private set; } = QualityCatalog.CreateDefault();
         public static UpgradeCatalog Upgrades { get; private set; } = UpgradeCatalog.CreateDefault();
+        public static FoodCatalog Foods { get; private set; } = FoodCatalog.CreateDefault();
         public static SkillCatalog Skills { get; private set; } = SkillCatalog.CreateDefault();
     }
 }

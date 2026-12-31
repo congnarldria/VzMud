@@ -1,0 +1,182 @@
+{
+  "monsterFoodChance": 0.25,
+  "monsterMaxFoods": 2,
+  "foods": [
+    {
+      "id": "pineapple",
+      "en": "Pineapple",
+      "zh": "鳳梨",
+      "effectType": "attackSpeed",
+      "magnitude": 0.05,
+      "durationMs": 120000,
+      "descriptionEn": "Slightly raises attack speed (+5%).",
+      "descriptionZh": "略微提升攻擊速度（+5%）。",
+      "shopPrice": 15
+    },
+    {
+      "id": "guava",
+      "en": "Guava",
+      "zh": "芭樂",
+      "effectType": "maxHp",
+      "magnitude": 6,
+      "durationMs": 120000,
+      "descriptionEn": "Slightly raises max HP (+6).",
+      "descriptionZh": "略微提升最大生命值（+6）。",
+      "shopPrice": 12
+    },
+    {
+      "id": "mango",
+      "en": "Mango",
+      "zh": "芒果",
+      "effectType": "critChance",
+      "magnitude": 0.03,
+      "durationMs": 120000,
+      "descriptionEn": "Slightly raises critical chance (+3%).",
+      "descriptionZh": "略微提升暴擊率（+3%）。",
+      "shopPrice": 18
+    },
+    {
+      "id": "lychee",
+      "en": "Lychee",
+      "zh": "荔枝",
+      "effectType": "manaRegen",
+      "magnitude": 1,
+      "durationMs": 120000,
+      "descriptionEn": "Restores 1 MP per heartbeat.",
+      "descriptionZh": "每次心跳回復 1 點魔力。",
+      "shopPrice": 16
+    },
+    {
+      "id": "papaya",
+      "en": "Papaya",
+      "zh": "木瓜",
+      "effectType": "healBonus",
+      "magnitude": 0.1,
+      "durationMs": 120000,
+      "descriptionEn": "Boosts healing received (+10%).",
+      "descriptionZh": "提升受到的治療效果（+10%）。",
+      "shopPrice": 14
+    },
+    {
+      "id": "banana",
+      "en": "Banana",
+      "zh": "香蕉",
+      "effectType": "speed",
+      "magnitude": 1,
+      "durationMs": 120000,
+      "descriptionEn": "Slightly raises movement speed (+1 SPD).",
+      "descriptionZh": "略微提升敏捷速度（+1 SPD）。",
+      "shopPrice": 10
+    },
+    {
+      "id": "water-spinach",
+      "en": "Water Spinach",
+      "zh": "空心菜",
+      "effectType": "hpRegen",
+      "magnitude": 1,
+      "durationMs": 120000,
+      "descriptionEn": "Restores 1 HP per heartbeat.",
+      "descriptionZh": "每次心跳回復 1 點生命值。",
+      "shopPrice": 12
+    },
+    {
+      "id": "cabbage",
+      "en": "Cabbage",
+      "zh": "高麗菜",
+      "effectType": "def",
+      "magnitude": 1,
+      "durationMs": 120000,
+      "descriptionEn": "Slightly raises defense (+1 DEF).",
+      "descriptionZh": "略微提升防禦力（+1 DEF）。",
+      "shopPrice": 10
+    },
+    {
+      "id": "bitter-melon",
+      "en": "Bitter Melon",
+      "zh": "苦瓜",
+      "effectType": "poisonResist",
+      "magnitude": 0.15,
+      "durationMs": 120000,
+      "descriptionEn": "Reduces status damage (+15% resist).",
+      "descriptionZh": "提升負面狀態抗性（+15%）。",
+      "shopPrice": 14
+    },
+    {
+      "id": "sweet-potato",
+      "en": "Sweet Potato",
+      "zh": "地瓜",
+      "effectType": "atk",
+      "magnitude": 1,
+      "durationMs": 120000,
+      "descriptionEn": "Slightly raises attack (+1 ATK).",
+      "descriptionZh": "略微提升攻擊力（+1 ATK）。",
+      "shopPrice": 12
+    },
+    {
+      "id": "bok-choy",
+      "en": "Bok Choy",
+      "zh": "青江菜",
+      "effectType": "dodge",
+      "magnitude": 0.03,
+      "durationMs": 120000,
+      "descriptionEn": "Slightly raises dodge chance (+3%).",
+      "descriptionZh": "略微提升閃避率（+3%）。",
+      "shopPrice": 14
+    },
+    {
+      "id": "eggplant",
+      "en": "Eggplant",
+      "zh": "茄子",
+      "effectType": "maxMana",
+      "magnitude": 5,
+      "durationMs": 120000,
+      "descriptionEn": "Slightly raises max MP (+5).",
+      "descriptionZh": "略微提升最大魔力（+5）。",
+      "shopPrice": 14
+    },
+    {
+      "id": "dragon-fruit",
+      "en": "Dragon Fruit",
+      "zh": "火龍果",
+      "effectType": "expBonus",
+      "magnitude": 0.05,
+      "durationMs": 120000,
+      "descriptionEn": "Grants +5% bonus experience.",
+      "descriptionZh": "獲得額外 5% 經驗值。",
+      "shopPrice": 20
+    },
+    {
+      "id": "taro",
+      "en": "Taro",
+      "zh": "芋頭",
+      "effectType": "shield",
+      "magnitude": 4,
+      "durationMs": 120000,
+      "descriptionEn": "Grants a light 4-point damage cushion.",
+      "descriptionZh": "賦予 4 點輕量傷害緩衝。",
+      "shopPrice": 15
+    },
+    {
+      "id": "pomelo",
+      "en": "Pomelo",
+      "zh": "柚子",
+      "effectType": "goldBonus",
+      "magnitude": 0.08,
+      "durationMs": 120000,
+      "descriptionEn": "Grants +8% bonus gold drops.",
+      "descriptionZh": "金幣掉落增加 8%。",
+      "shopPrice": 18
+    },
+    {
+      "id": "bamboo-shoot",
+      "en": "Bamboo Shoot",
+      "zh": "竹筍",
+      "effectType": "lifesteal",
+      "magnitude": 0.03,
+      "durationMs": 120000,
+      "descriptionEn": "Drains 3% of damage dealt as HP.",
+      "descriptionZh": "吸取造成傷害的 3% 轉為生命。",
+      "shopPrice": 20
+    }
+  ]
+}

@@ -17,6 +17,7 @@ namespace Game.Core
             spawn.Modifiers = RollModifiers(rng, "creature", EffectCatalog.Modifiers.MaxCreature, EffectCatalog.Modifiers.CreatureNoneChance);
             ApplyCreatureStats(spawn);
             spawn.Statuses = RollInnateStatuses(rng);
+            RollCreatureFoods(rng, spawn.Statuses);
         }
 
         public static void RollChest(Random rng, Chest chest)
@@ -906,6 +907,26 @@ namespace Game.Core
             }
 
             return pool[pool.Count - 1];
+        }
+
+        
+        private static void RollCreatureFoods(Random rng, List<ActiveStatus> statuses)
+        {
+            var catalog = EffectCatalog.Foods;
+            if (catalog == null || catalog.Foods == null || catalog.Foods.Count == 0 || catalog.MonsterFoodChance <= 0)
+            {
+                return;
+            }
+
+            var max = Math.Max(0, catalog.MonsterMaxFoods);
+            for (var i = 0; i < max; i++)
+            {
+                if (rng.NextDouble() >= catalog.MonsterFoodChance) continue;
+                var pick = catalog.Foods[rng.Next(catalog.Foods.Count)];
+                var id = "food:" + pick.Id;
+                if (statuses.Exists(s => string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase))) continue;
+                statuses.Add(new ActiveStatus { Id = id, Stacks = 1, ExpiresAtMs = 0 });
+            }
         }
 
         private static List<ActiveStatus> RollInnateStatuses(Random rng)

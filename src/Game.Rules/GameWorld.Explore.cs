@@ -962,6 +962,25 @@ namespace Game.Core
             }
 
             var lang = Lang(player);
+            var variantKey = tile.Kind == TileKind.Start ? "start"
+                : tile.Kind == TileKind.Exit ? "exit"
+                : tile.Kind == TileKind.Chest ? "chest"
+                : (tile.Depth <= 1 ? "floor1" : tile.Depth == 2 ? "floor2" : "floor3");
+            if (Content.World != null && Content.World.DungeonTileDescriptions != null &&
+                Content.World.DungeonTileDescriptions.TryGetValue(variantKey, out var variants) &&
+                variants != null && variants.Count > 0)
+            {
+                var hash = unchecked((tile.X * 73856093) ^ (tile.Y * 19349663) ^ (tile.Depth * 83492791));
+                var idx = (int)((uint)hash % (uint)variants.Count);
+                var picked = variants[idx];
+                var vText = Loc.IsChinese(lang) ? picked.Zh : picked.En;
+                if (!string.IsNullOrWhiteSpace(vText))
+                {
+                    if (tile.HasMonsters) vText += Loc.T(lang, "tile.monsters");
+                    return vText;
+                }
+            }
+
             string text;
             switch (tile.Kind)
             {

@@ -39,6 +39,8 @@ namespace Game.Core
                 ["talk"] = ActionType.Talk,
                 ["class"] = ActionType.ClassAdmin,
                 ["button"] = ActionType.Button, ["buttons"] = ActionType.Button,
+                ["prompt"] = ActionType.Prompt,
+                ["eat"] = ActionType.Eat,
                 ["get"] = ActionType.Pickup, ["pickup"] = ActionType.Pickup, ["take"] = ActionType.Pickup,
                 ["drop"] = ActionType.Drop,
                 ["rest"] = ActionType.Rest,
@@ -349,6 +351,20 @@ namespace Game.Core
             if (v == "button" || v == "buttons")
             {
                 cmd.Type = ActionType.Button;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "prompt")
+            {
+                cmd.Type = ActionType.Prompt;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "eat")
+            {
+                cmd.Type = ActionType.Eat;
                 cmd.Argument = rest;
                 return cmd;
             }

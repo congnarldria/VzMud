@@ -6,12 +6,167 @@
   "chestGoldMax": 20,
   "chestGoldChance": 0.9,
   "chestDrops": [
-    { "itemId": "rag", "chance": 0.45, "minCount": 1, "maxCount": 2 },
-    { "itemId": "potion", "chance": 0.4, "minCount": 1, "maxCount": 1 },
-    { "itemId": "rusty-dagger", "chance": 0.18, "minCount": 1, "maxCount": 1 },
-    { "itemId": "leather-cap", "chance": 0.16, "minCount": 1, "maxCount": 1 },
-    { "itemId": "mana-draught", "chance": 0.1, "minCount": 1, "maxCount": 1 },
-    { "itemId": "silver-ring", "chance": 0.06, "minCount": 1, "maxCount": 1 },
-    { "itemId": "emerald", "chance": 0.03, "minCount": 1, "maxCount": 1 }
-  ]
+    {
+      "itemId": "rag",
+      "chance": 0.45,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "itemId": "potion",
+      "chance": 0.4,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "itemId": "rusty-dagger",
+      "chance": 0.18,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "itemId": "leather-cap",
+      "chance": 0.16,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "itemId": "mana-draught",
+      "chance": 0.1,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "itemId": "silver-ring",
+      "chance": 0.06,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "itemId": "emerald",
+      "chance": 0.03,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ],
+  "ambientChance": 0.14,
+  "ambientIntervalMs": 30000,
+  "ambient": {
+    "town": [
+      {
+        "en": "A breeze sweeps across the cobblestones, carrying the warm scent of roasted sweet potatoes from a nearby stall.",
+        "zh": "一陣微風拂過石板路，帶來附近攤位烤地瓜的溫熱香氣。"
+      },
+      {
+        "en": "Somewhere beyond the roofs, a blacksmith's hammer rings three steady notes against an anvil.",
+        "zh": "屋簷彼端傳來鐵匠鋪規律的三聲打鐵清響。"
+      },
+      {
+        "en": "A pair of pigeons flutters off the fountain rim as a merchant wheels a creaking handcart past.",
+        "zh": "商販推著嘎吱作響的手推車經過，驚起石泉邊一對白鴿。"
+      },
+      {
+        "en": "Distant laughter spills out of the tavern doorway before the heavy oak door swings shut again.",
+        "zh": "酒館門內溢出一陣爽朗笑聲，隨即被厚重橡木門再度闔上。"
+      }
+    ],
+    "dungeon": [
+      {
+        "en": "Water drips steadily from a cracked stalactite, each drop echoing twice down the unseen corridor.",
+        "zh": "水滴從裂開的鐘乳石尖緩緩落下，在幽暗長廊裡盪出兩聲清脆回音。"
+      },
+      {
+        "en": "A cold draft tugs at your cloak, bringing the faint smell of wet stone and old rust.",
+        "zh": "一陣陰冷地風扯動你的衣角，夾雜著潮濕岩壁與陳年鐵鏽的氣味。"
+      },
+      {
+        "en": "Somewhere behind the stonework, tiny claws skitter briefly and then fall silent.",
+        "zh": "石壁深處傳來一陣細碎的爪音，片刻後又歸於死寂。"
+      },
+      {
+        "en": "Your torchlight flickers across faded chalk arrows left by earlier explorers.",
+        "zh": "火光搖曳，照亮前人留在岩壁上的褪色粉筆箭頭。"
+      }
+    ],
+    "arena": [
+      {
+        "en": "A gust of wind lifts a thin veil of yellow sand across the ring.",
+        "zh": "一陣旋風捲起薄薄一層黃沙，掠過擂台中央。"
+      },
+      {
+        "en": "Spectators bang their mugs on the wooden railing, eager for the next clash.",
+        "zh": "看台上的觀眾敲打著木頭欄杆，期待下一場交鋒。"
+      },
+      {
+        "en": "The crimson pennants overhead snap sharply in the afternoon breeze.",
+        "zh": "高處的緋紅旗幟在午後風中獵獵作響。"
+      }
+    ]
+  },
+  "dungeonTileDescriptions": {
+    "start": [
+      {
+        "en": "Rough-cut stone steps climb back toward the iron gate above, where a faint shaft of daylight warms the damp landing. Soot-blackened torch sconces line the arch, and muddy bootprints fan out into the tunnels ahead. The air smells of cool earth and candle tallow.",
+        "zh": "粗糙鑿出的石階向上通往鐵門，一縷微弱日光灑在潮濕的平台上。拱門兩側掛著燻黑的火炬架，沾滿泥濘的靴印朝前方幽暗甬道散開，空氣中帶著涼土與燭脂的氣味。"
+      }
+    ],
+    "exit": [
+      {
+        "en": "A spiral stair of worn slate winds downward into deeper darkness, framed by carved warning glyphs that still faintly glow. A heavier, warmer draft rises from below, carrying the metallic tang of older vaults. Proceed with care, or turn back along the upper corridor.",
+        "zh": "一道磨損的板岩螺旋階梯盤旋通往更深的黑暗，兩側刻著仍泛微光的警示符文。下方湧上一股沉重而微暖的氣流，夾雜著古老地窖的金屬腥氣。"
+      }
+    ],
+    "chest": [
+      {
+        "en": "This recessed alcove holds cracked flagstones and the remnants of collapsed wooden crates shoved against the damp wall. Cobwebs hang like grey lace from the iron ceiling rings, half-veiling a sturdy chest tucked into the corner. Faint scratch marks around its base suggest you are not the first to eye its contents.",
+        "zh": "這處凹陷石室的地面龜裂，潮濕牆角堆著腐朽倒塌的木箱殘骸。灰白蛛網如蕾絲般垂掛在天花板鐵環上，半掩著角落裡一只厚實的寶箱，箱底周圍的刮痕顯示你並非第一個打它主意的人。"
+      },
+      {
+        "en": "Moss creeps between the dressed stones of this quiet side chamber where an old supply cache once stood. A draft whistles through a narrow vent overhead, stirring dust motes around the chest resting on a low plinth. The air smells faintly of cedar oil and old leather.",
+        "zh": "青苔在安靜側室的方石縫間蔓延，這裡曾是舊日的補給儲藏間。頭頂狹窄氣孔吹進細風，在石台上的寶箱周圍揚起微塵，空氣裡殘留著淡淡雪松油與舊皮革味。"
+      }
+    ],
+    "floor1": [
+      {
+        "en": "Low masonry arches brace a damp passage where trickles of groundwater leave dark streaks down the mortar. Broken pottery shards and rusted lantern hooks crunch faintly underfoot. The corridor stretches onward into flickering shadow.",
+        "zh": "低矮的石砌拱頂支撐著潮濕通道，滲出的地下水在灰泥牆面留下深色水痕。碎裂的陶片與生鏽燈鉤在腳下微響，甬道一路延伸進搖曳暗影。"
+      },
+      {
+        "en": "Rough-hewn limestone walls close in slightly here, their surfaces dotted with pale cave moss and old pickaxe grooves. A cool draft whispers along the floor, carrying distant echoes from adjacent chambers. Keep a hand near your hilt as you move through.",
+        "zh": "粗鑿的石灰岩壁在此略微收窄，表面點綴著蒼白洞苔與昔日十字鎬留下的鑿痕。涼風貼著地面低語，送來鄰室的遙遠回聲。"
+      },
+      {
+        "en": "Weathered flagstones form an uneven hall lined with shallow alcoves that once held clay oil lamps. Tiny drops of condensation cling to the vaulted ceiling, catching the edge of your light. The smell of wet chalk and stale smoke hangs in the still air.",
+        "zh": "風化的石板鋪成高低不平的長廊，牆邊淺龕曾擺放陶製油燈。拱頂凝結的細小水珠映出微光，凝滯空氣中瀰漫著濕白堊與陳舊煙味。"
+      }
+    ],
+    "floor2": [
+      {
+        "en": "Darker granite blocks replace the upper limestone here, fitted with iron clamps that have rusted to a deep orange. The air feels heavier and colder, carrying the faint clatter of loose pebbles from somewhere deeper in the maze. Faded chalk marks on the corner stone point back toward the stairs.",
+        "zh": "更深沉的花崗岩塊取代了上層石灰岩，石縫間的鐵扣已鏽成暗橘色。空氣更顯沉重陰冷，迷宮深處隱約傳來碎石滾落的輕響，轉角石塊上留著指向階梯的褪色粉筆記號。"
+      },
+      {
+        "en": "Cracked pillars flank this subterranean gallery, their carved reliefs worn smooth by centuries of seeping water. Puddles mirror the ceiling cracks in black glass stillness, rippling whenever distant footsteps vibrate through the stone. An eerie hush settles between each drip.",
+        "zh": "龜裂的石柱排列在地下長廊兩側，柱身浮雕早已被數百年滲水磨平。積水如黑鏡般映出頂部裂縫，每當遠處傳來震動便泛起細紋，水滴聲之間是一片詭譎寂靜。"
+      },
+      {
+        "en": "Iron grates set into the floor drain slow rivulets of murky water into unseen channels below. The walls sweat with mineral salts, leaving pale crystalline streaks beside old sword gouges. Something about the silence here keeps every nerve alert.",
+        "zh": "嵌在地面的鐵柵將混濁細流引入下方看不見的暗渠。岩壁滲出礦物鹽霜，在昔日刀劍砍痕旁結出慘白結晶，四周的死寂令人神經緊繃。"
+      }
+    ],
+    "floor3": [
+      {
+        "en": "Ancient obsidian-flecked stone forms this deep vault, humming with a barely audible vibration that you feel more in your teeth than your ears. Cold blue lichen clings to the mortar joints, casting a ghostly sheen over scattered bones and chipped flagstones. Every shadow seems to lean a fraction closer when you look away.",
+        "zh": "夾雜黑曜石碎點的古老巨石築成這座深層地窖，隱約傳來一陣與其說聽見、不如說震在齒間的低鳴。冷藍地衣攀附在石縫間，將散落白骨與碎裂石板映出幽光。"
+      },
+      {
+        "en": "Towering vaulted ribs rise into pitch blackness above this deep chamber, where the air tastes of iron and ancient dust. Rusted chains dangle motionless from forgotten wall rings, and deep gouges score the basalt floor. Only seasoned adventurers—or reckless ones—linger down here.",
+        "zh": "高聳的石砌肋拱沒入上方漆黑之中，深室空氣帶著鐵鏽與遠古塵埃的苦味。生鏽鐵鍊從牆環靜靜垂落，玄武岩地面佈滿深邃爪痕，唯有老練或無畏的冒險者敢在此久留。"
+      },
+      {
+        "en": "A chill stillness grips this lower crypt, broken by the faint groan of shifting rock deep beneath the mountain. Carved gargoyles peer blindly from the cornices, their stone wings crusted with damp salt. Your breath plumes white as you scan the exits.",
+        "zh": "刺骨的靜謐籠罩著底層墓室，偶爾被山體深處岩石錯動的低沉呻吟打破。檐角石像鬼盲目俯視著下方，羽翼結滿潮濕鹽霜，你的呼氣在檢視出口時化作一縷白霧。"
+      }
+    ]
+  }
 }

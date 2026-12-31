@@ -25,7 +25,7 @@ namespace Game.Core
 
             if (string.Equals(rest.Trim(), "join", StringComparison.OrdinalIgnoreCase))
             {
-                JoinTrainer(result, player, target);
+                JoinTrainer(result, player, target, "");
                 return true;
             }
 
@@ -40,12 +40,15 @@ namespace Game.Core
                 return false;
             }
 
-            if (FindTrainer(player, argument) == null)
+            string target;
+            string branch;
+            SplitFirst(argument.Trim(), out target, out branch);
+            if (FindTrainer(player, target) == null)
             {
                 return false;
             }
 
-            JoinTrainer(result, player, argument);
+            JoinTrainer(result, player, target, branch.Trim());
             return true;
         }
 
@@ -75,7 +78,7 @@ namespace Game.Core
             result.Add(player.Name, TrainerSummary(player, npc, cls));
         }
 
-        private void JoinTrainer(CommandResult result, PlayerState player, string argument)
+        private void JoinTrainer(CommandResult result, PlayerState player, string argument, string branch = "")
         {
             var npc = FindTrainer(player, argument);
             if (npc == null)
@@ -95,6 +98,62 @@ namespace Game.Core
             }
 
             CharacterStats.Ensure(player.Character);
+            var catalog = ClassCatalogLive.Current;
+            var current = catalog.FindClass(player.Character.ClassId) ?? catalog.Default();
+            var sameRoot = !string.IsNullOrWhiteSpace(current.RootId) &&
+                           string.Equals(current.RootId, cls.RootId, StringComparison.OrdinalIgnoreCase);
+
+            // Handle 30 / 60 / 90 specialist or balanced advancement when already on this trainer's class line
+            if (sameRoot && !string.Equals(current.Id, catalog.DefaultClass, StringComparison.OrdinalIgnoreCase))
+            {
+                if (string.IsNullOrWhiteSpace(current.AdvanceSpecialist) && string.IsNullOrWhiteSpace(current.AdvanceBalanced))
+                {
+                    result.Add(player.Name, Loc.T(Lang(player), "error.classAdvanceMax"));
+                    result.Ok = false;
+                    return;
+                }
+
+                var specCls = catalog.FindClass(current.AdvanceSpecialist);
+                var balCls = catalog.FindClass(current.AdvanceBalanced);
+                var nextTier = specCls != null ? specCls.Tier : (balCls != null ? balCls.Tier : 30);
+                if (player.Character.Level < nextTier)
+                {
+                    result.Add(player.Name, Loc.F(Lang(player), "error.classAdvanceLevel", nextTier));
+                    result.Ok = false;
+                    return;
+                }
+
+                ClassDef? chosen = null;
+                if (string.Equals(branch, "specialist", StringComparison.OrdinalIgnoreCase) || string.Equals(branch, "spec", StringComparison.OrdinalIgnoreCase))
+                    chosen = specCls;
+                else if (string.Equals(branch, "balanced", StringComparison.OrdinalIgnoreCase) || string.Equals(branch, "bal", StringComparison.OrdinalIgnoreCase))
+                    chosen = balCls;
+
+                if (chosen == null)
+                {
+                    var sName = specCls != null ? (Loc.IsChinese(Lang(player)) ? specCls.Zh : specCls.En) : "-";
+                    var bName = balCls != null ? (Loc.IsChinese(Lang(player)) ? balCls.Zh : balCls.En) : "-";
+                    result.Add(player.Name, Loc.F(Lang(player), "error.classAdvanceChoice", argument, sName, bName));
+                    result.Ok = false;
+                    return;
+                }
+
+                var fee = Math.Max(0, catalog.AdvanceGold);
+                if (fee > 0 && player.Character.Gold < fee)
+                {
+                    result.Add(player.Name, Loc.F(Lang(player), "error.noGold", fee));
+                    result.Ok = false;
+                    return;
+                }
+
+                player.Character.Gold -= fee;
+                player.Character.ClassId = chosen.Id;
+                player.Character.ClassJoined = true;
+                var chosenName = Loc.IsChinese(Lang(player)) ? chosen.Zh : chosen.En;
+                result.Add(player.Name, Loc.F(Lang(player), "ok.classJoin", chosenName, fee));
+                return;
+            }
+
             if (string.Equals(player.Character.ClassId, cls.Id, StringComparison.OrdinalIgnoreCase))
             {
                 result.Add(player.Name, Loc.F(Lang(player), "error.alreadyClass", Loc.IsChinese(Lang(player)) ? cls.Zh : cls.En));
@@ -102,7 +161,6 @@ namespace Game.Core
                 return;
             }
 
-            var catalog = ClassCatalogLive.Current;
             var first = !player.Character.ClassJoined ||
                         string.Equals(player.Character.ClassId, catalog.DefaultClass, StringComparison.OrdinalIgnoreCase);
             if (!first || !catalog.FirstJoinFree)

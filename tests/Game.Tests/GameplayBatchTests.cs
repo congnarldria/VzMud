@@ -240,7 +240,7 @@ public class GameplayBatchTests
         foreach (var file in files)
         {
             var text = File.ReadAllText(file);
-            Assert.DoesNotContain("apple", text, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotMatch(new System.Text.RegularExpressions.Regex(@"\bapples?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), text);
             Assert.DoesNotContain("蘋果", text, StringComparison.Ordinal);
             Assert.DoesNotContain("苹果", text, StringComparison.Ordinal);
         }

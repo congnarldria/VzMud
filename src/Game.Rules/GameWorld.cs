@@ -200,6 +200,7 @@ namespace Game.Core
             lock (_state.Sync)
             {
                 var result = new CommandResult();
+                TickAmbient(result);
                 var snapshot = _state.Players.Values.Where(p => p.Online).Select(p => p.Name).ToList();
                 foreach (var name in snapshot)
                 {
@@ -703,6 +704,12 @@ namespace Game.Core
                     break;
                 case ActionType.Button:
                     HandleButton(result, player, command.Argument);
+                    break;
+                case ActionType.Prompt:
+                    HandlePrompt(result, player, command.Argument);
+                    break;
+                case ActionType.Eat:
+                    EatFood(result, player, command.Argument);
                     break;
                 case ActionType.SetAuto:
                     SetMode(result, player, string.Equals(command.Argument, "ai", StringComparison.OrdinalIgnoreCase) ||

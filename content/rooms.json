@@ -4,36 +4,90 @@
       "mapId": "town",
       "room": "square",
       "name": "Town Square",
-      "description": "A square busy with adventurers. North is the tavern, east is the dungeon gate, south is the arena.",
-      "exits": "north (tavern), east (dungeon gate), south (arena)"
+      "zhName": "城鎮廣場",
+      "description": "Worn flagstones radiate from a moss-rimmed fountain where cold mountain water splashes into a carved basin. Merchants call out over crates of roasted sweet potatoes, fresh pineapple, and iron trinkets while steel-booted adventurers swap maps beside a wooden notice board. A warm scent of hearth-smoke and spiced broth drifts down from the tavern to the north, mingling with the metallic ring of a distant forge. To the east rises the heavy arch of the dungeon gate, and from the south echoes the low roar of the sand-floored arena.",
+      "zhDescription": "被旅人踏得發亮的石板從一座青苔石泉向四周鋪開，清冽的山泉水不斷落入石盆，濺起細碎水花。攤販在成箱的烤地瓜、鮮切鳳梨與鐵器雜貨旁高聲吆喝，幾名穿著鐵靴的冒險者圍在木製佈告欄前交換手繪地圖。北方酒館飄來柴火與燉湯的暖香，與遠處鐵匠鋪叮噹作響的打鐵聲交織在空氣裡。往東望去是沉重的地城石門，南方則隱約傳來競技場沙地上的低沉喝采。",
+      "exits": "north (tavern), east (dungeon gate), south (arena), nw (hall), ne (temple), sw (alley), w (tower)",
+      "zhExits": "北（酒館）、東（地城入口）、南（競技場）、西北（戰士大廳）、東北（晨光神殿）、西南（暗影小巷）、西（奧術高塔）"
     },
     {
       "mapId": "town",
       "room": "tavern",
       "name": "Tavern",
-      "description": "The hearth is warm. The keeper polishes a mug. Type rest, or buy potion.",
-      "exits": "south (square)"
+      "zhName": "旅人酒館",
+      "description": "A crackling stone hearth fills the low-beamed taproom with amber light and the savoury smell of garlic-stirred water spinach and simmering bone soup. Scratched oak tables bear decades of carved initials, spilled ale rings, and the quiet clink of dice rolled by off-duty scouts. Behind the polished counter, the keeper wipes earthenware mugs beside shelves of red potions, crisp scrolls, and woven baskets of tropical fruit. Type rest to catch your breath, list to browse wares, or step south back into the square.",
+      "zhDescription": "壁爐裡劈啪作響的柴火為低矮木樑的酒館染上一層暖黃微光，空氣中瀰漫著蒜炒空心菜與大骨湯的濃郁香氣。滿是刀痕的橡木長桌上留著數十年來的刻字與酒漬，幾名歇腳的斥候正低聲擲著骨骰。擦得發亮的吧檯後方，酒館老闆一邊擦拭陶杯，一邊看顧著成排的治療藥水、卷軸與裝滿鮮果的竹籃。在這裡可以輸入 rest 休息回血、list 瀏覽商品，或往南回到廣場。",
+      "exits": "south (square)",
+      "zhExits": "南（城鎮廣場）"
     },
     {
       "mapId": "town",
       "room": "gate",
       "name": "Dungeon Gate",
-      "description": "A huge stone door leads underground. Type enter to start exploring.",
-      "exits": "west (square)"
+      "zhName": "地城入口",
+      "description": "Two weathered basalt pillars frame a yawning stairwell that plunges beneath the hillside into damp, echoing darkness. Iron braziers hiss on either side of the threshold, their smoky flames trembling whenever a cold draft rises from the lower tunnels. Deep claw marks and chipped runes scar the lintel, quiet reminders of expeditions that returned in haste. Check your weapon, type enter when you are ready to descend, or walk west back toward the bustle of the square.",
+      "zhDescription": "兩根歷經風霜的玄武岩巨柱夾著一座漆黑階梯，一路向山腹深處延伸，幽暗裡隱約傳來潮濕的回音。門檻兩側的鐵盆火炬嗤嗤燃燒，每當深處湧上一陣陰冷地風，火舌便劇烈搖晃。門楣上留著深淺不一的爪痕與缺角符文，無聲訴說著無數倉皇撤退的探險往事。檢查好裝備後，輸入 enter 即可踏入地城，或向西折返熱鬧的城鎮廣場。",
+      "exits": "west (square)",
+      "zhExits": "西（城鎮廣場）"
     },
     {
       "mapId": "town",
       "room": "arena",
       "name": "Arena",
-      "description": "Old sword marks scar the sand. Type challenge <name> to fight in real time.",
-      "exits": "north (square)"
+      "zhName": "競技場",
+      "description": "Sun-baked sand stretches across a sunken stone ring ringed by tiered wooden benches and fluttering crimson pennants. The dry air smells of chalk dust, leather oil, and sweat, and every footstep crunches sharply across the raked floor. Spectators lean over the rail to watch duelists test newly forged blades and strange Anomaly relics in real-time bouts. Type challenge <name> to step onto the sand, or head north to return to the town square.",
+      "zhDescription": "烈日曬得微燙的黃沙鋪滿下沉式石造擂台，四周是階梯狀的木造看台與迎風獵獵作響的緋紅旗幟。乾燥的空氣裡混著止滑粉、皮革油與汗水的氣味，每踏出一步都在耙平的沙地上發出清脆沙響。看台上的觀眾倚著欄杆，目不轉睛地看著決鬥者在即時對戰中試煉新鍛的兵器與奇葩遺物。輸入 challenge <玩家> 即可下場比武，或往北回到廣場。",
+      "exits": "north (square)",
+      "zhExits": "北（城鎮廣場）"
+    },
+    {
+      "mapId": "town",
+      "room": "hall",
+      "name": "Warriors' Hall",
+      "zhName": "戰士大廳",
+      "description": "Heavy timber rafters arch over a broad flagstone floor scarred by countless sparring matches and dropped polearms. Racks of notched practice greatswords, dented shields, and oiled mail shirts line the walls beneath faded battle banners. The sharp tang of whetstone grit and linseed oil hangs in the air, punctuated by the rhythmic thud of wooden blades striking straw dummies. Speak with the warrior trainer here to hone your strength, or follow the archway back toward the square.",
+      "zhDescription": "粗壯的原木屋樑橫跨寬闊的石板大廳，地面上滿是無數場對練與重兵器砸落留下的凹痕。牆邊兵器架上整齊排列著佈滿缺口的練習巨劍、凹陷圓盾與上過油的鎖子甲，上方垂掛著褪色的戰旗。空氣中飄散著磨刀石粉塵與亞麻仁油的刺鼻氣息，伴隨木劍劈砍稻草人偶的沉悶節奏。在此可向戰士導師請益轉職，或穿過拱門返回城鎮廣場。",
+      "exits": "south (square)",
+      "zhExits": "南（城鎮廣場）"
+    },
+    {
+      "mapId": "town",
+      "room": "tower",
+      "name": "Arcane Tower",
+      "zhName": "奧術高塔",
+      "description": "Spiral shelves packed with leather-bound grimoires climb toward a domed ceiling inlaid with brass astrolabes. Dozens of waxless candles drift lazily overhead, casting pale blue reflections across glass alembics and chalk-drawn summoning circles. A faint smell of ozone, dried sage, and old parchment lingers in the quiet air, broken only by the whisper of turning pages. Consult the mage trainer to walk the arcane path, or step east back into the open square.",
+      "zhDescription": "堆滿羊皮法術書的螺旋書架一路攀上穹頂，屋頂鑲嵌著緩緩旋轉的黃銅星盤。數十支無蠟燭火悠然懸浮在半空，將淡藍幽光映照在玻璃蒸餾瓶與粉筆繪成的法陣上。靜謐的空氣裡瀰漫著淡淡臭氧、乾鼠尾草與舊羊皮紙的氣息，唯有書頁翻動的沙沙細響打破寂靜。可向法師導師請教奧術之道，或往東步回開闊的廣場。",
+      "exits": "east (square)",
+      "zhExits": "東（城鎮廣場）"
+    },
+    {
+      "mapId": "town",
+      "room": "alley",
+      "name": "Shadow Alley",
+      "zhName": "暗影小巷",
+      "description": "Narrow brick eaves lean close overhead, cutting the daylight into thin silver ribbons across damp cobblestones. Laundry lines and iron rain-pipes create a tangled web of handholds, while chalked guild marks hide behind stacked barrels near a cellar door. The cool air carries the scent of wet mortar, cheap tobacco, and freshly oiled lockpicks. Find the rogue trainer watching from the doorway, or slip north back into the sunlit square.",
+      "zhDescription": "狹窄的紅磚屋簷在頭頂彼此逼近，將日光切成幾道銀白細縫，斜落在潮濕的鵝卵石路面上。晾衣繩與生鏽排水管交錯成絕佳的攀爬路線，成排木桶後的地下室門邊藏著只有行家才懂的粉筆記號。陰涼空氣裡夾雜著濕灰泥、廉價菸草與剛上油撬鎖工具的微味。盜賊導師正倚在門陰處打量來客，往北便能悄然回到陽光下的廣場。",
+      "exits": "north (square)",
+      "zhExits": "北（城鎮廣場）"
+    },
+    {
+      "mapId": "town",
+      "room": "temple",
+      "name": "Sunlit Temple",
+      "zhName": "晨光神殿",
+      "description": "Tall stained-glass lancets spill warm gold and amber across pale marble pews toward a simple stone altar. Thin curls of cedar incense rise from brass censers, softening the echo of footsteps beneath the vaulted nave. A shallow basin of clear spring water rests by the entrance, beside woven trays of fresh pomelo and guava left as quiet offerings. Seek the cleric trainer beside the altar, or walk west back to the town square.",
+      "zhDescription": "高聳的彩繪玻璃長窗將溫暖的琥珀與金光灑在素白大理石長椅上，一路延伸至簡樸的石造祭壇。黃銅香爐升起嫋嫋雪松青煙，柔和了穹頂長廊下每一步清脆的回音。入口處擺著一盆清澈泉水，一旁竹盤裡放著鎮民靜靜獻上的新鮮柚子與芭樂。可在祭壇旁向牧師導師請益，或往西返回城鎮廣場。",
+      "exits": "west (square)",
+      "zhExits": "西（城鎮廣場）"
     },
     {
       "mapId": "arena",
       "x": 2,
       "y": 2,
       "name": "Arena",
-      "description": "Old sword marks scar the sand. Type challenge <name> to fight in real time."
+      "zhName": "競技場擂台",
+      "description": "Raked yellow sand shifts beneath your boots in the center of the stone coliseum. Cheers and shouted wagers roll down from the high wooden benches while banners snap in the crosswind. Scuffed shield marks and charred spell rings tell of fierce duels fought on this very ground. Focus on your opponent—there is nowhere to hide once steel is drawn.",
+      "zhDescription": "腳下細軟的黃沙隨著你的重心微微滑動，四周是高聳的石造圓形看台。喝采聲與下注吆喝從木造觀眾席滾滾而下，旗幟在穿堂風中啪啪作響。沙地上殘留的盾牌拖痕與法術焦印見證了無數場激烈對決。盯緊你的對手——一旦拔劍，這裡無處可躲。"
     }
   ]
 }

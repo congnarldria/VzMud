@@ -27,6 +27,7 @@ namespace Game.Core
         MinimapSnapshot BuildSnapshot(string name);
         PlayContext BuildPlayContext(string name);
         string? ApplyContent(ContentPack pack);
+        string FormatPrompt(string name);
     }
 
     /// <summary>Entry point loaded from Game.Rules.</summary>

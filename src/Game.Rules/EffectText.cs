@@ -186,13 +186,35 @@ namespace Game.Core
                 return "";
             }
 
-            var sb = new StringBuilder();
+            var nonFood = new List<ActiveStatus>();
+            var food = new List<ActiveStatus>();
             foreach (var status in statuses)
+            {
+                if (status != null && status.Id != null && status.Id.StartsWith("food:", StringComparison.OrdinalIgnoreCase))
+                {
+                    food.Add(status);
+                }
+                else if (status != null)
+                {
+                    nonFood.Add(status);
+                }
+            }
+
+            var sb = new StringBuilder();
+            sb.Append(' ');
+            foreach (var status in nonFood)
             {
                 var defn = EffectCatalog.Enchantments.FindStatus(status.Id);
                 var name = defn == null ? status.Id : (Loc.IsChinese(lang) ? defn.Zh : defn.En);
                 var colour = defn != null && defn.Negative ? "negative" : "positive";
-                sb.Append(' ').Append(ColorMarkup.Wrap(colour, "[" + name + "]"));
+                sb.Append(ColorMarkup.Wrap(colour, "(" + name + ")"));
+            }
+
+            foreach (var status in food)
+            {
+                var f = EffectCatalog.Foods.Find(status.Id);
+                var name = f == null ? status.Id.Substring(5) : (Loc.IsChinese(lang) ? f.Zh : f.En);
+                sb.Append(ColorMarkup.Wrap("positive", "(" + name + ")"));
             }
 
             return sb.ToString();

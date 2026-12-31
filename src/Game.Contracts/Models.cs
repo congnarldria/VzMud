@@ -233,6 +233,7 @@ namespace Game.Core
         public List<string> ExploredKeys { get; set; } = new List<string>();
         public string Lang { get; set; } = "en";
         public bool ColorEnabled { get; set; } = true;
+        public string PromptFormat { get; set; } = "<HP %h/%H MP %m/%M EXP %x>";
         public Dictionary<string, string> Aliases { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public int TotalAtk

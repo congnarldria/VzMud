@@ -3,7 +3,7 @@
     {
       "id": "potion",
       "name": "Potion",
-      "zh": "\u85E5\u6C34",
+      "zh": "藥水",
       "kind": "potion",
       "atkBonus": 0,
       "defBonus": 0,
@@ -17,7 +17,7 @@
     {
       "id": "sword",
       "name": "Shortsword",
-      "zh": "\u77ED\u528D",
+      "zh": "短劍",
       "kind": "weapon",
       "atkBonus": 2,
       "defBonus": 0,
@@ -31,7 +31,7 @@
     {
       "id": "rag",
       "name": "Torn Rag",
-      "zh": "\u7834\u5E03",
+      "zh": "破布",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -45,7 +45,7 @@
     {
       "id": "slime-gel",
       "name": "Slime Gel",
-      "zh": "\u53F2\u840A\u59C6\u81A0",
+      "zh": "史萊姆膠",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -59,7 +59,7 @@
     {
       "id": "bone",
       "name": "Bone Shard",
-      "zh": "\u9AA8\u7247",
+      "zh": "骨片",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -73,7 +73,7 @@
     {
       "id": "goblin-ear",
       "name": "Goblin Ear",
-      "zh": "\u54E5\u5E03\u6797\u8033\u6735",
+      "zh": "哥布林耳朵",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -87,7 +87,7 @@
     {
       "id": "rusty-dagger",
       "name": "Rusty Dagger",
-      "zh": "\u751F\u93FD\u5315\u9996",
+      "zh": "生鏽匕首",
       "kind": "weapon",
       "atkBonus": 1,
       "defBonus": 0,
@@ -101,7 +101,7 @@
     {
       "id": "leather-cap",
       "name": "Leather Cap",
-      "zh": "\u76AE\u5E3D",
+      "zh": "皮帽",
       "kind": "armor",
       "atkBonus": 0,
       "defBonus": 1,
@@ -115,7 +115,7 @@
     {
       "id": "mana-draught",
       "name": "Mana Draught",
-      "zh": "\u9B54\u529B\u85E5\u5291",
+      "zh": "魔力藥劑",
       "kind": "potion",
       "atkBonus": 0,
       "defBonus": 0,
@@ -129,7 +129,7 @@
     {
       "id": "silver-ring",
       "name": "Silver Ring",
-      "zh": "\u9280\u6212\u6307",
+      "zh": "銀戒指",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -143,7 +143,7 @@
     {
       "id": "bone-charm",
       "name": "Bone Charm",
-      "zh": "\u9AA8\u7B26",
+      "zh": "骨符",
       "kind": "armor",
       "atkBonus": 0,
       "defBonus": 2,
@@ -157,7 +157,7 @@
     {
       "id": "cloudy-emerald",
       "name": "Cloudy Emerald",
-      "zh": "\u6DF7\u6FC1\u7DA0\u5BF6\u77F3",
+      "zh": "混濁綠寶石",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -171,7 +171,7 @@
     {
       "id": "iron-key",
       "name": "Iron Key",
-      "zh": "\u9435\u9470\u5319",
+      "zh": "鐵鑰匙",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -185,7 +185,7 @@
     {
       "id": "scroll-flame",
       "name": "Scroll of Flame",
-      "zh": "\u706B\u7130\u5377\u8EF8",
+      "zh": "火焰卷軸",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -199,7 +199,7 @@
     {
       "id": "scroll-frost",
       "name": "Scroll of Frost",
-      "zh": "\u51B0\u971C\u5377\u8EF8",
+      "zh": "冰霜卷軸",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -213,7 +213,7 @@
     {
       "id": "scroll-holy",
       "name": "Scroll of Holy",
-      "zh": "\u795E\u8056\u5377\u8EF8",
+      "zh": "神聖卷軸",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -227,7 +227,7 @@
     {
       "id": "scroll-protection",
       "name": "Scroll of Protection",
-      "zh": "\u9632\u8B77\u5377\u8EF8",
+      "zh": "防護卷軸",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -241,7 +241,7 @@
     {
       "id": "scroll-upgrade-weapon",
       "name": "Weapon Upgrade Scroll",
-      "zh": "\u6B66\u5668\u5F37\u5316\u5377\u8EF8",
+      "zh": "武器強化卷軸",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -255,7 +255,7 @@
     {
       "id": "scroll-upgrade-armor",
       "name": "Armor Upgrade Scroll",
-      "zh": "\u9632\u5177\u5F37\u5316\u5377\u8EF8",
+      "zh": "防具強化卷軸",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -269,7 +269,7 @@
     {
       "id": "ruby",
       "name": "Ruby",
-      "zh": "\u7D05\u5BF6\u77F3",
+      "zh": "紅寶石",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -283,7 +283,7 @@
     {
       "id": "sapphire",
       "name": "Sapphire",
-      "zh": "\u85CD\u5BF6\u77F3",
+      "zh": "藍寶石",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -297,7 +297,7 @@
     {
       "id": "emerald",
       "name": "Emerald",
-      "zh": "\u7DA0\u5BF6\u77F3",
+      "zh": "綠寶石",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -311,7 +311,7 @@
     {
       "id": "topaz",
       "name": "Topaz",
-      "zh": "\u9EC3\u5BF6\u77F3",
+      "zh": "黃寶石",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -325,7 +325,7 @@
     {
       "id": "diamond",
       "name": "Diamond",
-      "zh": "\u947D\u77F3",
+      "zh": "鑽石",
       "kind": "misc",
       "atkBonus": 0,
       "defBonus": 0,
@@ -335,6 +335,172 @@
       "scrollGear": "",
       "gearType": "",
       "classes": []
+    },
+    {
+      "id": "warrior-greatsword",
+      "name": "Vanguard Greatsword",
+      "zh": "先鋒巨劍",
+      "kind": "weapon",
+      "atkBonus": 7,
+      "gearType": "greatsword",
+      "classes": [
+        "warrior"
+      ]
+    },
+    {
+      "id": "mage-staff",
+      "name": "Arcane Staff",
+      "zh": "奧術法杖",
+      "kind": "weapon",
+      "atkBonus": 6,
+      "gearType": "staff",
+      "classes": [
+        "mage"
+      ]
+    },
+    {
+      "id": "rogue-stiletto",
+      "name": "Shadow Stiletto",
+      "zh": "暗影細刃",
+      "kind": "weapon",
+      "atkBonus": 6,
+      "gearType": "dagger",
+      "classes": [
+        "rogue"
+      ]
+    },
+    {
+      "id": "cleric-mace",
+      "name": "Sunlit Mace",
+      "zh": "晨光權杖",
+      "kind": "weapon",
+      "atkBonus": 6,
+      "gearType": "mace",
+      "classes": [
+        "cleric"
+      ]
+    },
+    {
+      "id": "titan-plate",
+      "name": "Titan Plate",
+      "zh": "泰坦板甲",
+      "kind": "armor",
+      "defBonus": 8,
+      "gearType": "heavy",
+      "classes": [
+        "titan-breaker",
+        "bastion-lord",
+        "warlord"
+      ]
+    },
+    {
+      "id": "astral-robe",
+      "name": "Astral Robe",
+      "zh": "星界法袍",
+      "kind": "armor",
+      "defBonus": 6,
+      "gearType": "robe",
+      "classes": [
+        "star-weaver",
+        "archmage",
+        "elementalist"
+      ]
+    },
+    {
+      "id": "pineapple",
+      "name": "Pineapple",
+      "zh": "鳳梨",
+      "kind": "food"
+    },
+    {
+      "id": "guava",
+      "name": "Guava",
+      "zh": "芭樂",
+      "kind": "food"
+    },
+    {
+      "id": "mango",
+      "name": "Mango",
+      "zh": "芒果",
+      "kind": "food"
+    },
+    {
+      "id": "lychee",
+      "name": "Lychee",
+      "zh": "荔枝",
+      "kind": "food"
+    },
+    {
+      "id": "papaya",
+      "name": "Papaya",
+      "zh": "木瓜",
+      "kind": "food"
+    },
+    {
+      "id": "banana",
+      "name": "Banana",
+      "zh": "香蕉",
+      "kind": "food"
+    },
+    {
+      "id": "water-spinach",
+      "name": "Water Spinach",
+      "zh": "空心菜",
+      "kind": "food"
+    },
+    {
+      "id": "cabbage",
+      "name": "Cabbage",
+      "zh": "高麗菜",
+      "kind": "food"
+    },
+    {
+      "id": "bitter-melon",
+      "name": "Bitter Melon",
+      "zh": "苦瓜",
+      "kind": "food"
+    },
+    {
+      "id": "sweet-potato",
+      "name": "Sweet Potato",
+      "zh": "地瓜",
+      "kind": "food"
+    },
+    {
+      "id": "bok-choy",
+      "name": "Bok Choy",
+      "zh": "青江菜",
+      "kind": "food"
+    },
+    {
+      "id": "eggplant",
+      "name": "Eggplant",
+      "zh": "茄子",
+      "kind": "food"
+    },
+    {
+      "id": "dragon-fruit",
+      "name": "Dragon Fruit",
+      "zh": "火龍果",
+      "kind": "food"
+    },
+    {
+      "id": "taro",
+      "name": "Taro",
+      "zh": "芋頭",
+      "kind": "food"
+    },
+    {
+      "id": "pomelo",
+      "name": "Pomelo",
+      "zh": "柚子",
+      "kind": "food"
+    },
+    {
+      "id": "bamboo-shoot",
+      "name": "Bamboo Shoot",
+      "zh": "竹筍",
+      "kind": "food"
     }
   ]
 }

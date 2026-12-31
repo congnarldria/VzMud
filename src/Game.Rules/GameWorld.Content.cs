@@ -609,10 +609,10 @@ namespace Game.Core
         private string TownNameLive(PlayerState player, TownRoom room)
         {
             var over = FindRoomOverride(player);
-            if (over != null && !string.IsNullOrWhiteSpace(over.Name) && player.Character.TownRoom == room &&
-                (over.Custom || !Loc.IsChinese(Lang(player))))
+            if (over != null && player.Character.TownRoom == room)
             {
-                return over.Name!;
+                if (Loc.IsChinese(Lang(player)) && !string.IsNullOrWhiteSpace(over.ZhName)) return over.ZhName!;
+                if (!string.IsNullOrWhiteSpace(over.Name) && (over.Custom || !Loc.IsChinese(Lang(player)))) return over.Name!;
             }
 
             return TownName(player, room);
@@ -621,10 +621,10 @@ namespace Game.Core
         private string TownDescriptionLive(PlayerState player, TownRoom room)
         {
             var over = FindRoomOverride(player);
-            if (over != null && !string.IsNullOrWhiteSpace(over.Description) &&
-                (over.Custom || !Loc.IsChinese(Lang(player))))
+            if (over != null)
             {
-                return over.Description!;
+                if (Loc.IsChinese(Lang(player)) && !string.IsNullOrWhiteSpace(over.ZhDescription)) return over.ZhDescription!;
+                if (!string.IsNullOrWhiteSpace(over.Description) && (over.Custom || !Loc.IsChinese(Lang(player)))) return over.Description!;
             }
 
             return TownDescription(player, room);
@@ -633,10 +633,10 @@ namespace Game.Core
         private string TownExitsLive(PlayerState player, TownRoom room)
         {
             var over = FindRoomOverride(player);
-            if (over != null && !string.IsNullOrWhiteSpace(over.Exits) &&
-                (over.Custom || !Loc.IsChinese(Lang(player))))
+            if (over != null)
             {
-                return over.Exits!;
+                if (Loc.IsChinese(Lang(player)) && !string.IsNullOrWhiteSpace(over.ZhExits)) return over.ZhExits!;
+                if (!string.IsNullOrWhiteSpace(over.Exits) && (over.Custom || !Loc.IsChinese(Lang(player)))) return over.Exits!;
             }
 
             return TownExits(player, room);

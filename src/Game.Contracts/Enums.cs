@@ -93,7 +93,9 @@ namespace Game.Core
         Debug,
         Talk,
         ClassAdmin,
-        Button
+        Button,
+        Prompt,
+        Eat
     }
 
     public enum AreaKind
@@ -130,7 +132,8 @@ namespace Game.Core
         Weapon = 0,
         Armor = 1,
         Potion = 2,
-        Misc = 3
+        Misc,
+        Food = 3
     }
 
     public enum BattlePhase

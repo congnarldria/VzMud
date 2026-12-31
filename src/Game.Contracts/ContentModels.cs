@@ -40,11 +40,21 @@ namespace Game.Core
         public int MaxCount { get; set; } = 1;
     }
 
+    public sealed class BilingualText
+    {
+        public string En { get; set; } = "";
+        public string Zh { get; set; } = "";
+    }
+
     public sealed class WorldSettings
     {
         public int CorpseDecaySeconds { get; set; } = 180;
         public int DefaultRespawnSeconds { get; set; } = 60;
         public int ChestRespawnSeconds { get; set; } = 600;
+        public double AmbientChance { get; set; } = 0.12;
+        public int AmbientIntervalMs { get; set; } = 30000;
+        public Dictionary<string, List<BilingualText>> Ambient { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, List<BilingualText>> DungeonTileDescriptions { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
         public int ChestGoldMin { get; set; } = 6;
         public int ChestGoldMax { get; set; } = 20;
         public double ChestGoldChance { get; set; } = 0.9;
@@ -86,6 +96,9 @@ namespace Game.Core
         public string? Name { get; set; }
         public string? Description { get; set; }
         public string? Exits { get; set; }
+        public string? ZhName { get; set; }
+        public string? ZhDescription { get; set; }
+        public string? ZhExits { get; set; }
         public bool Custom { get; set; }
     }
 
@@ -115,6 +128,7 @@ namespace Game.Core
         public SkillCatalog Skills { get; set; } = SkillCatalog.CreateDefault();
         public ClassCatalog Classes { get; set; } = ClassCatalog.CreateDefault();
         public AffinityCatalog Affinities { get; set; } = AffinityCatalog.CreateDefault();
+        public FoodCatalog Foods { get; set; } = FoodCatalog.CreateDefault();
 
         public NpcTemplate? FindTemplate(string id)
         {
@@ -463,6 +477,10 @@ namespace Game.Core
             {
                 return classError;
             }
+
+            if (Foods == null) Foods = FoodCatalog.CreateDefault();
+            var foodErr = Foods.Validate();
+            if (foodErr != null) return foodErr;
 
             if (Affinities == null)
             {

@@ -34,6 +34,50 @@
       "itemId": "scroll-upgrade-armor",
       "price": 50,
       "qualityId": "superior"
+    },
+    {
+      "itemId": "pineapple",
+      "price": 15
+    },
+    {
+      "itemId": "guava",
+      "price": 12
+    },
+    {
+      "itemId": "mango",
+      "price": 18
+    },
+    {
+      "itemId": "water-spinach",
+      "price": 12
+    },
+    {
+      "itemId": "sweet-potato",
+      "price": 12
+    },
+    {
+      "itemId": "cabbage",
+      "price": 10
+    },
+    {
+      "itemId": "warrior-greatsword",
+      "price": 120,
+      "qualityId": "superior"
+    },
+    {
+      "itemId": "mage-staff",
+      "price": 120,
+      "qualityId": "superior"
+    },
+    {
+      "itemId": "rogue-stiletto",
+      "price": 120,
+      "qualityId": "superior"
+    },
+    {
+      "itemId": "cleric-mace",
+      "price": 120,
+      "qualityId": "superior"
     }
   ]
 }
