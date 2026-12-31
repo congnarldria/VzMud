@@ -34,6 +34,12 @@ namespace Game.Core
         public int MaxGainPerLevel { get; set; } = 5;
         /// <summary>Special sight grants (trapSight, magicSight, holySight, secretSight) with detection radius.</summary>
         public List<SightGrant> Sights { get; set; } = new List<SightGrant>();
+        public List<ClassSkillSlot> LearnableSkills { get; set; } = new List<ClassSkillSlot>();
+        public List<string> InnatePassives { get; set; } = new List<string>();
+        public bool IsNpcClass { get; set; }
+        public bool Permanent { get; set; }
+        public int RequiredLevel { get; set; } = 1;
+        public int RequiredGold { get; set; }
         public int HpPerLevel { get; set; } = 4;
         public int ManaPerLevel { get; set; } = 1;
         public int AtkPerLevel { get; set; } = 1;
@@ -192,7 +198,7 @@ namespace Game.Core
             for (var i = 0; i < Classes.Count; i++)
             {
                 var cls = Classes[i];
-                if (cls.Tier == 1 || string.Equals(cls.Path, "base", StringComparison.OrdinalIgnoreCase))
+                if (!cls.IsNpcClass && (cls.Tier == 1 || string.Equals(cls.Path, "base", StringComparison.OrdinalIgnoreCase)))
                 {
                     sum += ExpectedTotal(cls);
                     count++;

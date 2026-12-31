@@ -24,7 +24,7 @@ public class CharacterAndPromptTests
         var store = new ContentFolderStore(RepoContentDir());
         var pack = store.Load();
         Assert.Null(pack.Classes.Validate());
-        Assert.Equal(61, pack.Classes.Classes.Count);
+        Assert.Equal(61, pack.Classes.Classes.Count(c => !c.IsNpcClass));
         Assert.Equal(1, pack.Classes.Classes.Count(c => c.Tier == 0));
         Assert.Equal(4, pack.Classes.Classes.Count(c => c.Tier == 1));
         Assert.Equal(8, pack.Classes.Classes.Count(c => c.Tier == 30));

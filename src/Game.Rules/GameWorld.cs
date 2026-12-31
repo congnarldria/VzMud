@@ -152,6 +152,7 @@ namespace Game.Core
                     RemoveFromParty(result, player, true);
                 }
 
+                DesummonAllCompanions(player);
                 player.Online = false;
                 player.FollowTarget = null;
                 PersistExplored(player);
@@ -589,6 +590,22 @@ namespace Game.Core
                     break;
                 case ActionType.SkillInfo:
                     HandleSkillInfo(result, player, command.Argument);
+                    break;
+                case ActionType.Skills:
+                    HandleSkillsList(result, player);
+                    break;
+                case ActionType.Learn:
+                case ActionType.Train:
+                    HandleTrainSkill(result, player, command.Argument);
+                    break;
+                case ActionType.Apprentice:
+                    HandleApprentice(result, player, command.Argument);
+                    break;
+                case ActionType.Summon:
+                    HandleSummonCompanion(result, player, command.Argument);
+                    break;
+                case ActionType.DumpPlacements:
+                    HandleDumpPlacements(result, player, command.Argument);
                     break;
                 case ActionType.Say:
                     HandleSay(result, player, command.Argument);

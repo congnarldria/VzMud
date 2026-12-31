@@ -113,7 +113,11 @@ namespace Game.Core
         Scry,
         SkillInfo,
         Skills,
-        Learn
+        Learn,
+        Train,
+        Apprentice,
+        Summon,
+        DumpPlacements
     }
 
     public enum AreaKind

@@ -407,6 +407,35 @@ namespace Game.Core
                 return cmd;
             }
 
+
+            if (v == "train" || v == "practice")
+            {
+                cmd.Type = ActionType.Train;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "apprentice")
+            {
+                cmd.Type = ActionType.Apprentice;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "summon" || v == "tame" || v == "raise")
+            {
+                cmd.Type = ActionType.Summon;
+                cmd.Argument = v + (string.IsNullOrEmpty(rest) ? "" : " " + rest);
+                return cmd;
+            }
+
+            if (v == "dumpplacements")
+            {
+                cmd.Type = ActionType.DumpPlacements;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
             if (v == "learn")
             {
                 cmd.Type = ActionType.Learn;

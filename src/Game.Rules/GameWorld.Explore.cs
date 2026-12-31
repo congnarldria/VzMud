@@ -178,6 +178,7 @@ namespace Game.Core
 
                 Reveal(m);
                 RecordTileTrace(fromX, fromY, "player", m.Character.ClassId, facing, members.Count, m.Character.Hp < m.Character.MaxHp, m.Character.Level, m.Character.FactionId);
+                SyncCompanionsWithOwner(m);
                 TriggerStatesOnEnter(result, m, fromX, fromY, facing, nx, ny);
             }
 

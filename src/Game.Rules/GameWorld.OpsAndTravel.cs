@@ -230,6 +230,7 @@ namespace Game.Core
                 if (p == null) continue;
                 p.IsLinkDead = false;
                 if (p.PartyId != null) RemoveFromParty(result, p, true);
+                DesummonAllCompanions(p);
                 p.Online = false;
                 p.FollowTarget = null;
                 PersistExplored(p);

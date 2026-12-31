@@ -100,6 +100,7 @@ namespace Game.Core
         public int TraceDecaySeconds { get; set; } = 600;
         public List<SensingSkillDef> SensingSkills { get; set; } = new List<SensingSkillDef>();
         public List<string> MapRevealMaps { get; set; } = new List<string> { "town", "arena" };
+        public List<NpcRankDef> NpcRanks { get; set; } = new List<NpcRankDef>();
         public List<WallFeatureDef> WallFeatures { get; set; } = new List<WallFeatureDef>();
         public Dictionary<string, List<BilingualText>> DungeonTileDescriptions { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
         public int ChestGoldMin { get; set; } = 6;
@@ -177,6 +178,7 @@ namespace Game.Core
         public AffinityCatalog Affinities { get; set; } = AffinityCatalog.CreateDefault();
         public FoodCatalog Foods { get; set; } = FoodCatalog.CreateDefault();
         public SpatialSkillCatalog SpatialSkills { get; set; } = SpatialSkillCatalog.CreateDefault();
+        public ClassSkillCatalog ClassSkills { get; set; } = ClassSkillCatalog.CreateDefault();
 
         public NpcTemplate? FindTemplate(string id)
         {

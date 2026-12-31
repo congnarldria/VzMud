@@ -13,6 +13,7 @@ namespace Game.Core
         public int AtkBonus { get; set; }
         public int DefBonus { get; set; }
         public int HealAmount { get; set; }
+        public int RequiredLevel { get; set; }
         public int Depth { get; set; }
         public string Source { get; set; } = "local";
         public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
@@ -242,6 +243,7 @@ namespace Game.Core
         public long LastSeenMs { get; set; }
         public bool PermanentClass { get; set; }
         public Dictionary<string, int> SkillLevels { get; set; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public HashSet<string> RevealedMysterySkills { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public string PromptFormat { get; set; } = "<HP %h/%H MP %m/%M EXP %x>";
         public Dictionary<string, string> Aliases { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -547,6 +549,8 @@ namespace Game.Core
         public long SteadyRitualExpiresAtMs { get; set; }
         public int SteadyRitualLevel { get; set; }
         public long SteadyRitualCooldownUntilMs { get; set; }
+        public string PendingApprenticeClassId { get; set; } = "";
+        public List<CompanionInstance> Companions { get; set; } = new List<CompanionInstance>();
 
         public string Name
         {

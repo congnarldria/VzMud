@@ -879,5 +879,63 @@
         }
       ]
     }
+  ],
+  "npcRanks": [
+    {
+      "id": "apprentice",
+      "order": 1,
+      "en": "Apprentice",
+      "zh": "學徒",
+      "maxTrainLevel": 1,
+      "canGrantNpcClass": false
+    },
+    {
+      "id": "skilled",
+      "order": 2,
+      "en": "Skilled",
+      "zh": "熟練",
+      "maxTrainLevel": 2,
+      "canGrantNpcClass": false
+    },
+    {
+      "id": "veteran",
+      "order": 3,
+      "en": "Veteran",
+      "zh": "老練",
+      "maxTrainLevel": 3,
+      "canGrantNpcClass": false
+    },
+    {
+      "id": "expert",
+      "order": 4,
+      "en": "Expert",
+      "zh": "專家",
+      "maxTrainLevel": 4,
+      "canGrantNpcClass": false
+    },
+    {
+      "id": "master",
+      "order": 5,
+      "en": "Master",
+      "zh": "大師",
+      "maxTrainLevel": 6,
+      "canGrantNpcClass": false
+    },
+    {
+      "id": "grandmaster",
+      "order": 6,
+      "en": "Grandmaster",
+      "zh": "宗師",
+      "maxTrainLevel": 8,
+      "canGrantNpcClass": true
+    },
+    {
+      "id": "legend",
+      "order": 7,
+      "en": "Legend",
+      "zh": "傳奇",
+      "maxTrainLevel": 10,
+      "canGrantNpcClass": true
+    }
   ]
 }

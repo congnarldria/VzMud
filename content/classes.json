@@ -94,7 +94,33 @@
       "path": "passerby",
       "advanceSpecialist": "",
       "advanceBalanced": "",
-      "sights": []
+      "sights": [],
+      "learnableSkills": [
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1,
+          "trainerId": "master-trainer",
+          "maxLevel": 2,
+          "requiredRank": "apprentice"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1,
+          "trainerId": "master-trainer",
+          "maxLevel": 2,
+          "requiredRank": "apprentice"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1,
+          "trainerId": "master-trainer",
+          "maxLevel": 2,
+          "requiredRank": "apprentice"
+        }
+      ],
+      "innatePassives": [
+        "read-tracks"
+      ]
     },
     {
       "id": "warrior",
@@ -129,7 +155,47 @@
       "path": "base",
       "advanceSpecialist": "berserker",
       "advanceBalanced": "knight",
-      "sights": []
+      "sights": [],
+      "learnableSkills": [
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        }
+      ],
+      "innatePassives": [
+        "iron-stance"
+      ]
     },
     {
       "id": "berserker",
@@ -169,6 +235,74 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 580,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 64,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 582,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 584,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 586,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 588,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 590,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 592,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 594,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 596,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "cleave-arc"
       ]
     },
     {
@@ -209,6 +343,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1180,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1182,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1184,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1186,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1188,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1190,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1192,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1194,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1196,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1198,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "war-cry"
       ]
     },
     {
@@ -249,6 +458,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1780,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1782,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1784,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1786,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1788,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1790,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1792,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1794,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1796,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1798,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "stone-wall"
       ]
     },
     {
@@ -289,6 +573,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1780,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1782,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1784,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1786,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1788,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1790,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1792,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1794,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1796,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rune-etch",
+          "unlockLevel": 1798,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "beast-sense"
       ]
     },
     {
@@ -329,6 +688,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1180,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 124,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1182,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1184,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1186,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1188,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1190,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1192,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1194,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1196,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1198,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "blessed-hands"
       ]
     },
     {
@@ -369,6 +803,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1780,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1782,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1784,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1786,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1788,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1790,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1792,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1794,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1796,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1798,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "wall-whisper"
       ]
     },
     {
@@ -409,6 +918,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1780,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1782,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1784,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1786,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1788,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1790,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1792,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1794,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1796,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1798,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "tame-beast"
       ]
     },
     {
@@ -449,6 +1033,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 580,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 582,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 584,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 586,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 588,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 590,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 592,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 594,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 596,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 598,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "shield-bash"
       ]
     },
     {
@@ -489,6 +1148,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1180,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 124,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1182,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1184,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1186,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1188,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1190,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1192,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1194,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1196,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "master-temper",
+          "unlockLevel": 1198,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "iron-stance"
       ]
     },
     {
@@ -529,6 +1263,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1780,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1782,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1784,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1786,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1788,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1790,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1792,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1794,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1796,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "battle-plan",
+          "unlockLevel": 1798,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "cleave-arc"
       ]
     },
     {
@@ -569,6 +1378,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1780,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1782,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1784,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1786,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1788,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1790,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1792,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1794,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1796,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1798,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "war-cry"
       ]
     },
     {
@@ -609,6 +1493,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1180,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1182,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1184,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1186,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1188,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1190,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1192,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1194,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1196,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1198,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "stone-wall"
       ]
     },
     {
@@ -649,6 +1608,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1780,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1782,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1784,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1786,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1788,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1790,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1792,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1794,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1796,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1798,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "beast-sense"
       ]
     },
     {
@@ -689,6 +1723,81 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1780,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1782,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1784,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1786,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1788,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1790,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 1792,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1794,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1796,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1798,
+          "trainerId": "warrior-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "blessed-hands"
       ]
     },
     {
@@ -729,6 +1838,46 @@
           "kind": "magicSight",
           "radius": 2
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1,
+          "trainerId": "mage-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1,
+          "trainerId": "mage-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1,
+          "trainerId": "mage-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1,
+          "trainerId": "mage-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1,
+          "trainerId": "mage-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        }
+      ],
+      "innatePassives": [
+        "frost-ground"
       ]
     },
     {
@@ -769,6 +1918,102 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 580,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 582,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 584,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 586,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 588,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 590,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 592,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 594,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 596,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 598,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 600,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 602,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 604,
+          "trainerId": "mage-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "stone-wall"
       ]
     },
     {
@@ -809,6 +2054,109 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "scry",
+          "unlockLevel": 1180,
+          "trainerId": "mage-trainer",
+          "maxLevel": 124,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1182,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1184,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1186,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1188,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1190,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1192,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1194,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1196,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1198,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1200,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1202,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1204,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1206,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "scry"
       ]
     },
     {
@@ -849,6 +2197,109 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1780,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1782,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1784,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1786,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1788,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1790,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1792,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1794,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1796,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1798,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1800,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1802,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1804,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1806,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "reveal-map"
       ]
     },
     {
@@ -889,6 +2340,109 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1780,
+          "trainerId": "mage-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1782,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1784,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1786,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1788,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1790,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1792,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1794,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1796,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1798,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1800,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1802,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1804,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1806,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "rift-ward"
       ]
     },
     {
@@ -929,6 +2483,109 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1180,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1182,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1184,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1186,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1188,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1190,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1192,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1194,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1196,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1198,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1200,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1202,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1204,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1206,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "stabilize-space"
       ]
     },
     {
@@ -969,6 +2626,109 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1780,
+          "trainerId": "mage-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1782,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1784,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1786,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1788,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1790,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1792,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1794,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1796,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1798,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1800,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1802,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1804,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "grave-vigil",
+          "unlockLevel": 1806,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "summon-spirit"
       ]
     },
     {
@@ -1009,6 +2769,109 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1780,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1782,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1784,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1786,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1788,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1790,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1792,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1794,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1796,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1798,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1800,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1802,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1804,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1806,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "raise-undead"
       ]
     },
     {
@@ -1049,6 +2912,116 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 580,
+          "trainerId": "mage-trainer",
+          "maxLevel": 64,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 582,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 584,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 586,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 588,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 590,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 592,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 594,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 596,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 598,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 600,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 602,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 604,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 606,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 608,
+          "trainerId": "mage-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "rift-resonance"
       ]
     },
     {
@@ -1089,6 +3062,116 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1180,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1182,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1184,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1186,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1188,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1190,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1192,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1194,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1196,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1198,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1200,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1202,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1204,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1206,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1208,
+          "trainerId": "mage-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "fate-nudge"
       ]
     },
     {
@@ -1129,6 +3212,109 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1780,
+          "trainerId": "mage-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1782,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1784,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1786,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1788,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1790,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1792,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1794,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1796,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1798,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1800,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1802,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1804,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1806,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "arcane-bolt"
       ]
     },
     {
@@ -1169,6 +3355,109 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1780,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1782,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1784,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1786,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1788,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1790,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1792,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1794,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1796,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1798,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1800,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1802,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1804,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "herb-distill",
+          "unlockLevel": 1806,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "mana-flow"
       ]
     },
     {
@@ -1209,6 +3498,109 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1180,
+          "trainerId": "mage-trainer",
+          "maxLevel": 124,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1182,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1184,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1186,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1188,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1190,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1192,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1194,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1196,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1198,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1200,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1202,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1204,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1206,
+          "trainerId": "mage-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "flame-field"
       ]
     },
     {
@@ -1249,6 +3641,123 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1780,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1782,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1784,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1786,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1788,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1790,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1792,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1794,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1796,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1798,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1800,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1802,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1804,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1806,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1808,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1810,
+          "trainerId": "mage-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "frost-ground"
       ]
     },
     {
@@ -1289,6 +3798,109 @@
           "kind": "magicSight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 1780,
+          "trainerId": "mage-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1782,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1784,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1786,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1788,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1790,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1792,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 1794,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1796,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1798,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "mana-flow",
+          "unlockLevel": 1800,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1802,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1804,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 1806,
+          "trainerId": "mage-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "stone-wall"
       ]
     },
     {
@@ -1333,6 +3945,46 @@
           "kind": "secretSight",
           "radius": 1
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        }
+      ],
+      "innatePassives": [
+        "treasure-nose"
       ]
     },
     {
@@ -1377,6 +4029,95 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 580,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 64,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 582,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 584,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 586,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 588,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 590,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 592,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 594,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 596,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 598,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 600,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 602,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "echo-bell"
       ]
     },
     {
@@ -1421,6 +4162,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1180,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1182,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1184,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1186,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1188,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1190,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1192,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1194,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1196,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1198,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1200,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1202,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "pathfinder-eye",
+          "unlockLevel": 1204,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "tame-beast"
       ]
     },
     {
@@ -1465,6 +4302,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1780,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1782,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1784,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1786,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1788,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1790,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1792,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1794,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1796,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1798,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1800,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1802,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1804,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "midnight-omen"
       ]
     },
     {
@@ -1509,6 +4442,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1780,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1782,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1784,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1786,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1788,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1790,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1792,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1794,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1796,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1798,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1800,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1802,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1804,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "wall-whisper"
       ]
     },
     {
@@ -1553,6 +4582,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1180,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 124,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1182,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1184,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1186,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1188,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1190,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1192,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1194,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1196,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1198,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1200,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1202,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "arcane-bolt",
+          "unlockLevel": 1204,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "backstab"
       ]
     },
     {
@@ -1597,6 +4722,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1780,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1782,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1784,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1786,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1788,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1790,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1792,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1794,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1796,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1798,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1800,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1802,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1804,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "shadow-step"
       ]
     },
     {
@@ -1641,6 +4862,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1780,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1782,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1784,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1786,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1788,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1790,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1792,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1794,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1796,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1798,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1800,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1802,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "snare-lore",
+          "unlockLevel": 1804,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "fog-veil"
       ]
     },
     {
@@ -1685,6 +5002,109 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 580,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 582,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 584,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 586,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 588,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 590,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 592,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 594,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 596,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 598,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 600,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 602,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 604,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 606,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "trap-craft"
       ]
     },
     {
@@ -1729,6 +5149,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1180,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 124,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1182,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1184,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1186,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1188,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1190,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1192,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1194,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1196,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1198,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1200,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1202,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1204,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "read-tracks"
       ]
     },
     {
@@ -1773,6 +5289,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1780,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1782,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1784,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1786,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1788,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1790,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1792,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1794,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1796,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1798,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1800,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1802,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1804,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "far-sense"
       ]
     },
     {
@@ -1817,6 +5429,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1780,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1782,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1784,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1786,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1788,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1790,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1792,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1794,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1796,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1798,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1800,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1802,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "frost-ground",
+          "unlockLevel": 1804,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "beast-sense"
       ]
     },
     {
@@ -1861,6 +5569,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1180,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1182,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1184,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1186,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1188,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1190,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1192,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1194,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1196,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1198,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1200,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1202,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1204,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "treasure-nose"
       ]
     },
     {
@@ -1905,6 +5709,102 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1780,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1782,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1784,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1786,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1788,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1790,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1792,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1794,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1796,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1798,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1800,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1802,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rune-etch",
+          "unlockLevel": 1804,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "echo-bell"
       ]
     },
     {
@@ -1949,6 +5849,116 @@
           "kind": "secretSight",
           "radius": 3
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 1780,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 1782,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 1784,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1786,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1788,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fog-veil",
+          "unlockLevel": 1790,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 1792,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 1794,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 1796,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1798,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 1800,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1802,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1804,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 1806,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1808,
+          "trainerId": "rogue-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "tame-beast"
       ]
     },
     {
@@ -1989,6 +5999,46 @@
           "kind": "holySight",
           "radius": 2
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 3,
+          "requiredRank": "master"
+        }
+      ],
+      "innatePassives": [
+        "smite-evil"
       ]
     },
     {
@@ -2029,6 +6079,88 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "scry",
+          "unlockLevel": 580,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 582,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 584,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 586,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 588,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 590,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 592,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 594,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 596,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 598,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 600,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 32,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "scry"
       ]
     },
     {
@@ -2069,6 +6201,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1180,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 124,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1182,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1184,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1186,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1188,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1190,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1192,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1194,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1196,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1198,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1200,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shadow-step",
+          "unlockLevel": 1202,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "rift-ward"
       ]
     },
     {
@@ -2109,6 +6330,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1780,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1782,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1784,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1786,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1788,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1790,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1792,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1794,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1796,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1798,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1800,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "master-temper",
+          "unlockLevel": 1802,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "stabilize-space"
       ]
     },
     {
@@ -2149,6 +6459,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1780,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1782,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1784,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1786,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1788,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1790,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1792,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1794,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1796,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1798,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1800,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "battle-plan",
+          "unlockLevel": 1802,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "echo-bell"
       ]
     },
     {
@@ -2189,6 +6588,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1180,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1182,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1184,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1186,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1188,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1190,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1192,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1194,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1196,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1198,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1200,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 1202,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "blessed-hands"
       ]
     },
     {
@@ -2229,6 +6717,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1780,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1782,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1784,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1786,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1788,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1790,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1792,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1794,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1796,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1798,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1800,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "shield-bash",
+          "unlockLevel": 1802,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "steady-ritual"
       ]
     },
     {
@@ -2269,6 +6846,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1780,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1782,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1784,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1786,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1788,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1790,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1792,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1794,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1796,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1798,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1800,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 1802,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "raise-undead"
       ]
     },
     {
@@ -2309,6 +6975,102 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 580,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 64,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 582,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 584,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 586,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 588,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 590,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 592,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 594,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 596,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 598,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 600,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "master-temper",
+          "unlockLevel": 602,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "snare-lore",
+          "unlockLevel": 604,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 63,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "blight-pulse"
       ]
     },
     {
@@ -2349,6 +7111,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1180,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1182,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1184,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1186,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1188,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1190,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1192,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1194,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1196,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1198,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1200,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "alchemic-flux",
+          "unlockLevel": 1202,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 62,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "holy-mend"
       ]
     },
     {
@@ -2389,6 +7240,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1780,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1782,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1784,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1786,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1788,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1790,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1792,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1794,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1796,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1798,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1800,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 1802,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "sanctuary-ward"
       ]
     },
     {
@@ -2429,6 +7369,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1780,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1782,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1784,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1786,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1788,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1790,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1792,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1794,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1796,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1798,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1800,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "summon-spirit",
+          "unlockLevel": 1802,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "smite-evil"
       ]
     },
     {
@@ -2469,6 +7498,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "scry",
+          "unlockLevel": 1180,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 124,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1182,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1184,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1186,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1188,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1190,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1192,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1194,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1196,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1198,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1200,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "cleave-arc",
+          "unlockLevel": 1202,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 123,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "scry"
       ]
     },
     {
@@ -2509,6 +7627,95 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1780,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1782,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1784,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1786,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1788,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1790,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1792,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1794,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1796,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1798,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1800,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "backstab",
+          "unlockLevel": 1802,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 92,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "rift-ward"
       ]
     },
     {
@@ -2549,6 +7756,712 @@
           "kind": "holySight",
           "radius": 4
         }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 1780,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 184,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "echo-bell",
+          "unlockLevel": 1782,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 1784,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 1786,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 1788,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 1790,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 1792,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 1794,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 1796,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 1798,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 1800,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "master-temper",
+          "unlockLevel": 1802,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "snare-lore",
+          "unlockLevel": 1804,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "herb-distill",
+          "unlockLevel": 1806,
+          "trainerId": "cleric-trainer",
+          "maxLevel": 183,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "stabilize-space"
+      ]
+    },
+    {
+      "id": "npc-smith",
+      "en": "Master Smith",
+      "zh": "鍛造師",
+      "trainerId": "gm-blacksmith",
+      "room": "square",
+      "tier": 2,
+      "isNpcClass": true,
+      "permanent": true,
+      "requiredLevel": 15,
+      "requiredGold": 200,
+      "maxGainPerLevel": 5,
+      "start": {
+        "str": 12,
+        "dex": 8,
+        "con": 12,
+        "int": 7,
+        "wis": 7,
+        "luk": 8
+      },
+      "growth": {
+        "str": 0.52,
+        "dex": 0.3,
+        "con": 0.5,
+        "int": 0.22,
+        "wis": 0.22,
+        "luk": 0.28
+      },
+      "sights": [],
+      "learnableSkills": [
+        {
+          "skillId": "master-temper",
+          "unlockLevel": 20,
+          "trainerId": "gm-blacksmith",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 22,
+          "trainerId": "gm-blacksmith",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 24,
+          "trainerId": "gm-blacksmith",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "iron-stance",
+          "unlockLevel": 26,
+          "trainerId": "gm-blacksmith",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "wall-whisper",
+          "unlockLevel": 28,
+          "trainerId": "gm-blacksmith",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "master-temper"
+      ]
+    },
+    {
+      "id": "npc-trapper",
+      "en": "Wild Trapper",
+      "zh": "捕獸人",
+      "trainerId": "gm-hunter",
+      "room": "lodge",
+      "tier": 2,
+      "isNpcClass": true,
+      "permanent": true,
+      "requiredLevel": 15,
+      "requiredGold": 200,
+      "maxGainPerLevel": 5,
+      "start": {
+        "str": 9,
+        "dex": 13,
+        "con": 9,
+        "int": 7,
+        "wis": 9,
+        "luk": 9
+      },
+      "growth": {
+        "str": 0.32,
+        "dex": 0.52,
+        "con": 0.3,
+        "int": 0.24,
+        "wis": 0.34,
+        "luk": 0.32
+      },
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 3
+        },
+        {
+          "kind": "secretSight",
+          "radius": 2
+        }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "snare-lore",
+          "unlockLevel": 20,
+          "trainerId": "gm-hunter",
+          "maxLevel": 7,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 22,
+          "trainerId": "gm-hunter",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "beast-sense",
+          "unlockLevel": 24,
+          "trainerId": "gm-hunter",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "trap-craft",
+          "unlockLevel": 26,
+          "trainerId": "gm-hunter",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "tame-beast",
+          "unlockLevel": 28,
+          "trainerId": "gm-hunter",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "snare-lore"
+      ]
+    },
+    {
+      "id": "npc-herbalist",
+      "en": "Herbalist",
+      "zh": "草藥師",
+      "trainerId": "gm-healer",
+      "room": "temple",
+      "tier": 2,
+      "isNpcClass": true,
+      "permanent": true,
+      "requiredLevel": 15,
+      "requiredGold": 200,
+      "maxGainPerLevel": 5,
+      "start": {
+        "str": 7,
+        "dex": 8,
+        "con": 10,
+        "int": 11,
+        "wis": 12,
+        "luk": 8
+      },
+      "growth": {
+        "str": 0.22,
+        "dex": 0.28,
+        "con": 0.36,
+        "int": 0.42,
+        "wis": 0.5,
+        "luk": 0.26
+      },
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 2
+        }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "herb-distill",
+          "unlockLevel": 20,
+          "trainerId": "gm-healer",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "holy-mend",
+          "unlockLevel": 22,
+          "trainerId": "gm-healer",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 24,
+          "trainerId": "gm-healer",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 26,
+          "trainerId": "gm-healer",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "sanctuary-ward",
+          "unlockLevel": 28,
+          "trainerId": "gm-healer",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "herb-distill"
+      ]
+    },
+    {
+      "id": "npc-alchemist",
+      "en": "Alchemist",
+      "zh": "鍊金術士",
+      "trainerId": "gm-alchemist",
+      "room": "tower",
+      "tier": 2,
+      "isNpcClass": true,
+      "permanent": true,
+      "requiredLevel": 15,
+      "requiredGold": 200,
+      "maxGainPerLevel": 5,
+      "start": {
+        "str": 7,
+        "dex": 9,
+        "con": 8,
+        "int": 13,
+        "wis": 10,
+        "luk": 9
+      },
+      "growth": {
+        "str": 0.2,
+        "dex": 0.3,
+        "con": 0.26,
+        "int": 0.54,
+        "wis": 0.38,
+        "luk": 0.36
+      },
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 3
+        }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "alchemic-flux",
+          "unlockLevel": 20,
+          "trainerId": "gm-alchemist",
+          "maxLevel": 7,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blessed-hands",
+          "unlockLevel": 22,
+          "trainerId": "gm-alchemist",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "steady-ritual",
+          "unlockLevel": 24,
+          "trainerId": "gm-alchemist",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "fate-nudge",
+          "unlockLevel": 26,
+          "trainerId": "gm-alchemist",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "flame-field",
+          "unlockLevel": 28,
+          "trainerId": "gm-alchemist",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "alchemic-flux"
+      ]
+    },
+    {
+      "id": "npc-runesmith",
+      "en": "Runesmith",
+      "zh": "符文匠",
+      "trainerId": "gm-runesmith",
+      "room": "hall",
+      "tier": 2,
+      "isNpcClass": true,
+      "permanent": true,
+      "requiredLevel": 15,
+      "requiredGold": 200,
+      "maxGainPerLevel": 5,
+      "start": {
+        "str": 10,
+        "dex": 8,
+        "con": 11,
+        "int": 11,
+        "wis": 9,
+        "luk": 7
+      },
+      "growth": {
+        "str": 0.38,
+        "dex": 0.26,
+        "con": 0.42,
+        "int": 0.44,
+        "wis": 0.32,
+        "luk": 0.22
+      },
+      "sights": [
+        {
+          "kind": "magicSight",
+          "radius": 2
+        }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "rune-etch",
+          "unlockLevel": 20,
+          "trainerId": "gm-runesmith",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 22,
+          "trainerId": "gm-runesmith",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stabilize-space",
+          "unlockLevel": 24,
+          "trainerId": "gm-runesmith",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "stone-wall",
+          "unlockLevel": 26,
+          "trainerId": "gm-runesmith",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-resonance",
+          "unlockLevel": 28,
+          "trainerId": "gm-runesmith",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "rune-etch"
+      ]
+    },
+    {
+      "id": "npc-scout-captain",
+      "en": "Scout Captain",
+      "zh": "斥候長",
+      "trainerId": "gm-scout",
+      "room": "alley",
+      "tier": 2,
+      "isNpcClass": true,
+      "permanent": true,
+      "requiredLevel": 15,
+      "requiredGold": 200,
+      "maxGainPerLevel": 5,
+      "start": {
+        "str": 9,
+        "dex": 12,
+        "con": 9,
+        "int": 8,
+        "wis": 10,
+        "luk": 8
+      },
+      "growth": {
+        "str": 0.3,
+        "dex": 0.48,
+        "con": 0.3,
+        "int": 0.28,
+        "wis": 0.4,
+        "luk": 0.28
+      },
+      "sights": [
+        {
+          "kind": "trapSight",
+          "radius": 3
+        },
+        {
+          "kind": "secretSight",
+          "radius": 3
+        }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "pathfinder-eye",
+          "unlockLevel": 20,
+          "trainerId": "gm-scout",
+          "maxLevel": 7,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "read-tracks",
+          "unlockLevel": 22,
+          "trainerId": "gm-scout",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 24,
+          "trainerId": "gm-scout",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "treasure-nose",
+          "unlockLevel": 26,
+          "trainerId": "gm-scout",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "midnight-omen",
+          "unlockLevel": 28,
+          "trainerId": "gm-scout",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "pathfinder-eye"
+      ]
+    },
+    {
+      "id": "npc-warden",
+      "en": "Crypt Warden",
+      "zh": "守墓人",
+      "trainerId": "gm-warden",
+      "room": "temple",
+      "tier": 2,
+      "isNpcClass": true,
+      "permanent": true,
+      "requiredLevel": 15,
+      "requiredGold": 200,
+      "maxGainPerLevel": 5,
+      "start": {
+        "str": 11,
+        "dex": 8,
+        "con": 12,
+        "int": 8,
+        "wis": 11,
+        "luk": 6
+      },
+      "growth": {
+        "str": 0.42,
+        "dex": 0.24,
+        "con": 0.48,
+        "int": 0.26,
+        "wis": 0.44,
+        "luk": 0.2
+      },
+      "sights": [
+        {
+          "kind": "holySight",
+          "radius": 3
+        }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "grave-vigil",
+          "unlockLevel": 20,
+          "trainerId": "gm-warden",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "smite-evil",
+          "unlockLevel": 22,
+          "trainerId": "gm-warden",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "raise-undead",
+          "unlockLevel": 24,
+          "trainerId": "gm-warden",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "rift-ward",
+          "unlockLevel": 26,
+          "trainerId": "gm-warden",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "blight-pulse",
+          "unlockLevel": 28,
+          "trainerId": "gm-warden",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "grave-vigil"
+      ]
+    },
+    {
+      "id": "npc-tactician",
+      "en": "Tactician",
+      "zh": "軍師",
+      "trainerId": "gm-tactician",
+      "room": "hall",
+      "tier": 2,
+      "isNpcClass": true,
+      "permanent": true,
+      "requiredLevel": 15,
+      "requiredGold": 200,
+      "maxGainPerLevel": 5,
+      "start": {
+        "str": 8,
+        "dex": 9,
+        "con": 9,
+        "int": 12,
+        "wis": 11,
+        "luk": 7
+      },
+      "growth": {
+        "str": 0.26,
+        "dex": 0.32,
+        "con": 0.32,
+        "int": 0.48,
+        "wis": 0.44,
+        "luk": 0.22
+      },
+      "sights": [
+        {
+          "kind": "secretSight",
+          "radius": 2
+        }
+      ],
+      "learnableSkills": [
+        {
+          "skillId": "battle-plan",
+          "unlockLevel": 20,
+          "trainerId": "gm-tactician",
+          "maxLevel": 7,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "war-cry",
+          "unlockLevel": 22,
+          "trainerId": "gm-tactician",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "far-sense",
+          "unlockLevel": 24,
+          "trainerId": "gm-tactician",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "scry",
+          "unlockLevel": 26,
+          "trainerId": "gm-tactician",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        },
+        {
+          "skillId": "reveal-map",
+          "unlockLevel": 28,
+          "trainerId": "gm-tactician",
+          "maxLevel": 6,
+          "requiredRank": "grandmaster"
+        }
+      ],
+      "innatePassives": [
+        "battle-plan"
       ]
     }
   ],
