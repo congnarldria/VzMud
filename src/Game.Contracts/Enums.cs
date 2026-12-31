@@ -49,6 +49,7 @@ namespace Game.Core
         UseItem,
         Rest,
         BuyPotion,
+        Sell,
         PartyInvite,
         PartyAccept,
         PartyDecline,

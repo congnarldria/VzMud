@@ -410,6 +410,17 @@ namespace Game.Server
                         var text = op == "cmd" && root.TryGetProperty("text", out var tEl)
                             ? (tEl.GetString() ?? "")
                             : raw;
+                        if (op == "cmd" && client.PlayerName != null &&
+                            CommandParser.Parse(text).Type == ActionType.SetLang)
+                        {
+                            var explicitTap = root.TryGetProperty("languageTap", out var tapEl) && tapEl.ValueKind == JsonValueKind.True;
+                            if (!explicitTap)
+                            {
+                                // Reconnects and legacy clients must silently adopt the saved preference.
+                                await SendStateAsync(client, ct);
+                                continue;
+                            }
+                        }
                         var quit = await ExecuteAndDeliverAsync(client, text, ct);
                         if (quit)
                         {

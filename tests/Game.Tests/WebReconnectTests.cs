@@ -8,7 +8,7 @@ using Game.Server;
 
 namespace Game.Tests;
 
-public class WebReconnectTests
+public partial class WebReconnectTests
 {
     private sealed class Client : IDisposable
     {

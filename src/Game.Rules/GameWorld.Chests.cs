@@ -41,7 +41,9 @@ namespace Game.Core
         {
             if (player.Character.Area != AreaKind.Dungeon)
             {
-                return new List<Chest>();
+                return _townRiftRooms.TryGetValue(player.Character.TownRoom, out var town)
+                    ? town.Tile.Chests
+                    : new List<Chest>();
             }
 
             var tile = Map[player.Character.X, player.Character.Y];

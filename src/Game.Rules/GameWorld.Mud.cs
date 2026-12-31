@@ -32,7 +32,7 @@ namespace Game.Core
             int gold;
             TryGround(player, out ground, out gold);
             ground.Add(item);
-            result.Add(player.Name, Loc.F(Lang(player), "ok.drop", item.Describe(Lang(player))));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.drop", ColoredItemText(item, Lang(player), true)));
         }
 
         private void GiveItem(CommandResult result, PlayerState player, string argument)
@@ -99,8 +99,8 @@ namespace Game.Core
             if (player.Character.Weapon == item) player.Character.Weapon = null;
             if (player.Character.Armor == item) player.Character.Armor = null;
             target.Character.Inventory.Add(item);
-            result.Add(player.Name, Loc.F(Lang(player), "ok.give", item.Describe(Lang(player)), target.Name));
-            result.Add(target.Name, Loc.F(Lang(target), "ok.receive", player.Name, item.Describe(Lang(target))));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.give", ColoredItemText(item, Lang(player), true), target.Name));
+            result.Add(target.Name, Loc.F(Lang(target), "ok.receive", player.Name, ColoredItemText(item, Lang(target), true)));
         }
 
         private static bool SplitGive(string argument, out string what, out string who)
@@ -156,7 +156,7 @@ namespace Game.Core
 
             player.Character.Weapon = match.Value;
             SyncBattleGear(player);
-            result.Add(player.Name, Loc.F(Lang(player), "ok.wield", match.Value.Name));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.wield", ColoredItemText(match.Value, Lang(player))));
         }
 
         private void Unwield(CommandResult result, PlayerState player)
@@ -173,7 +173,7 @@ namespace Game.Core
                 return;
             }
 
-            var name = player.Character.Weapon.Name;
+            var name = ColoredItemText(player.Character.Weapon, Lang(player));
             player.Character.Weapon = null;
             SyncBattleGear(player);
             result.Add(player.Name, Loc.F(Lang(player), "ok.unwield", name));
@@ -210,7 +210,7 @@ namespace Game.Core
             player.Character.Armor = match.Value;
             RefreshGear(player);
             SyncBattleGear(player);
-            result.Add(player.Name, Loc.F(Lang(player), "ok.wear", match.Value.Name));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.wear", ColoredItemText(match.Value, Lang(player))));
         }
 
         private void RemoveGear(CommandResult result, PlayerState player, string argument)
@@ -229,7 +229,7 @@ namespace Game.Core
                         return;
                     }
 
-                    var armorName = player.Character.Armor.Name;
+                    var armorName = ColoredItemText(player.Character.Armor, Lang(player));
                     player.Character.Armor = null;
                     SyncBattleGear(player);
                     result.Add(player.Name, Loc.F(Lang(player), "ok.remove", armorName));
@@ -257,34 +257,24 @@ namespace Game.Core
                 }
             }
 
-            var name = player.Character.Armor.Name;
+            var name = ColoredItemText(player.Character.Armor, Lang(player));
             player.Character.Armor = null;
             result.Add(player.Name, Loc.F(Lang(player), "ok.remove", name));
         }
 
         private void ShopList(CommandResult result, PlayerState player)
         {
-            if (player.Character.Area != AreaKind.Town || player.Character.TownRoom != TownRoom.Tavern)
+            if (!AtShop(player))
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.shopOnly"));
                 result.Ok = false;
                 return;
             }
 
-            var lines = new List<string>();
-            foreach (var entry in Content.Shop)
-            {
-                var item = CreateShopItem(entry.ItemId, player);
-                lines.Add(EntityLabel.Item(item, Lang(player), 1, 1) + "  " + entry.Price + " gold");
-            }
-
-            if (lines.Count == 0)
-            {
-                var potion = LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth));
-                lines.Add(EntityLabel.Item(potion, Lang(player), 1, 1) + "  " + PotionPrice + " gold");
-            }
-
-            result.Add(player.Name, Loc.F(Lang(player), "ok.shop", string.Join("\n", lines)));
+            var lang = Lang(player);
+            var lines = GetShopOffers(player).Select(o =>
+                ColoredItemText(o.Item, lang, true) + "  " + Loc.F(lang, "sell.gold", o.Price)).ToList();
+            result.Add(player.Name, Loc.F(lang, "ok.shop", string.Join(Environment.NewLine, lines)));
         }
 
         private void Tell(CommandResult result, PlayerState player, string argument)
@@ -540,6 +530,11 @@ namespace Game.Core
 
         private void StartOrRefuseCombat(CommandResult result, PlayerState player, string argument)
         {
+            if (TryStartNpcBattle(result, player, argument))
+            {
+                return;
+            }
+
             var inTown = player.Character.Area == AreaKind.Town;
             DungeonTile? tile = null;
             if (player.Character.Area == AreaKind.Dungeon)
@@ -569,6 +564,13 @@ namespace Game.Core
                     if (inTown)
                     {
                         var existing = ActiveTownBattle(player.Character.TownRoom);
+                        if (existing != null && !string.IsNullOrEmpty(existing.ProvokedNpcPlacementId))
+                        {
+                            result.Add(player.Name, Loc.T(Lang(player), "error.someoneFighting"));
+                            result.Ok = false;
+                            return;
+                        }
+
                         if (existing != null)
                         {
                             JoinBattle(existing, player);

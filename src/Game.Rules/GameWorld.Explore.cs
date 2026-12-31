@@ -505,7 +505,7 @@ namespace Game.Core
 
                 EffectRuntime.RecomputeItem(item);
                 player.Character.Inventory.Add(item);
-                result.Add(player.Name, Loc.F(Lang(player), "ok.item", item.Describe(Lang(player))));
+                result.Add(player.Name, Loc.F(Lang(player), "ok.item", ColoredItemText(item, Lang(player), true)));
                 return;
             }
 
@@ -522,7 +522,7 @@ namespace Game.Core
 
                 EffectRuntime.RecomputeItem(item);
                 player.Character.Inventory.Add(item);
-                result.Add(player.Name, Loc.F(Lang(player), "ok.item", item.Describe(Lang(player))));
+                result.Add(player.Name, Loc.F(Lang(player), "ok.item", ColoredItemText(item, Lang(player), true)));
             }
         }
 
@@ -552,7 +552,7 @@ namespace Game.Core
 
                 player.Character.Weapon = item;
                 SyncBattleGear(player);
-                result.Add(player.Name, Loc.F(Lang(player), "ok.wield", item.Name));
+                result.Add(player.Name, Loc.F(Lang(player), "ok.wield", ColoredItemText(item, Lang(player))));
             }
             else if (item.Kind == ItemKind.Armor)
             {
@@ -563,7 +563,7 @@ namespace Game.Core
 
                 player.Character.Armor = item;
                 SyncBattleGear(player);
-                result.Add(player.Name, Loc.F(Lang(player), "ok.wear", item.Name));
+                result.Add(player.Name, Loc.F(Lang(player), "ok.wear", ColoredItemText(item, Lang(player))));
             }
             else
             {
@@ -618,7 +618,7 @@ namespace Game.Core
                 }
             }
 
-            result.Add(player.Name, Loc.F(Lang(player), "ok.potion", item.Name, before, player.Character.Hp));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.potion", ColoredItemText(item, Lang(player)), before, player.Character.Hp));
         }
 
         private void Rest(CommandResult result, PlayerState player)
@@ -653,7 +653,7 @@ namespace Game.Core
             var price = PotionPrice;
             if (Content.Shop.Count > 0)
             {
-                var goods = Content.Shop.Select(e => CreateShopItem(e.ItemId, player)).ToList();
+                var goods = GetShopOffers(player).Select(o => o.Item).ToList();
                 if (!string.IsNullOrWhiteSpace(argument) &&
                     !string.Equals(argument.Trim(), "藥水", StringComparison.OrdinalIgnoreCase))
                 {
@@ -677,7 +677,7 @@ namespace Game.Core
             }
             else if (!string.IsNullOrWhiteSpace(argument))
             {
-                var goods = new List<Item> { LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth)) };
+                var goods = GetShopOffers(player).Select(o => o.Item).ToList();
                 var match = TargetResolver.Resolve(goods, TargetResolver.ItemIds, argument, Lang(player));
                 if (!match.Success)
                 {
@@ -695,9 +695,9 @@ namespace Game.Core
             }
 
             player.Character.Gold -= price;
-            var bought = CreateShopItem(itemId, player);
+            var bought = TakeShopItem(player, itemId);
             player.Character.Inventory.Add(bought);
-            result.Add(player.Name, Loc.F(Lang(player), "ok.bought", bought.Describe(Lang(player)), player.Character.Gold));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.bought", ColoredItemText(bought, Lang(player), true), player.Character.Gold));
         }
 
         private Item CreateShopItem(string itemId, PlayerState player)
@@ -799,6 +799,7 @@ namespace Game.Core
                     sb.AppendLine(Loc.F(lang, "look.npcs", EntityLabel.JoinCreatures(npcs, lang)));
                 }
 
+                AppendTownChests(sb, player);
                 var people = PeopleHere(player);
                 if (people.Count > 0)
                 {
@@ -886,6 +887,13 @@ namespace Game.Core
                 if (unitMatch.Success && unitMatch.Value != null)
                 {
                     var u = unitMatch.Value;
+                    if (u.ConcealedNpc)
+                    {
+                        var fightingNpc = _state.LiveNpcs.FirstOrDefault(n => n.PlacementId == u.PlacementId);
+                        if (fightingNpc != null) return DescribeLookCreature(player, fightingNpc);
+                        return ColorMarkup.Strip(BattleEngine.Display(u, lang));
+                    }
+
                     return ColorMarkup.Strip(BattleEngine.Display(u, lang)) + " HP " + u.Hp + "/" + u.MaxHp;
                 }
             }
@@ -904,7 +912,7 @@ namespace Game.Core
                 var monster = TargetResolver.Resolve(tile.Monsters, TargetResolver.MonsterIds, argument, lang);
                 if (monster.Success && monster.Value != null)
                 {
-                    return DescribeCreature(monster.Value, lang);
+                    return DescribeLookCreature(player, monster.Value);
                 }
             }
 
@@ -914,7 +922,7 @@ namespace Game.Core
                     TargetResolver.MonsterIds, argument, lang);
                 if (townMonster.Success && townMonster.Value != null)
                 {
-                    return DescribeCreature(townMonster.Value, lang);
+                    return DescribeLookCreature(player, townMonster.Value);
                 }
             }
 
@@ -922,10 +930,10 @@ namespace Game.Core
             var npc = TargetResolver.Resolve(npcs, TargetResolver.MonsterIds, argument, lang);
             if (npc.Success && npc.Value != null)
             {
-                return DescribeCreature(npc.Value, lang);
+                return DescribeLookCreature(player, npc.Value);
             }
 
-            if (player.Character.Area == AreaKind.Dungeon)
+            if (player.Character.Area == AreaKind.Dungeon || player.Character.Area == AreaKind.Town)
             {
                 var chests = ChestsHere(player);
                 var chest = TargetResolver.Resolve(chests, TargetResolver.ChestIds, argument, lang);

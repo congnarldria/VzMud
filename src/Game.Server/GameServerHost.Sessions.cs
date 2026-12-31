@@ -272,6 +272,11 @@ namespace Game.Server
         private Task CompleteWebAuthAsync(ConnectedClient client, Dictionary<string, object?> auth, CancellationToken ct)
         {
             if (client.Web == null) return Task.CompletedTask;
+            if (client.PlayerName != null)
+            {
+                var savedPlayer = _world.GetPlayer(client.PlayerName);
+                if (savedPlayer != null) auth["lang"] = Loc.Normalize(savedPlayer.Character.Lang);
+            }
             Task sent;
             lock (_clientSync)
             {

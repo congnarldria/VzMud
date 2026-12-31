@@ -280,8 +280,8 @@ namespace Game.Core
             player.ReturnCastCompletesAtMs = _state.Clock.NowMs + castMs;
             var secs = Math.Max(1, (int)Math.Ceiling(castMs / 1000.0));
             result.Add(player.Name, Loc.IsChinese(lang)
-                ? $"你展開回城卷軸開始詠唱（{secs} 秒，進入戰鬥會中斷）……"
-                : $"You unroll a Scroll of Town Return and begin chanting ({secs}s — combat will interrupt)...");
+                ? $"你展開{ItemText(scroll, lang)}開始詠唱（{secs} 秒，進入戰鬥會中斷）……"
+                : $"You unroll {ItemText(scroll, lang)} and begin chanting ({secs}s — combat will interrupt)...");
             return true;
         }
 

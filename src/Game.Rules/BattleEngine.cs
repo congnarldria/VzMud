@@ -275,6 +275,12 @@ namespace Game.Core
 
                 var target = string.IsNullOrEmpty(u.TargetId) ? null : battle.FindUnit(u.TargetId!);
                 var targetName = target != null && target.Alive ? Display(target, lang) : Loc.T(lang, "battle.noTargetShort");
+                if (u.ConcealedNpc)
+                {
+                    sb.AppendLine(Loc.F(lang, "npc.battle", Display(u, lang), targetName));
+                    continue;
+                }
+
                 sb.AppendLine(Loc.F(
                     lang,
                     "battle.unit",
@@ -289,6 +295,14 @@ namespace Game.Core
 
         public static string Display(BattleUnit unit, string lang)
         {
+            if (unit.IsMonster && unit.ConcealedNpc)
+            {
+                var npcName = Loc.IsChinese(lang) && !string.IsNullOrWhiteSpace(unit.ConcealedZhName)
+                    ? unit.ConcealedZhName + " (" + unit.DisplayName + ")"
+                    : unit.DisplayName;
+                return ColorMarkup.Wrap("npc", EntityLabel.Format(npcName, unit.TemplateId, 1, 1));
+            }
+
             if (unit.IsMonster)
             {
                 var id = string.IsNullOrEmpty(unit.TemplateId) ? "goblin" : unit.TemplateId;

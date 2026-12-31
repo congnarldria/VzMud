@@ -713,6 +713,9 @@ namespace Game.Core
                 case ActionType.Rest:
                     Rest(result, player);
                     break;
+                case ActionType.Sell:
+                    Sell(result, player, command.Argument);
+                    break;
                 case ActionType.BuyPotion:
                     Buy(result, player, command.Argument);
                     break;
@@ -1189,6 +1192,19 @@ namespace Game.Core
                     tile.OccupantCount = 0;
                 }
 
+                var currentDungeon = x == player.Character.X && y == player.Character.Y;
+                if (currentDungeon || (visible && !foggy && IsMapRevealEnabled(MapIds.Dungeon(1))))
+                {
+                    tile.NpcCount = !foggy || currentDungeon ? dungeon.Npcs.Count : 0;
+                }
+                if (currentDungeon || (visible && !foggy))
+                {
+                    tile.ChestCount = currentDungeon || IsMapRevealEnabled(MapIds.Dungeon(1)) ||
+                                      CanSenseDynamicOnTile(player, x, y, "chest", out _)
+                        ? dungeon.Chests.Count : 0;
+                    tile.EntitySummary = ColorMarkup.Strip(MapEntitiesLine(player, x, y, Lang(player)));
+                }
+
                 if (visible && !foggy && dungeon.HasMonsters) tile.EntityType = "monster";
                 else if (visible && !foggy && dungeon.Npcs.Count > 0) tile.EntityType = "npc";
                 else if (visible && dungeon.GroundItems.Count > 0) tile.EntityType = "item";
@@ -1220,18 +1236,31 @@ namespace Game.Core
                 CountPlayersOnTile(player, x, y, out var pCount, out var partyCount);
                 tile.PlayerCount = pCount;
                 tile.PartyCount = partyCount;
-                if (player.Character.TownRoom != TownRoom.Arena && TryTownRoomAt(x, y, out var tRoom))
-                {
-                    tile.NpcCount = (tRoom == TownRoom.Tavern || tRoom == TownRoom.Hall || tRoom == TownRoom.Tower || tRoom == TownRoom.Alley || tRoom == TownRoom.Temple || tRoom == TownRoom.Lodge || tRoom == TownRoom.Stage) ? 1 : 0;
-                }
             }
-            if (visible && player.Character.TownRoom != TownRoom.Arena)
+
+            // Town and arena are small public maps: show entities in every known room.
+            var areaMapId = CurrentMapId(player);
+            if (visible || IsMapRevealEnabled(areaMapId))
             {
-                TownRoom room;
-                if (TryTownRoomAt(x, y, out room))
+                tile.Visible = true;
+                CountPlayersOnTile(player, x, y, out var townPlayers, out var townParty);
+                tile.PlayerCount = townPlayers;
+                tile.PartyCount = townParty;
+                tile.OccupantCount = CountOnCurrentMap(player, x, y);
+                var areaMonsters = AreaMonstersAt(areaMapId, x, y);
+                var areaChests = AreaChestsAt(areaMapId, x, y);
+                tile.NpcCount = AreaNpcsAt(areaMapId, x, y).Count;
+                tile.MonsterCount = areaMonsters.Count;
+                tile.HasMonster = areaMonsters.Count > 0;
+                tile.HasChest = areaChests.Any(ch => !ch.Opened);
+                tile.ChestCount = areaChests.Count;
+                if (TryMapTownRoom(areaMapId, x, y, out var room))
                 {
                     tile.HasLoot = _state.TownGround[room].Count > 0 || _state.TownGold[room] > 0;
                 }
+
+                tile.EntityType = tile.MonsterCount > 0 ? "monster" : tile.NpcCount > 0 ? "npc" : "";
+                tile.EntitySummary = ColorMarkup.Strip(MapEntitiesLine(player, x, y, Lang(player)));
             }
 
             return tile;
@@ -1360,6 +1389,8 @@ namespace Game.Core
                     Y = c.Y
                 });
             }
+
+            AppendTownMapEntities(snap, player);
         }
 
         private int CountOnCurrentMap(PlayerState player, int x, int y)

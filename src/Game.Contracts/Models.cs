@@ -452,6 +452,8 @@ namespace Game.Core
         public bool HasMoved { get; set; }
         public bool HasActed { get; set; }
         public bool IsMonster { get; set; }
+        public bool ConcealedNpc { get; set; }
+        public string ConcealedZhName { get; set; } = "";
         public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
         public List<ActiveStatus> Statuses { get; set; } = new List<ActiveStatus>();
         public List<AppliedEnchantment> Enchantments { get; set; } = new List<AppliedEnchantment>();
@@ -482,6 +484,7 @@ namespace Game.Core
         public bool IsArena { get; set; }
         /// <summary>Town room containing this monster battle; null for dungeon battles.</summary>
         public TownRoom? TownLocation { get; set; }
+        public string ProvokedNpcPlacementId { get; set; } = "";
         public int TileX { get; set; }
         public int TileY { get; set; }
         public int Depth { get; set; } = 1;

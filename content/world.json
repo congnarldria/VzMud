@@ -58,12 +58,12 @@
         "zh": "一陣微風拂過石板路，帶來附近攤位烤地瓜的溫熱香氣。"
       },
       {
-        "en": "Somewhere beyond the roofs, a blacksmith's hammer rings three steady notes against an anvil.",
-        "zh": "屋簷彼端傳來鐵匠鋪規律的三聲打鐵清響。"
+        "en": "Somewhere beyond the roofs, three steady metallic notes ring out against an anvil.",
+        "zh": "屋簷彼端傳來規律的三聲打鐵清響。"
       },
       {
-        "en": "A pair of pigeons flutters off the fountain rim as a merchant wheels a creaking handcart past.",
-        "zh": "商販推著嘎吱作響的手推車經過，驚起石泉邊一對白鴿。"
+        "en": "The fountain sparkles in the breeze, and ripples spread across its stone basin.",
+        "zh": "石泉在微風中閃閃發亮，漣漪在石盆裡向外擴散。"
       },
       {
         "en": "Distant laughter spills out of the tavern doorway before the heavy oak door swings shut again.",
@@ -84,8 +84,8 @@
         "zh": "石壁深處傳來一陣細碎的爪音，片刻後又歸於死寂。"
       },
       {
-        "en": "Your torchlight flickers across faded chalk arrows left by earlier explorers.",
-        "zh": "火光搖曳，照亮前人留在岩壁上的褪色粉筆箭頭。"
+        "en": "Your torchlight flickers across faded chalk arrows on the old stone walls.",
+        "zh": "火光搖曳，照亮古老岩壁上褪色的粉筆箭頭。"
       }
     ],
     "arena": [
@@ -100,6 +100,12 @@
       {
         "en": "The crimson pennants overhead snap sharply in the afternoon breeze.",
         "zh": "高處的緋紅旗幟在午後風中獵獵作響。"
+      }
+    ],
+    "town:square": [
+      {
+        "en": "A pair of pigeons flutters off the fountain rim as a merchant wheels a creaking handcart past.",
+        "zh": "商販推著嘎吱作響的手推車經過，驚起石泉邊一對白鴿。"
       }
     ]
   },
@@ -160,8 +166,8 @@
         "zh": "夾雜黑曜石碎點的古老巨石築成這座深層地窖，隱約傳來一陣與其說聽見、不如說震在齒間的低鳴。冷藍地衣攀附在石縫間，將散落白骨與碎裂石板映出幽光。"
       },
       {
-        "en": "Towering vaulted ribs rise into pitch blackness above this deep chamber, where the air tastes of iron and ancient dust. Rusted chains dangle motionless from forgotten wall rings, and deep gouges score the basalt floor. Only seasoned adventurers—or reckless ones—linger down here.",
-        "zh": "高聳的石砌肋拱沒入上方漆黑之中，深室空氣帶著鐵鏽與遠古塵埃的苦味。生鏽鐵鍊從牆環靜靜垂落，玄武岩地面佈滿深邃爪痕，唯有老練或無畏的冒險者敢在此久留。"
+        "en": "Towering vaulted ribs rise into pitch blackness above this deep chamber, where the air tastes of iron and ancient dust. Rusted chains dangle motionless from forgotten wall rings, and deep gouges score the basalt floor. The heavy silence makes every step feel unusually loud.",
+        "zh": "高聳的石砌肋拱沒入上方漆黑之中，深室空氣帶著鐵鏽與遠古塵埃的苦味。生鏽鐵鍊從牆環靜靜垂落，玄武岩地面佈滿深邃爪痕，沉重的寂靜讓每一步聲響都格外清晰。"
       },
       {
         "en": "A chill stillness grips this lower crypt, broken by the faint groan of shifting rock deep beneath the mountain. Carved gargoyles peer blindly from the cornices, their stone wings crusted with damp salt. Your breath plumes white as you scan the exits.",
@@ -205,8 +211,8 @@
     },
     {
       "id": "old-carving",
-      "en": "Someone carved a tiny compass rose into the stone at eye level.",
-      "zh": "有人在與視線齊平的石面上刻了一枚小小的羅盤玫瑰。",
+      "en": "A tiny compass rose is carved into the stone at eye level.",
+      "zh": "與視線齊平的石面上刻著一枚小小的羅盤玫瑰。",
       "interactable": false,
       "actionHint": ""
     },

@@ -130,6 +130,23 @@ namespace Game.Core
                     ctx.Entities.Add(CreatureEntity(monster, "monster", "monster", lang, player));
                 }
 
+                foreach (var chest in ChestsHere(player))
+                {
+                    var entity = new PlayEntity
+                    {
+                        Id = EntityLabel.ChestId(chest),
+                        Name = ColorMarkup.Strip(EntityLabel.Chest(chest, lang, 1, 1)),
+                        Kind = "chest",
+                        Color = "container",
+                        Status = chest.Opened ? "open" : "closed"
+                    };
+                    entity.Actions.Add(Act("look", "Look", "查看", "look " + entity.Id));
+                    if (!chest.Opened) entity.Actions.Add(Act("open", "Open", "打開", "open " + entity.Id));
+                    if (!chest.Unlocked) entity.Actions.Add(Act("unlock", "Unlock", "開鎖", "unlock " + entity.Id));
+                    if (chest.Opened) entity.Actions.Add(Act("getfrom", "Get all", "全部拿取", "get all from " + entity.Id));
+                    ctx.Entities.Add(entity);
+                }
+
                 foreach (var npc in NpcsHere(player))
                 {
                     ctx.Entities.Add(CreatureEntity(npc, "npc", "npc", lang, player));
@@ -249,6 +266,7 @@ namespace Game.Core
             if (!equipped && item.Kind == ItemKind.Weapon) play.Actions.Add(Act("wield", "Wield", "裝備", "wield " + play.Id));
             if (!equipped && item.Kind == ItemKind.Armor) play.Actions.Add(Act("wear", "Wear", "穿上", "wear " + play.Id));
             if (!equipped && item.Kind == ItemKind.Potion) play.Actions.Add(Act("use", "Use", "使用", "use " + play.Id));
+            if (!equipped && inTavern) play.Actions.Add(Act("sell", "Sell", "出售", "sell #" + item.Id));
             if (!equipped) play.Actions.Add(Act("drop", "Drop", "丟下", "drop " + play.Id));
             if (!equipped) play.Actions.Add(Need("give", "Give to", "給予", "give " + play.Id + " to", "player"));
             if (!string.IsNullOrWhiteSpace(item.GemId)) play.Actions.Add(Need("socket", "Socket into", "鑲嵌", "socket " + play.Id, "gear"));
@@ -260,22 +278,20 @@ namespace Game.Core
 
         private void AddShop(PlayContext ctx, PlayerState player)
         {
-            if (player.Character.Area != AreaKind.Town || player.Character.TownRoom != TownRoom.Tavern)
-            {
-                return;
-            }
-
+            if (!AtShop(player)) return;
             ctx.InShop = true;
-            foreach (var entry in Content.Shop)
+            foreach (var offer in GetShopOffers(player))
             {
-                var template = Content.FindItem(entry.ItemId);
+                var marked = ColoredItemText(offer.Item, Lang(player), true);
                 ctx.Shop.Add(new PlayShopGood
                 {
-                    Id = entry.ItemId,
-                    Name = template == null ? entry.ItemId : (Loc.IsChinese(Lang(player)) && !string.IsNullOrWhiteSpace(template.Zh) ? template.Zh : template.Name),
-                    Price = entry.Price
+                    Id = offer.Id,
+                    Name = ColorMarkup.Strip(marked),
+                    Markup = ColorMarkup.ToAnsi(marked, true),
+                    Price = offer.Price
                 });
             }
+            AddSellOffers(ctx, player);
         }
 
         private void AddTrainers(PlayContext ctx, PlayerState player)

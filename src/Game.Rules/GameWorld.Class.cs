@@ -9,6 +9,11 @@ namespace Game.Core
     {
         private void TalkNpc(CommandResult result, PlayerState player, string argument)
         {
+            if (TryTalkAmbient(result, player, argument))
+            {
+                return;
+            }
+
             ShowTrainer(result, player, argument, false);
         }
 
@@ -70,6 +75,14 @@ namespace Game.Core
             var cls = ClassCatalogLive.Current.FindClass(template != null ? template.ClassId : "");
             if (cls == null)
             {
+                var description = template == null ? "" : (Loc.IsChinese(Lang(player)) ? template.ZhDescription : template.Description);
+                if (!fromAsk && !string.IsNullOrWhiteSpace(description))
+                {
+                    result.Add(player.Name, ColorMarkup.Wrap("npc", description));
+                    result.Add(player.Name, ColorMarkup.Wrap("npc", Loc.T(Lang(player), "npc.trainer.nod")));
+                    return;
+                }
+
                 result.Add(player.Name, Loc.T(Lang(player), "error.noTrainer"));
                 result.Ok = false;
                 return;

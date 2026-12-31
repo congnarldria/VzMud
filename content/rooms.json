@@ -6,7 +6,7 @@
       "name": "Town Square",
       "zhName": "城鎮廣場",
       "description": "Worn flagstones radiate from a moss-rimmed fountain where cold mountain water splashes into a carved basin. Merchants call out over crates of roasted sweet potatoes, fresh pineapple, and iron trinkets while steel-booted adventurers swap maps beside a wooden notice board. A warm scent of hearth-smoke and spiced broth drifts down from the tavern to the north, mingling with the metallic ring of a distant forge. To the east rises the heavy arch of the dungeon gate, and from the south echoes the low roar of the sand-floored arena.",
-      "zhDescription": "被旅人踏得發亮的石板從一座青苔石泉向四周鋪開，清冽的山泉水不斷落入石盆，濺起細碎水花。攤販在成箱的烤地瓜、鮮切鳳梨與鐵器雜貨旁高聲吆喝，幾名穿著鐵靴的冒險者圍在木製佈告欄前交換手繪地圖。北方酒館飄來柴火與燉湯的暖香，與遠處鐵匠鋪叮噹作響的打鐵聲交織在空氣裡。往東望去是沉重的地城石門，南方則隱約傳來競技場沙地上的低沉喝采。",
+      "zhDescription": "被歲月磨得發亮的石板從一座青苔石泉向四周鋪開，清冽的山泉水不斷落入石盆，濺起細碎水花。攤販在成箱的烤地瓜、鮮切鳳梨與鐵器雜貨旁高聲吆喝，幾名穿著鐵靴的冒險者圍在木製佈告欄前交換手繪地圖。北方酒館飄來柴火與燉湯的暖香，與遠處鐵匠鋪叮噹作響的打鐵聲交織在空氣裡。往東望去是沉重的地城石門，南方則隱約傳來競技場沙地上的低沉喝采。",
       "exits": "north (tavern), east (dungeon gate), south (arena), nw (hall), ne (temple), sw (alley), w (tower)",
       "zhExits": "北（酒館）、東（地城入口）、南（競技場）、西北（戰士大廳）、東北（晨光神殿）、西南（暗影小巷）、西（奧術高塔）"
     },
@@ -76,7 +76,7 @@
       "name": "Sunlit Temple",
       "zhName": "晨光神殿",
       "description": "Tall stained-glass lancets spill warm gold and amber across pale marble pews toward a simple stone altar. Thin curls of cedar incense rise from brass censers, softening the echo of footsteps beneath the vaulted nave. A shallow basin of clear spring water rests by the entrance, beside woven trays of fresh pomelo and guava left as quiet offerings. Seek the cleric trainer beside the altar, or walk west back to the town square.",
-      "zhDescription": "高聳的彩繪玻璃長窗將溫暖的琥珀與金光灑在素白大理石長椅上，一路延伸至簡樸的石造祭壇。黃銅香爐升起嫋嫋雪松青煙，柔和了穹頂長廊下每一步清脆的回音。入口處擺著一盆清澈泉水，一旁竹盤裡放著鎮民靜靜獻上的新鮮柚子與芭樂。可在祭壇旁向牧師導師請益，或往西返回城鎮廣場。",
+      "zhDescription": "高聳的彩繪玻璃長窗將溫暖的琥珀與金光灑在素白大理石長椅上，一路延伸至簡樸的石造祭壇。黃銅香爐升起嫋嫋雪松青煙，柔和了穹頂長廊下每一步清脆的回音。入口處擺著一盆清澈泉水，一旁竹盤裡靜靜擺著新鮮柚子與芭樂作為供品。可在祭壇旁向牧師導師請益，或往西返回城鎮廣場。",
       "exits": "west (square)",
       "zhExits": "西（城鎮廣場）"
     },

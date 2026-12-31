@@ -152,7 +152,7 @@ namespace Game.Core
                 });
             }
 
-            var displayFood = Loc.IsChinese(lang) ? food.Zh : food.En;
+            var displayFood = (Loc.IsChinese(lang) ? food.Zh : food.En) + "(" + EntityLabel.ItemId(item) + ")";
             var desc = Loc.IsChinese(lang) ? food.DescriptionZh : food.DescriptionEn;
             result.Add(player.Name, Loc.F(lang, "ok.eat", displayFood, displayFood, desc));
         }
@@ -187,7 +187,18 @@ namespace Game.Core
 
                 var areaKey = player.Character.Area == AreaKind.Town ? (player.Character.TownRoom == TownRoom.Arena ? "arena" : "town") : "dungeon";
 
-                if (!world.Ambient.TryGetValue(areaKey, out var lines) || lines == null || lines.Count == 0)
+                world.Ambient.TryGetValue(areaKey, out var baseLines);
+                var lines = baseLines != null ? new List<BilingualText>(baseLines) : new List<BilingualText>();
+                if (player.Character.Area == AreaKind.Town &&
+                    world.Ambient.TryGetValue("town:" + TownRoomKey(player.Character.TownRoom), out var localLines) &&
+                    localLines != null)
+                {
+                    lines.AddRange(localLines);
+                }
+
+                // Ambient lines about living creatures are only shown while those creatures are present.
+                lines.RemoveAll(line => !AmbientCreaturesPresent(player, line));
+                if (lines.Count == 0)
                 {
                     continue;
                 }

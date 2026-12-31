@@ -45,6 +45,7 @@ namespace Game.Core
                 ["rest"] = ActionType.Rest,
                 ["list"] = ActionType.ShopList, ["shop"] = ActionType.ShopList,
                 ["buy"] = ActionType.BuyPotion,
+                ["sell"] = ActionType.Sell,
                 ["accept"] = ActionType.PartyAccept, ["join"] = ActionType.PartyJoin,
                 ["decline"] = ActionType.PartyDecline,
                 ["party"] = ActionType.PartyStatus,
@@ -297,6 +298,13 @@ namespace Game.Core
                     cmd.Type = ActionType.BattleMove;
                 }
 
+                return cmd;
+            }
+
+            if (v == "sell")
+            {
+                cmd.Type = ActionType.Sell;
+                cmd.Argument = rest;
                 return cmd;
             }
 

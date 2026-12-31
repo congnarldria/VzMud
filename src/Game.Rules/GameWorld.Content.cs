@@ -159,6 +159,12 @@ namespace Game.Core
 
         private void RemovePlacementFromMapUnlocked(string placementId)
         {
+            _state.LiveNpcs.RemoveAll(n =>
+                string.Equals(n.PlacementId, placementId, StringComparison.OrdinalIgnoreCase) &&
+                _state.LivePlacement.TryGetValue(placementId, out var deadPlacement) &&
+                (string.Equals(deadPlacement.MapId, MapIds.Town, StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(deadPlacement.MapId, MapIds.Arena, StringComparison.OrdinalIgnoreCase)));
+
             for (var y = 0; y < Map.Height; y++)
             {
                 for (var x = 0; x < Map.Width; x++)

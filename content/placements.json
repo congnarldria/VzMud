@@ -23,6 +23,126 @@
       "mapId": "dungeon:1",
       "x": 9,
       "y": 11
+    },
+    {
+      "id": "ambient-barkeep",
+      "templateId": "barkeep",
+      "name": "",
+      "mapId": "town",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "id": "ambient-scout",
+      "templateId": "scout",
+      "name": "",
+      "mapId": "town",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "id": "ambient-merchant",
+      "templateId": "merchant",
+      "name": "",
+      "mapId": "town",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "id": "ambient-adventurer",
+      "templateId": "adventurer",
+      "name": "",
+      "mapId": "town",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "id": "ambient-pigeons",
+      "templateId": "pigeons",
+      "name": "",
+      "mapId": "town",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "id": "ambient-spectator",
+      "templateId": "spectator",
+      "name": "",
+      "mapId": "arena",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "id": "ambient-duelist",
+      "templateId": "duelist",
+      "name": "",
+      "mapId": "arena",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "id": "ambient-shadow-figure",
+      "templateId": "shadow-figure",
+      "name": "",
+      "mapId": "town",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "id": "ambient-traveler",
+      "templateId": "traveler",
+      "name": "",
+      "mapId": "town",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "id": "trainer-warrior",
+      "templateId": "guildmaster",
+      "name": "",
+      "mapId": "town",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "id": "trainer-mage",
+      "templateId": "archmage",
+      "name": "",
+      "mapId": "town",
+      "x": 5,
+      "y": 4
+    },
+    {
+      "id": "trainer-rogue",
+      "templateId": "roguemaster",
+      "name": "",
+      "mapId": "town",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "id": "trainer-cleric",
+      "templateId": "highpriest",
+      "name": "",
+      "mapId": "town",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "id": "trainer-ranger",
+      "templateId": "rangermaster",
+      "name": "",
+      "mapId": "town",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "id": "trainer-bard",
+      "templateId": "bardmaster",
+      "name": "",
+      "mapId": "town",
+      "x": 5,
+      "y": 1
     }
   ]
 }

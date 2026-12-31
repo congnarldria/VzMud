@@ -57,6 +57,10 @@ namespace Game.Core
         public string Id { get; set; } = "";
         public string Name { get; set; } = "";
         public int Price { get; set; }
+        public string Markup { get; set; } = "";
+        public string Command { get; set; } = "";
+        public bool NeedsConfirmation { get; set; }
+        public string ConfirmCommand { get; set; } = "";
     }
 
     public sealed class PlayTrainer
@@ -87,6 +91,7 @@ namespace Game.Core
         public List<PlayExit> Exits { get; set; } = new List<PlayExit>();
         public List<PlayItem> Inventory { get; set; } = new List<PlayItem>();
         public List<PlayShopGood> Shop { get; set; } = new List<PlayShopGood>();
+        public List<PlayShopGood> Sell { get; set; } = new List<PlayShopGood>();
         public List<PlayTrainer> Trainers { get; set; } = new List<PlayTrainer>();
         public List<CustomButton> Buttons { get; set; } = new List<CustomButton>();
         public List<string> Phrases { get; set; } = new List<string>();

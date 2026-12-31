@@ -25,6 +25,11 @@ namespace Game.Core
         public List<DropEntry> Drops { get; set; } = new List<DropEntry>();
         public string Zh { get; set; } = "";
         public string ClassId { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string ZhDescription { get; set; } = "";
+        public List<BilingualText> Talk { get; set; } = new List<BilingualText>();
+        /// <summary>Peaceful NPC that fights back only when a player explicitly attacks it.</summary>
+        public bool Provokable { get; set; }
 
         public bool IsMonster
         {
@@ -305,6 +310,7 @@ namespace Game.Core
             pack.Classes = ClassCatalog.CreateDefault();
             pack.Affinities = AffinityCatalog.CreateDefault();
             AddTrainers(pack);
+            BuiltInTownNpcs.Add(pack);
             pack.Rooms.Add(new RoomOverride
             {
                 MapId = "town", Room = "square", Name = "Town Square",

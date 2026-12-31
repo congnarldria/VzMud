@@ -672,13 +672,18 @@ namespace Game.Core
                 var mCount = isDungeon && !foggy && canMon ? Map[x, y].Monsters.Count(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)) : 0;
                 var nCount = isDungeon && !foggy && IsMapRevealEnabled(mapId) ? Map[x, y].Npcs.Count : 0;
                 if (!canPl) totalPlayers = partyCount;
-                if (!isDungeon && TryTownRoomAt(x, y, out var tRoom) &&
-                    (tRoom == TownRoom.Tavern || tRoom == TownRoom.Hall || tRoom == TownRoom.Tower || tRoom == TownRoom.Alley || tRoom == TownRoom.Temple || tRoom == TownRoom.Lodge || tRoom == TownRoom.Stage))
+                if (!isDungeon)
                 {
-                    nCount = 1;
+                    nCount = AreaNpcsAt(mapId, x, y).Count;
+                    mCount = AreaMonstersAt(mapId, x, y).Count;
                 }
 
                 var totalOcc = totalPlayers + mCount + nCount;
+                if (nCount > 0 && mCount == 0)
+                {
+                    return " " + ColorMarkup.Wrap("map.npc", "N") + " ";
+                }
+
                 if (totalOcc > 1)
                 {
                     var d = totalOcc > 9 ? "+" : totalOcc.ToString();
@@ -689,6 +694,11 @@ namespace Game.Core
                 if (totalPlayers == 1)
                 {
                     return " " + ColorMarkup.Wrap("map.player", "@") + " ";
+                }
+
+                if (mCount >= 1 && !isDungeon)
+                {
+                    return " " + ColorMarkup.Wrap("map.monster", "!") + " ";
                 }
 
                 if (mCount == 1 && isDungeon)
@@ -727,6 +737,7 @@ namespace Game.Core
                 }
                 else
                 {
+                    if (AreaChestsAt(mapId, x, y).Count > 0) return " " + ColorMarkup.Wrap("map.chest", "C") + " ";
                     var at = CurrentAreaMap(player)[x, y];
                     if (at.Kind == AreaTileKind.Gate) return " " + ColorMarkup.Wrap("map.stairs", "S") + " ";
                 }
@@ -781,6 +792,24 @@ namespace Game.Core
                 ? "圖例: > < ^ v 自己  @ 玩家  a-z 怪物  N NPC  C 寶箱  S 出入口  2-9 多人  : 開門  = 關門  # 鎖門" + (isDungeon ? "" : "  Ssquare")
                 : "Legend: > < ^ v self  @ player  a-z monster  N NPC  C chest  S stairs  2-9 multi  : open  = closed  # locked" + (isDungeon ? "" : "  Ssquare");
             sb.Append(ColorMarkup.Wrap("dim", legend));
+            var details = new List<string>();
+            for (var y = minY; y <= maxY; y++)
+            {
+                for (var x = minX; x <= maxX; x++)
+                {
+                    if (!TileShown(x, y)) continue;
+                    var detail = MapEntitiesLine(player, x, y, lang);
+                    if (detail.Length > 0) details.Add(detail);
+                }
+            }
+
+            if (details.Count > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine(Loc.T(lang, "map.entities"));
+                sb.Append(string.Join(Environment.NewLine, details));
+            }
+
             return sb.ToString();
         }
     }

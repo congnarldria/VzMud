@@ -8,8 +8,21 @@ namespace Game.Core
     {
         private void RollSpawn(MonsterSpawn spawn)
         {
-            if (spawn == null || string.Equals(spawn.Kind, "npc", StringComparison.OrdinalIgnoreCase))
+            if (spawn == null)
             {
+                return;
+            }
+
+            if (string.Equals(spawn.Kind, "npc", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!IsProvokableNpc(spawn))
+                {
+                    return;
+                }
+
+                EffectRuntime.RollCreature(_state.Rng, spawn);
+                // Keep the concealed strength of town NPCs even with unfavorable random modifiers.
+                spawn.Atk = Math.Max(spawn.Atk, 1100);
                 return;
             }
 
@@ -142,7 +155,7 @@ namespace Game.Core
             player.Character.Inventory.Remove(gem);
             EffectRuntime.RecomputeItem(gear);
             RefreshGear(player);
-            result.Add(player.Name, Loc.F(Lang(player), "ok.socket", gem.Name, EffectText.EnglishItemName(gear)));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.socket", ColoredItemText(gem, Lang(player)), ColoredItemText(gear, Lang(player))));
         }
 
         private void UnsocketGem(CommandResult result, PlayerState player, string argument)
@@ -183,7 +196,7 @@ namespace Game.Core
 
             EffectRuntime.RecomputeItem(gear);
             RefreshGear(player);
-            result.Add(player.Name, Loc.F(Lang(player), "ok.unsocket", EffectText.EnglishItemName(gear)));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.unsocket", ColoredItemText(gear, Lang(player))));
         }
 
         private void ReadScroll(CommandResult result, PlayerState player, string argument)
@@ -226,7 +239,7 @@ namespace Game.Core
             }
 
             var chance = UpgradeChance(scroll, gear);
-            result.Add(player.Name, Loc.F(Lang(player), "ok.chance", EffectText.EnglishItemName(scroll), EffectText.EnglishItemName(gear), (int)Math.Round(chance * 100)));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.chance", ColoredItemText(scroll, Lang(player)), ColoredItemText(gear, Lang(player)), (int)Math.Round(chance * 100)));
         }
 
         private void RescueItem(CommandResult result, PlayerState player, string argument)
@@ -268,7 +281,7 @@ namespace Game.Core
                 UnequipIf(player, item);
             }
 
-            result.Add(player.Name, Loc.F(Lang(player), "ok.rescued", EffectText.EnglishItemName(item), fee));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.rescued", ColoredItemText(item, Lang(player)), fee));
         }
 
         private void ApplyEnchantScroll(CommandResult result, PlayerState player, Item scroll, Item gear)
@@ -300,7 +313,7 @@ namespace Game.Core
             player.Character.Inventory.Remove(scroll);
             EffectRuntime.RecomputeItem(gear);
             RefreshGear(player);
-            result.Add(player.Name, Loc.F(Lang(player), "ok.enchanted", EffectText.EnglishItemName(gear), ench.En));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.enchanted", ColoredItemText(gear, Lang(player)), (Loc.IsChinese(Lang(player)) ? ench.Zh : ench.En)));
         }
 
         private void ApplyUpgradeScroll(CommandResult result, PlayerState player, Item scroll, Item gear)
@@ -330,7 +343,7 @@ namespace Game.Core
                     UnequipIf(player, gear);
                 }
 
-                result.Add(player.Name, Loc.F(Lang(player), "ok.anomaly", EffectText.EnglishItemName(gear)));
+                result.Add(player.Name, Loc.F(Lang(player), "ok.anomaly", ColoredItemText(gear, Lang(player))));
                 return;
             }
 
@@ -340,7 +353,7 @@ namespace Game.Core
                 gear.UpgradeLevel = UpgradeCatalog.ClampLevel(gear.UpgradeLevel + 1L);
                 EffectRuntime.RecomputeItem(gear);
                 RefreshGear(player);
-                result.Add(player.Name, Loc.F(Lang(player), "ok.upgraded", EffectText.EnglishItemName(gear)));
+                result.Add(player.Name, Loc.F(Lang(player), "ok.upgraded", ColoredItemText(gear, Lang(player))));
                 return;
             }
 
@@ -348,7 +361,7 @@ namespace Game.Core
             {
                 player.Character.Inventory.Remove(gear);
                 UnequipIf(player, gear);
-                result.Add(player.Name, Loc.F(Lang(player), "ok.upgradeBroke", gear.Name));
+                result.Add(player.Name, Loc.F(Lang(player), "ok.upgradeBroke", ColoredItemText(gear, Lang(player))));
                 return;
             }
 
@@ -359,7 +372,7 @@ namespace Game.Core
                 RefreshGear(player);
             }
 
-            result.Add(player.Name, Loc.F(Lang(player), "ok.upgradeFail", EffectText.EnglishItemName(gear)));
+            result.Add(player.Name, Loc.F(Lang(player), "ok.upgradeFail", ColoredItemText(gear, Lang(player))));
         }
 
         private double UpgradeChance(Item scroll, Item gear)

@@ -44,6 +44,8 @@ namespace Game.Core
         public int NpcCount { get; set; }
         public int PlayerCount { get; set; }
         public int PartyCount { get; set; }
+        public int ChestCount { get; set; }
+        public string EntitySummary { get; set; } = "";
         public string EffectGlyph { get; set; } = "";
         public string EffectColor { get; set; } = "";
         public string EffectName { get; set; } = "";

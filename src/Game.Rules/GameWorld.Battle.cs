@@ -29,7 +29,7 @@ namespace Game.Core
             return false;
         }
 
-        private void StartMonsterBattle(CommandResult result, List<PlayerState> members, DungeonTile tile)
+        private void StartMonsterBattle(CommandResult result, List<PlayerState> members, DungeonTile tile, MonsterSpawn? provoked = null)
         {
             var fighters = CollectRoomFighters(members);
             var chars = fighters.Select(m => m.Character).ToList();
@@ -37,6 +37,16 @@ namespace Game.Core
             if (fighters.Count > 0 && fighters[0].Character.Area == AreaKind.Town)
             {
                 battle.TownLocation = fighters[0].Character.TownRoom;
+            }
+
+            if (provoked != null)
+            {
+                battle.ProvokedNpcPlacementId = provoked.PlacementId;
+                foreach (var npcUnit in battle.Units.Where(u => u.IsMonster))
+                {
+                    npcUnit.ConcealedNpc = true;
+                    npcUnit.ConcealedZhName = provoked.ZhName ?? "";
+                }
             }
 
             BattleEngine.ArmHeartbeat(battle, _state.Clock.NowMs, CombatIntervalMs);
@@ -517,6 +527,12 @@ namespace Game.Core
             var defenderPlayer = defender.OwnerPlayerName != null ? Find(defender.OwnerPlayerName) : null;
             attacker.Atk = EffectRuntime.EffectiveAtk(attacker, attackerPlayer != null ? attackerPlayer.Character : null);
             defender.Def = EffectRuntime.EffectiveDef(defender, defenderPlayer != null ? defenderPlayer.Character : null);
+            if (attacker.ConcealedNpc && defenderPlayer != null)
+            {
+                // A provoked town NPC always strikes hard enough to tear space on its own.
+                var threshold = TownRiftThreshold(Content.World?.SpatialRift ?? new SpatialRiftConfig());
+                attacker.Atk = Math.Max(attacker.Atk, defender.Def + threshold / 2 + 1);
+            }
 
             RestoreGodUnit(attacker);
             RestoreGodUnit(defender);
@@ -611,7 +627,7 @@ namespace Game.Core
                 {
                     text += Loc.F(lang, "battle.kill", BattleEngine.Display(defender, lang));
                 }
-                else
+                else if (!defender.ConcealedNpc)
                 {
                     text += Loc.F(lang, "battle.hp", BattleEngine.Display(defender, lang), defender.Hp, defender.MaxHp);
                 }
@@ -759,8 +775,16 @@ namespace Game.Core
                     : Map[battle.TileX, battle.TileY];
                 if (partyWon)
                 {
-                    var fallen = tile.Monsters.ToList();
-                    tile.Monsters.Clear();
+                    List<MonsterSpawn> fallen;
+                    if (!string.IsNullOrEmpty(battle.ProvokedNpcPlacementId))
+                    {
+                        fallen = FinishNpcVictory(battle);
+                    }
+                    else
+                    {
+                        fallen = tile.Monsters.ToList();
+                        tile.Monsters.Clear();
+                    }
                     if (battle.TownLocation.HasValue)
                     {
                         LeaveTownLoot(battle.TownLocation.Value, fallen, battle.Depth);

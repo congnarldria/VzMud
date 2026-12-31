@@ -138,13 +138,21 @@ namespace Game.Core
                 occ[key] = n + 1;
             }
 
+            var details = new List<string>();
             for (var y = 0; y < height; y++)
             {
                 for (var x = 0; x < width; x++)
                 {
-                    if (player.Character.X == x && player.Character.Y == y)
+                    var isSelf = player.Character.X == x && player.Character.Y == y;
+                    if (isSelf || player.Explored.Contains(MapIds.ExploreKey(mapId, x, y)))
                     {
-                        sb.Append(FacingGlyph(player.Character.Facing));
+                        var detail = world.MapEntitiesLine(player, x, y, lang, occupants);
+                        if (detail.Length > 0) details.Add(detail);
+                    }
+
+                    if (isSelf)
+                    {
+                        sb.Append(ColorMarkup.Wrap("map.self", FacingGlyph(player.Character.Facing).ToString()));
                         continue;
                     }
 
@@ -156,20 +164,28 @@ namespace Game.Core
 
                     var key = MapIds.TileKey(x, y);
                     var glyph = GlyphAt(world, player, x, y);
-                    if (glyph != '#' && occ.ContainsKey(key))
-                    {
-                        sb.Append('@');
-                    }
-                    else
-                    {
-                        sb.Append(glyph);
-                    }
+                    var dungeon = player.Character.Area == AreaKind.Dungeon;
+                    var monsters = dungeon ? world.Map[x, y].HasMonsters : world.AreaMonstersAt(mapId, x, y).Count > 0;
+                    var npcs = dungeon ? world.Map[x, y].Npcs.Count > 0 : world.AreaNpcsAt(mapId, x, y).Count > 0;
+                    var chests = dungeon ? world.Map[x, y].HasUnopenedChest : world.AreaChestsAt(mapId, x, y).Count > 0;
+                    if (glyph == '#') sb.Append(glyph);
+                    else if (monsters) sb.Append(ColorMarkup.Wrap("map.monster", "!"));
+                    else if (npcs) sb.Append(ColorMarkup.Wrap("map.npc", "N"));
+                    else if (occ.ContainsKey(key)) sb.Append(ColorMarkup.Wrap("map.player", "@"));
+                    else if (chests) sb.Append(ColorMarkup.Wrap("map.chest", "C"));
+                    else sb.Append(glyph);
                 }
 
                 sb.AppendLine();
             }
 
             sb.Append(Loc.T(lang, player.Character.Area == AreaKind.Dungeon ? "map.legend" : "map.legend.area"));
+            if (details.Count > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine(Loc.T(lang, "map.entities"));
+                sb.Append(string.Join(Environment.NewLine, details));
+            }
             return sb.ToString();
         }
 

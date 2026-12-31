@@ -177,6 +177,12 @@ namespace Game.Core
                 return true;
             }
 
+            if (string.Equals(placement.MapId, MapIds.Town, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(placement.MapId, MapIds.Arena, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
             return false;
         }
 
