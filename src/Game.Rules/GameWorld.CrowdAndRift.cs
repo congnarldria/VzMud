@@ -260,7 +260,14 @@ namespace Game.Core
                 }
 
                 var dmg = Math.Max(1, (int)Math.Round(p.Character.MaxHp * factor * wardMul));
-                p.Character.Hp = Math.Max(1, p.Character.Hp - dmg);
+                if (HasQuirkyStatus(p.Character, "rift-touched"))
+                {
+                    p.Character.Hp = Math.Min(p.Character.MaxHp, p.Character.Hp + dmg);
+                }
+                else
+                {
+                    p.Character.Hp = Math.Max(1, p.Character.Hp - dmg);
+                }
                 var zh = Loc.IsChinese(Lang(p));
                 result.Add(p.Name, ColorMarkup.Wrap("map.rift", zh
                     ? $"空間裂縫的撕裂力量對你造成 {dmg} 點傷害！(HP {p.Character.Hp}/{p.Character.MaxHp})"

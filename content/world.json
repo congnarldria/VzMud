@@ -962,5 +962,13 @@
     "distance1Falloff": 0.6,
     "distance2Falloff": 0.35,
     "spreadChanceAtExtreme": 0.15
+  },
+  "castOutcome": {
+    "failureManaRefundRatio": 0.5,
+    "insightBonusPerStack": 0.06,
+    "insightMaxBonus": 0.3,
+    "failureLuckySideEffectChance": 0.2,
+    "backlashSelfDamageFraction": 0.1,
+    "backlashManaBurnFraction": 0.25
   }
 }

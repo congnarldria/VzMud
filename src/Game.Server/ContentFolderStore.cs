@@ -88,6 +88,7 @@ namespace Game.Server
             pack.Foods = ReadCatalog("foods.json", FoodCatalog.CreateDefault);
             pack.SpatialSkills = ReadCatalog("spatial_skills.json", SpatialSkillCatalog.CreateDefault);
             pack.ClassSkills = ReadCatalog("class_skills.json", ClassSkillCatalog.CreateDefault);
+            pack.QuirkyStatuses = ReadCatalog("quirky_statuses.json", QuirkyStatusCatalog.CreateDefault);
             return pack;
         }
 

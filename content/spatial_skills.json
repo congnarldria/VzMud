@@ -4,11 +4,11 @@
     {
       "id": "flame-field",
       "en": "Flame Field",
-      "zh": "\u70C8\u7130\u9818\u57DF",
+      "zh": "烈焰領域",
       "descriptionEn": "Ignites a tile, burning all occupants each tick.",
-      "descriptionZh": "\u9EDE\u71C3\u6307\u5B9A\u683C\u5B50\uFF0C\u6BCF\u6B21\u5FC3\u8DF3\u707C\u71D2\u683C\u5167\u6240\u6709\u76EE\u6A19\u3002",
+      "descriptionZh": "點燃指定格子，每次心跳灼燒格內所有目標。",
       "tileLineEn": "The ground here burns.",
-      "tileLineZh": "\u5730\u9762\u71C3\u8D77\u718A\u718A\u70C8\u7130\u3002",
+      "tileLineZh": "地面燃起熊熊烈焰。",
       "mapGlyph": "F",
       "color": "negative",
       "effect": "burn",
@@ -25,16 +25,31 @@
         "prismatic-sage",
         "runeblade",
         "aether-knight"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Flame Field toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「烈焰領域」。",
+        "roomOkEn": "$n focuses and executes Flame Field toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「烈焰領域」。",
+        "targetOkEn": "$n directs Flame Field squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「烈焰領域」！",
+        "casterFailEn": "Your Flame Field fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「烈焰領域」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Flame Field, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「烈焰領域」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Flame Field aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「烈焰領域」失手潰散，完全沒有傷到你。"
+      }
     },
     {
       "id": "frost-ground",
       "en": "Frost Ground",
-      "zh": "\u5BD2\u971C\u5730\u9762",
+      "zh": "寒霜地面",
       "descriptionEn": "Coats a tile in ice, slowing actions and movement.",
-      "descriptionZh": "\u51CD\u7D50\u6307\u5B9A\u683C\u5B50\uFF0C\u6E1B\u7DE9\u884C\u52D5\u8207\u79FB\u52D5\u901F\u5EA6\u3002",
+      "descriptionZh": "凍結指定格子，減緩行動與移動速度。",
       "tileLineEn": "Rime and jagged frost coat the floor here.",
-      "tileLineZh": "\u5730\u9762\u8986\u6EFF\u523A\u9AA8\u5BD2\u971C\uFF0C\u6B65\u4F10\u6C89\u91CD\u3002",
+      "tileLineZh": "地面覆滿刺骨寒霜，步伐沉重。",
       "mapGlyph": "I",
       "color": "positive",
       "effect": "slow",
@@ -50,17 +65,32 @@
         "chronomancer",
         "rift-walker",
         "astral-scholar"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Frost Ground toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「寒霜地面」。",
+        "roomOkEn": "$n focuses and executes Frost Ground toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「寒霜地面」。",
+        "targetOkEn": "$n directs Frost Ground squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「寒霜地面」！",
+        "casterFailEn": "Your Frost Ground fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「寒霜地面」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Frost Ground, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「寒霜地面」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Frost Ground aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「寒霜地面」失手潰散，完全沒有傷到你。"
+      }
     },
     {
       "id": "sanctuary",
       "en": "Sanctuary",
-      "zh": "\u8056\u57DF",
+      "zh": "聖域",
       "descriptionEn": "Heals occupants over time and halts PvP.",
-      "descriptionZh": "\u6301\u7E8C\u6CBB\u7642\u683C\u5167\u751F\u7269\u4E26\u7981\u6B62\u73A9\u5BB6\u5C0D\u6230\u3002",
+      "descriptionZh": "持續治療格內生物並禁止玩家對戰。",
       "tileLineEn": "Warm golden light shelters this ground.",
-      "tileLineZh": "\u6EAB\u6696\u7684\u91D1\u8272\u8056\u5149\u5E87\u8B77\u8457\u9019\u7247\u5730\u9762\u3002",
-      "mapGlyph": "\u002B",
+      "tileLineZh": "溫暖的金色聖光庇護著這片地面。",
+      "mapGlyph": "+",
       "color": "positive",
       "effect": "sanctuary",
       "manaCost": 8,
@@ -77,16 +107,31 @@
         "warden",
         "aegis-saint",
         "harmony-keeper"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Sanctuary toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「聖域」。",
+        "roomOkEn": "$n focuses and executes Sanctuary toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「聖域」。",
+        "targetOkEn": "$n directs Sanctuary squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「聖域」！",
+        "casterFailEn": "Your Sanctuary fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「聖域」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Sanctuary, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「聖域」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Sanctuary aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「聖域」失手潰散，完全沒有傷到你。"
+      }
     },
     {
       "id": "trap-rune",
       "en": "Trap Rune",
-      "zh": "\u9677\u9631\u7B26\u6587",
+      "zh": "陷阱符文",
       "descriptionEn": "Triggers burst damage on the next enemy that enters.",
-      "descriptionZh": "\u4E0B\u4E00\u500B\u8E0F\u5165\u7684\u6575\u4EBA\u6703\u89F8\u767C\u7206\u767C\u50B7\u5BB3\u3002",
+      "descriptionZh": "下一個踏入的敵人會觸發爆發傷害。",
       "tileLineEn": "A faint glowing rune hums beneath the dust.",
-      "tileLineZh": "\u7070\u5875\u4E0B\u96B1\u7D04\u6CDB\u8457\u55E1\u9CF4\u7684\u9677\u9631\u7B26\u6587\u3002",
+      "tileLineZh": "灰塵下隱約泛著嗡鳴的陷阱符文。",
       "mapGlyph": "^",
       "color": "anomaly",
       "effect": "trap",
@@ -103,16 +148,31 @@
         "eclipse-stalker",
         "poisoner",
         "plague-fang"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Trap Rune toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「陷阱符文」。",
+        "roomOkEn": "$n focuses and executes Trap Rune toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「陷阱符文」。",
+        "targetOkEn": "$n directs Trap Rune squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「陷阱符文」！",
+        "casterFailEn": "Your Trap Rune fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「陷阱符文」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Trap Rune, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「陷阱符文」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Trap Rune aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「陷阱符文」失手潰散，完全沒有傷到你。"
+      }
     },
     {
       "id": "stone-wall",
       "en": "Stone Wall",
-      "zh": "\u77F3\u7246\u8853",
+      "zh": "石牆術",
       "descriptionEn": "Raises a temporary stone barrier blocking entry.",
-      "descriptionZh": "\u559A\u51FA\u66AB\u6642\u6027\u7684\u77F3\u7246\u963B\u64CB\u901A\u884C\u3002",
+      "descriptionZh": "喚出暫時性的石牆阻擋通行。",
       "tileLineEn": "A jagged wall of summoned stone seals this passage.",
-      "tileLineZh": "\u62D4\u5730\u800C\u8D77\u7684\u7C97\u7CD9\u77F3\u7246\u5C01\u9396\u4E86\u6B64\u8655\u901A\u9053\u3002",
+      "tileLineZh": "拔地而起的粗糙石牆封鎖了此處通道。",
       "mapGlyph": "W",
       "color": "dim",
       "effect": "wall",
@@ -130,16 +190,31 @@
         "warlord",
         "titan-breaker",
         "spellwarden"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Stone Wall toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「石牆術」。",
+        "roomOkEn": "$n focuses and executes Stone Wall toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「石牆術」。",
+        "targetOkEn": "$n directs Stone Wall squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「石牆術」！",
+        "casterFailEn": "Your Stone Wall fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「石牆術」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Stone Wall, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「石牆術」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Stone Wall aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「石牆術」失手潰散，完全沒有傷到你。"
+      }
     },
     {
       "id": "gravity-well",
       "en": "Gravity Well",
-      "zh": "\u91CD\u529B\u4E95",
+      "zh": "重力井",
       "descriptionEn": "Pulls creatures from adjacent tiles inward (respecting the 4-per-tile limit).",
-      "descriptionZh": "\u5C07\u76F8\u9130\u683C\u5B50\u7684\u751F\u7269\u62C9\u5165\u6B64\u683C\uFF08\u9075\u5B88\u55AE\u683C 4 \u96BB\u4E0A\u9650\uFF09\u3002",
+      "descriptionZh": "將相鄰格子的生物拉入此格（遵守單格 4 隻上限）。",
       "tileLineEn": "Air spirals inward around a heavy gravity well.",
-      "tileLineZh": "\u626D\u66F2\u7684\u91CD\u529B\u6F29\u6E26\u5C07\u56DB\u5468\u6C23\u6D41\u5411\u5167\u62C9\u626F\u3002",
+      "tileLineZh": "扭曲的重力漩渦將四周氣流向內拉扯。",
       "mapGlyph": "G",
       "color": "anomaly",
       "effect": "pull",
@@ -156,16 +231,33 @@
         "star-weaver",
         "warlord",
         "titan-breaker"
-      ]
+      ],
+      "tags": [
+        "mighty"
+      ],
+      "flavour": {
+        "casterOkEn": "Air trembles as you unleash the overwhelming force of Gravity Well toward $N!",
+        "casterOkZh": "空氣劇烈震盪，你朝 $N 傾瀉出驚天動地的「重力井」！",
+        "roomOkEn": "The chamber shudders as $n unleashes Gravity Well upon $N!",
+        "roomOkZh": "空間為之一震，$n 朝 $N 施放出威力驚人的「重力井」！",
+        "targetOkEn": "The tremendous pressure of $n's Gravity Well crashes down on you!",
+        "targetOkZh": "$n 施放的「重力井」挾帶排山倒海之勢壓向你！",
+        "casterFailEn": "The immense power of Gravity Well slips your grasp and recoils harshly upon you!",
+        "casterFailZh": "「重力井」過於龐大的力量脫離掌控，化作猛烈反衝震傷了你！",
+        "roomFailEn": "$n loses control of Gravity Well, sending a violent shockwave back into $n!",
+        "roomFailZh": "$n 無法駕馭「重力井」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
+        "targetFailEn": "$n's mighty Gravity Well collapses mid-cast and backfires before touching you.",
+        "targetFailZh": "$n 的強大招式「重力井」在半途崩潰反噬，未能波及到你。"
+      }
     },
     {
       "id": "fog",
       "en": "Fog",
-      "zh": "\u8FF7\u9727\u969C\u58C1",
+      "zh": "迷霧障壁",
       "descriptionEn": "Hides occupants from look and the minimap.",
-      "descriptionZh": "\u906E\u853D\u683C\u5167\u751F\u7269\uFF0C\u4F7F\u5176\u4E0D\u6613\u88AB\u5BDF\u770B\u8207\u5075\u6E2C\u3002",
+      "descriptionZh": "遮蔽格內生物，使其不易被察看與偵測。",
       "tileLineEn": "Thick silver fog shrouds everything on this tile.",
-      "tileLineZh": "\u6FC3\u539A\u7684\u9280\u767D\u8FF7\u9727\u7C60\u7F69\u4E86\u6574\u7247\u5340\u57DF\u3002",
+      "tileLineZh": "濃厚的銀白迷霧籠罩了整片區域。",
       "mapGlyph": "~",
       "color": "dim",
       "effect": "fog",
@@ -183,16 +275,31 @@
         "fate-spinner",
         "scout",
         "windrunner"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Fog toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「迷霧障壁」。",
+        "roomOkEn": "$n focuses and executes Fog toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「迷霧障壁」。",
+        "targetOkEn": "$n directs Fog squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「迷霧障壁」！",
+        "casterFailEn": "Your Fog fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「迷霧障壁」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Fog, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「迷霧障壁」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Fog aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「迷霧障壁」失手潰散，完全沒有傷到你。"
+      }
     },
     {
       "id": "teleport-mark",
       "en": "Teleport Mark",
-      "zh": "\u50B3\u9001\u5370\u8A18",
+      "zh": "傳送印記",
       "descriptionEn": "Marks this tile as your recall destination.",
-      "descriptionZh": "\u5C07\u6B64\u683C\u6A19\u8A18\u70BA\u4F60\u7684\u7A7A\u9593\u53EC\u56DE\u9EDE\u3002",
+      "descriptionZh": "將此格標記為你的空間召回點。",
       "tileLineEn": "A shimmering recall sigil hovers above the floor.",
-      "tileLineZh": "\u4E00\u679A\u9583\u720D\u5FAE\u5149\u7684\u53EC\u56DE\u5370\u8A18\u61F8\u6D6E\u65BC\u5730\u9762\u4E4B\u4E0A\u3002",
+      "tileLineZh": "一枚閃爍微光的召回印記懸浮於地面之上。",
       "mapGlyph": "M",
       "color": "positive",
       "effect": "mark",
@@ -207,16 +314,31 @@
         "chronomancer",
         "rift-walker",
         "astral-scholar"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Teleport Mark toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「傳送印記」。",
+        "roomOkEn": "$n focuses and executes Teleport Mark toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「傳送印記」。",
+        "targetOkEn": "$n directs Teleport Mark squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「傳送印記」！",
+        "casterFailEn": "Your Teleport Mark fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「傳送印記」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Teleport Mark, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「傳送印記」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Teleport Mark aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「傳送印記」失手潰散，完全沒有傷到你。"
+      }
     },
     {
       "id": "recall",
       "en": "Recall",
-      "zh": "\u7A7A\u9593\u53EC\u56DE",
+      "zh": "空間召回",
       "descriptionEn": "Teleports you back to your active Teleport Mark.",
-      "descriptionZh": "\u5C07\u4F60\u77AC\u9593\u50B3\u9001\u56DE\u5148\u524D\u6A19\u8A18\u7684\u50B3\u9001\u5370\u8A18\u3002",
+      "descriptionZh": "將你瞬間傳送回先前標記的傳送印記。",
       "tileLineEn": "Residual spatial sparks crackle in the air.",
-      "tileLineZh": "\u6B98\u7559\u7684\u7A7A\u9593\u706B\u82B1\u5728\u7A7A\u6C23\u4E2D\u5288\u556A\u9583\u720D\u3002",
+      "tileLineZh": "殘留的空間火花在空氣中劈啪閃爍。",
       "mapGlyph": "R",
       "color": "positive",
       "effect": "recall",
@@ -231,16 +353,31 @@
         "chronomancer",
         "rift-walker",
         "astral-scholar"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Recall toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「空間召回」。",
+        "roomOkEn": "$n focuses and executes Recall toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「空間召回」。",
+        "targetOkEn": "$n directs Recall squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「空間召回」！",
+        "casterFailEn": "Your Recall fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「空間召回」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Recall, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「空間召回」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Recall aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「空間召回」失手潰散，完全沒有傷到你。"
+      }
     },
     {
       "id": "paired-portal",
       "en": "Paired Portal",
-      "zh": "\u96D9\u5411\u50B3\u9001\u9580",
+      "zh": "雙向傳送門",
       "descriptionEn": "Places one end of a linked portal; casting a second links the two tiles.",
-      "descriptionZh": "\u958B\u555F\u50B3\u9001\u9580\u7684\u4E00\u7AEF\uFF1B\u518D\u6B21\u65BD\u653E\u53EF\u5C07\u5169\u683C\u76F8\u9023\u3002",
+      "descriptionZh": "開啟傳送門的一端；再次施放可將兩格相連。",
       "tileLineEn": "A humming rift links this tile to a distant stone.",
-      "tileLineZh": "\u4E00\u9053\u55E1\u9CF4\u7684\u7A7A\u9593\u88C2\u9699\u9023\u7D50\u8457\u9060\u65B9\u53E6\u4E00\u8655\u77F3\u5730\u3002",
+      "tileLineZh": "一道嗡鳴的空間裂隙連結著遠方另一處石地。",
       "mapGlyph": "O",
       "color": "anomaly",
       "effect": "portal",
@@ -255,16 +392,33 @@
         "rift-walker",
         "star-weaver",
         "grand-artificer"
-      ]
+      ],
+      "tags": [
+        "mighty"
+      ],
+      "flavour": {
+        "casterOkEn": "Air trembles as you unleash the overwhelming force of Paired Portal toward $N!",
+        "casterOkZh": "空氣劇烈震盪，你朝 $N 傾瀉出驚天動地的「雙向傳送門」！",
+        "roomOkEn": "The chamber shudders as $n unleashes Paired Portal upon $N!",
+        "roomOkZh": "空間為之一震，$n 朝 $N 施放出威力驚人的「雙向傳送門」！",
+        "targetOkEn": "The tremendous pressure of $n's Paired Portal crashes down on you!",
+        "targetOkZh": "$n 施放的「雙向傳送門」挾帶排山倒海之勢壓向你！",
+        "casterFailEn": "The immense power of Paired Portal slips your grasp and recoils harshly upon you!",
+        "casterFailZh": "「雙向傳送門」過於龐大的力量脫離掌控，化作猛烈反衝震傷了你！",
+        "roomFailEn": "$n loses control of Paired Portal, sending a violent shockwave back into $n!",
+        "roomFailZh": "$n 無法駕馭「雙向傳送門」的浩瀚能量，劇烈反衝震得 $n 踉蹌後退！",
+        "targetFailEn": "$n's mighty Paired Portal collapses mid-cast and backfires before touching you.",
+        "targetFailZh": "$n 的強大招式「雙向傳送門」在半途崩潰反噬，未能波及到你。"
+      }
     },
     {
       "id": "consecrated-ground",
       "en": "Consecrated Ground",
-      "zh": "\u795D\u8056\u4E4B\u5730",
+      "zh": "祝聖之地",
       "descriptionEn": "Sears foes each tick, dealing double damage to undead.",
-      "descriptionZh": "\u6BCF\u6B21\u5FC3\u8DF3\u707C\u71D2\u6575\u4EBA\uFF0C\u5C0D\u4E0D\u6B7B\u65CF\u9020\u6210\u96D9\u500D\u50B7\u5BB3\u3002",
+      "descriptionZh": "每次心跳灼燒敵人，對不死族造成雙倍傷害。",
       "tileLineEn": "Sacred silver fire shimmers across the stone.",
-      "tileLineZh": "\u8056\u6F54\u7684\u9280\u8272\u5149\u7130\u5728\u77F3\u9762\u4E0A\u5FAE\u5FAE\u8DF3\u52D5\u3002",
+      "tileLineZh": "聖潔的銀色光焰在石面上微微跳動。",
       "mapGlyph": "H",
       "color": "positive",
       "effect": "consecrate",
@@ -280,16 +434,31 @@
         "inquisitor",
         "lightbringer",
         "seraphic-voice"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Consecrated Ground toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「祝聖之地」。",
+        "roomOkEn": "$n focuses and executes Consecrated Ground toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「祝聖之地」。",
+        "targetOkEn": "$n directs Consecrated Ground squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「祝聖之地」！",
+        "casterFailEn": "Your Consecrated Ground fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「祝聖之地」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Consecrated Ground, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「祝聖之地」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Consecrated Ground aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「祝聖之地」失手潰散，完全沒有傷到你。"
+      }
     },
     {
       "id": "quagmire",
       "en": "Quagmire",
-      "zh": "\u6CE5\u6CBC\u8853",
+      "zh": "泥沼術",
       "descriptionEn": "Bogs down occupants and adds a 50% chance to fail flee.",
-      "descriptionZh": "\u56F0\u4F4F\u683C\u5167\u751F\u7269\u4E26\u4F7F\u9003\u8DD1\u6709 50% \u6A5F\u7387\u5931\u6557\u3002",
+      "descriptionZh": "困住格內生物並使逃跑有 50% 機率失敗。",
       "tileLineEn": "Thick, sucking mud churns across the floor here.",
-      "tileLineZh": "\u9ECF\u7A20\u7FFB\u6E67\u7684\u6CE5\u6CBC\u541E\u6C92\u4E86\u8173\u4E0B\u5730\u9762\u3002",
+      "tileLineZh": "黏稠翻湧的泥沼吞沒了腳下地面。",
       "mapGlyph": "Q",
       "color": "negative",
       "effect": "quagmire",
@@ -306,16 +475,31 @@
         "venom-broker",
         "scout",
         "pathfinder"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Quagmire toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「泥沼術」。",
+        "roomOkEn": "$n focuses and executes Quagmire toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「泥沼術」。",
+        "targetOkEn": "$n directs Quagmire squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「泥沼術」！",
+        "casterFailEn": "Your Quagmire fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「泥沼術」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Quagmire, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「泥沼術」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Quagmire aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「泥沼術」失手潰散，完全沒有傷到你。"
+      }
     },
     {
       "id": "echo-bell",
       "en": "Echo Bell",
-      "zh": "\u56DE\u97F3\u9418",
+      "zh": "回音鐘",
       "descriptionEn": "Reveals hidden modifiers and traps on this tile and adjacent tiles.",
-      "descriptionZh": "\u63ED\u9732\u6B64\u683C\u8207\u9130\u683C\u4E0A\u96B1\u85CF\u7684\u8A5E\u7DB4\u8207\u9677\u9631\u3002",
+      "descriptionZh": "揭露此格與鄰格上隱藏的詞綴與陷阱。",
       "tileLineEn": "A clear bronze chime ripples through the nearby dark.",
-      "tileLineZh": "\u6E05\u8D8A\u7684\u9752\u9285\u9418\u8072\u5728\u5468\u570D\u9ED1\u6697\u4E2D\u5C64\u5C64\u76EA\u958B\u3002",
+      "tileLineZh": "清越的青銅鐘聲在周圍黑暗中層層盪開。",
       "mapGlyph": "B",
       "color": "positive",
       "effect": "reveal",
@@ -332,7 +516,22 @@
         "scout",
         "pathfinder",
         "silver-tongue"
-      ]
+      ],
+      "tags": [],
+      "flavour": {
+        "casterOkEn": "You focus your stance and cleanly execute Echo Bell toward $N.",
+        "casterOkZh": "你凝神聚氣，俐落地朝 $N 施展「回音鐘」。",
+        "roomOkEn": "$n focuses and executes Echo Bell toward $N.",
+        "roomOkZh": "$n 凝神聚氣，朝 $N 施展了「回音鐘」。",
+        "targetOkEn": "$n directs Echo Bell squarely at you!",
+        "targetOkZh": "$n 正面朝你施展了「回音鐘」！",
+        "casterFailEn": "Your Echo Bell fizzles out awkwardly — you feel you almost had it.",
+        "casterFailZh": "你的「回音鐘」在最後一刻失手散去——你隱約覺得差一點就成了。",
+        "roomFailEn": "$n tries to perform Echo Bell, but the technique fizzles harmlessly in mid-air.",
+        "roomFailZh": "$n 試圖施展「回音鐘」，但架勢一歪，能量在半空無害消散。",
+        "targetFailEn": "$n fumbles Echo Bell aimed your way; it dissipates harmlessly.",
+        "targetFailZh": "$n 朝你施展的「回音鐘」失手潰散，完全沒有傷到你。"
+      }
     }
   ]
 }

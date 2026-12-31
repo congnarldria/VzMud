@@ -105,6 +105,7 @@ namespace Game.Core
         public CrowdingConfig Crowding { get; set; } = new CrowdingConfig();
         public AntiCrowdConfig AntiCrowd { get; set; } = new AntiCrowdConfig();
         public SpatialRiftConfig SpatialRift { get; set; } = new SpatialRiftConfig();
+        public CastOutcomeConfig CastOutcome { get; set; } = new CastOutcomeConfig();
         public List<WallFeatureDef> WallFeatures { get; set; } = new List<WallFeatureDef>();
         public Dictionary<string, List<BilingualText>> DungeonTileDescriptions { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
         public int ChestGoldMin { get; set; } = 6;
@@ -183,6 +184,7 @@ namespace Game.Core
         public FoodCatalog Foods { get; set; } = FoodCatalog.CreateDefault();
         public SpatialSkillCatalog SpatialSkills { get; set; } = SpatialSkillCatalog.CreateDefault();
         public ClassSkillCatalog ClassSkills { get; set; } = ClassSkillCatalog.CreateDefault();
+        public QuirkyStatusCatalog QuirkyStatuses { get; set; } = QuirkyStatusCatalog.CreateDefault();
 
         public NpcTemplate? FindTemplate(string id)
         {

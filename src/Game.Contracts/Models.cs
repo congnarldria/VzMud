@@ -244,6 +244,7 @@ namespace Game.Core
         public bool PermanentClass { get; set; }
         public Dictionary<string, int> SkillLevels { get; set; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         public HashSet<string> RevealedMysterySkills { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, int> SkillInsightStacks { get; set; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         public string PromptFormat { get; set; } = "<HP %h/%H MP %m/%M EXP %x>";
         public Dictionary<string, string> Aliases { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 

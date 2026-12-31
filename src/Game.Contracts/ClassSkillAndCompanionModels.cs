@@ -23,6 +23,8 @@ namespace Game.Core
         public int GoldCost { get; set; } = 10;
         public int ManaCost { get; set; }
         public int CooldownMs { get; set; }
+        public List<string> Tags { get; set; } = new List<string>();
+        public SkillCastFlavour Flavour { get; set; } = new SkillCastFlavour();
     }
 
     public sealed class ClassSkillSlot

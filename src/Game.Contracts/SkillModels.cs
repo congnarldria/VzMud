@@ -23,6 +23,8 @@ namespace Game.Core
         public string Zh { get; set; } = "";
         public string DescriptionEn { get; set; } = "";
         public string DescriptionZh { get; set; } = "";
+        public List<string> Tags { get; set; } = new List<string>();
+        public SkillCastFlavour Flavour { get; set; } = new SkillCastFlavour();
         public string Rarity { get; set; } = "common";
         public string Trigger { get; set; } = "onHit";
         public string Effect { get; set; } = "damage";

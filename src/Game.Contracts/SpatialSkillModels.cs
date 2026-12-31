@@ -24,6 +24,8 @@ namespace Game.Core
         public bool Stackable { get; set; } = true;
         public bool FriendlyFire { get; set; } = true;
         public List<string> Classes { get; set; } = new List<string>();
+        public List<string> Tags { get; set; } = new List<string>();
+        public SkillCastFlavour Flavour { get; set; } = new SkillCastFlavour();
     }
 
     /// <summary>An active persistent effect sitting on a dungeon tile.</summary>
