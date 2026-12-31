@@ -11,6 +11,24 @@ namespace Game.Core
         public const int FleeCooldownMs = 4000;
         public const int GearCooldownMs = 1500;
 
+        private bool ShouldAggro(DungeonTile tile)
+        {
+            if (!AggroEnabled)
+            {
+                return false;
+            }
+
+            foreach (var monster in tile.Monsters)
+            {
+                if (monster.Aggressive)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private void StartMonsterBattle(CommandResult result, List<PlayerState> members, DungeonTile tile)
         {
             var fighters = CollectRoomFighters(members);

@@ -25,9 +25,9 @@ namespace Game.Server
             WriteIndented = false
         };
 
-        public GameServerHost(int telnetPort, int jsonPort, string dataDir, int seed = 20261231, int combatIntervalMs = GameWorld.DefaultCombatIntervalMs)
+        public GameServerHost(int telnetPort, int jsonPort, string dataDir, int seed = 20261231, int combatIntervalMs = GameWorld.DefaultCombatIntervalMs, bool aggro = false)
         {
-            _world = new GameWorld(seed, combatIntervalMs: combatIntervalMs);
+            _world = new GameWorld(seed, combatIntervalMs: combatIntervalMs, aggro: aggro);
             _store = new AccountStore(dataDir);
             _telnet = new TcpListener(IPAddress.Any, telnetPort);
             _json = new TcpListener(IPAddress.Any, jsonPort);

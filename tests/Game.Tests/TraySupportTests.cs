@@ -13,7 +13,8 @@ public class TraySupportTests
             "--json-port", "4101",
             "--data", "/tmp/vzmud-data",
             "--combat-ms", "1600",
-            "--log", "/tmp/vzmud.log"
+            "--log", "/tmp/vzmud.log",
+            "--aggro"
         });
 
         Assert.Equal(4100, options.TelnetPort);
@@ -21,6 +22,8 @@ public class TraySupportTests
         Assert.Equal("/tmp/vzmud-data", options.DataDir);
         Assert.Equal(1600, options.CombatIntervalMs);
         Assert.Equal("/tmp/vzmud.log", options.LogPath);
+        Assert.True(options.Aggro);
+        Assert.False(ServerLaunchOptions.FromArgs(Array.Empty<string>()).Aggro);
     }
 
     [Fact]
@@ -40,9 +43,32 @@ public class TraySupportTests
             Assert.Equal(putty, start.FileName);
             Assert.Contains("VzMud", start.Arguments);
             Assert.Contains("4000", start.Arguments);
+            Assert.Contains("127.0.0.1", start.Arguments);
 
             var telnet = PuttyLocator.ConnectStartInfo(null, 4000);
             Assert.Contains("4000", telnet.Arguments + telnet.FileName);
+            Assert.Contains("127.0.0.1", telnet.Arguments + telnet.FileName);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void Putty_locator_walks_up_to_repository_tools_folder()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "vzmud-putty-root-" + Guid.NewGuid().ToString("N"));
+        var nested = Path.Combine(root, "src", "Game.Tray", "bin", "Debug");
+        var tools = Path.Combine(root, "tools");
+        Directory.CreateDirectory(nested);
+        Directory.CreateDirectory(tools);
+        var putty = Path.Combine(tools, "putty.exe");
+        File.WriteAllText(putty, "fake");
+        try
+        {
+            var found = PuttyLocator.FindPutty(nested, pathEnv: "");
+            Assert.Equal(putty, found);
         }
         finally
         {

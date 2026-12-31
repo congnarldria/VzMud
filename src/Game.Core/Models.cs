@@ -137,6 +137,8 @@ namespace Game.Core
         public int MoveRange { get; set; } = 2;
         public int AttackRange { get; set; } = 1;
         public int Depth { get; set; } = 1;
+        /// <summary>When the server aggro switch is on, this monster starts a fight on sight.</summary>
+        public bool Aggressive { get; set; } = true;
     }
 
     public sealed class DungeonTile

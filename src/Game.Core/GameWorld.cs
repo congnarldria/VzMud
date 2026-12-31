@@ -23,11 +23,12 @@ namespace Game.Core
         private readonly LocalAutoDecisionProvider _localAuto = new LocalAutoDecisionProvider();
         private readonly IGameClock _clock;
 
-        public GameWorld(int seed = 20261231, IGameClock? clock = null, int combatIntervalMs = DefaultCombatIntervalMs)
+        public GameWorld(int seed = 20261231, IGameClock? clock = null, int combatIntervalMs = DefaultCombatIntervalMs, bool aggro = false)
         {
             _rng = new Random(seed);
             _clock = clock ?? new SystemGameClock();
             CombatIntervalMs = combatIntervalMs < 200 ? 200 : combatIntervalMs;
+            AggroEnabled = aggro;
             Map = DungeonMap.CreateDefault();
             foreach (TownRoom room in Enum.GetValues(typeof(TownRoom)))
             {
@@ -39,6 +40,9 @@ namespace Game.Core
         public DungeonMap Map { get; }
 
         public int CombatIntervalMs { get; }
+
+        /// <summary>Global aggression switch. Default off: monsters wait until a player uses kill or hit.</summary>
+        public bool AggroEnabled { get; }
 
         public IGameClock Clock
         {

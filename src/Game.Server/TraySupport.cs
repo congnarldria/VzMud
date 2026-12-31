@@ -10,6 +10,7 @@ namespace Game.Server
         public int JsonPort { get; set; } = 4001;
         public string DataDir { get; set; } = DefaultDataDir();
         public int CombatIntervalMs { get; set; } = Game.Core.GameWorld.DefaultCombatIntervalMs;
+        public bool Aggro { get; set; }
         public string LogPath { get; set; } = DefaultLogPath();
 
         public static string DefaultDataDir()
@@ -31,6 +32,8 @@ namespace Game.Server
                 options.CombatIntervalMs = parsedCombat;
             }
 
+            options.Aggro = IsTruthy(Environment.GetEnvironmentVariable("VZMUD_AGGRO"));
+
             for (var i = 0; i < args.Length; i++)
             {
                 if (args[i] == "--telnet-port" && i + 1 < args.Length) options.TelnetPort = int.Parse(args[++i]);
@@ -38,13 +41,25 @@ namespace Game.Server
                 else if (args[i] == "--data" && i + 1 < args.Length) options.DataDir = args[++i];
                 else if (args[i] == "--combat-ms" && i + 1 < args.Length) options.CombatIntervalMs = int.Parse(args[++i]);
                 else if (args[i] == "--log" && i + 1 < args.Length) options.LogPath = args[++i];
+                else if (args[i] == "--aggro") options.Aggro = true;
             }
 
             return options;
         }
+
+        public static bool IsTruthy(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            var text = value.Trim().ToLowerInvariant();
+            return text == "1" || text == "true" || text == "yes" || text == "on";
+        }
     }
 
-    /// <summary>Finds putty.exe in tools\ or on PATH. Used by the tray Connect command.</summary>
+    /// <summary>Finds putty.exe under tools\ near the exe, walking up to the repository root, then PATH.</summary>
     public static class PuttyLocator
     {
         public static string? FindPutty(string baseDir, string? pathEnv = null)
@@ -62,16 +77,46 @@ namespace Game.Server
 
         public static IEnumerable<string> CandidatePaths(string baseDir, string? pathEnv = null)
         {
-            yield return Path.Combine(baseDir, "tools", "putty.exe");
-            yield return Path.Combine(baseDir, "tools", "PuTTY", "putty.exe");
-            var cwdTools = Path.Combine(Directory.GetCurrentDirectory(), "tools", "putty.exe");
-            yield return cwdTools;
+            foreach (var dir in WalkParents(baseDir))
+            {
+                yield return Path.Combine(dir, "tools", "putty.exe");
+                yield return Path.Combine(dir, "tools", "PuTTY", "putty.exe");
+            }
+
+            foreach (var dir in WalkParents(Directory.GetCurrentDirectory()))
+            {
+                yield return Path.Combine(dir, "tools", "putty.exe");
+            }
 
             var path = pathEnv ?? Environment.GetEnvironmentVariable("PATH") ?? "";
             foreach (var dir in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
             {
                 yield return Path.Combine(dir.Trim(), "putty.exe");
                 yield return Path.Combine(dir.Trim(), "putty");
+            }
+        }
+
+        public static IEnumerable<string> WalkParents(string start)
+        {
+            if (string.IsNullOrWhiteSpace(start))
+            {
+                yield break;
+            }
+
+            DirectoryInfo? dir;
+            try
+            {
+                dir = new DirectoryInfo(Path.GetFullPath(start));
+            }
+            catch (Exception)
+            {
+                yield break;
+            }
+
+            while (dir != null)
+            {
+                yield return dir.FullName;
+                dir = dir.Parent;
             }
         }
 
@@ -82,7 +127,7 @@ namespace Game.Server
                 return new ProcessStartInfo
                 {
                     FileName = puttyPath,
-                    Arguments = "-load VzMud -telnet -P " + telnetPort + " localhost",
+                    Arguments = "-load VzMud -telnet -P " + telnetPort + " 127.0.0.1",
                     UseShellExecute = true
                 };
             }
@@ -92,7 +137,7 @@ namespace Game.Server
                 return new ProcessStartInfo
                 {
                     FileName = "cmd.exe",
-                    Arguments = "/c start \"VzMud\" telnet localhost " + telnetPort,
+                    Arguments = "/c start \"VzMud\" telnet 127.0.0.1 " + telnetPort,
                     UseShellExecute = false
                 };
             }
@@ -100,7 +145,7 @@ namespace Game.Server
             return new ProcessStartInfo
             {
                 FileName = "telnet",
-                Arguments = "localhost " + telnetPort,
+                Arguments = "127.0.0.1 " + telnetPort,
                 UseShellExecute = true
             };
         }

@@ -187,7 +187,7 @@ namespace Game.Core
 
             MoveFollowers(result, members, fromX, fromY, nx, ny);
 
-            if (tile.HasMonsters)
+            if (tile.HasMonsters && ShouldAggro(tile))
             {
                 StartMonsterBattle(result, members, tile);
             }

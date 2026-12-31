@@ -11,12 +11,15 @@ if (!string.IsNullOrWhiteSpace(envCombat) && int.TryParse(envCombat, out var par
     combatMs = parsedCombat;
 }
 
+var aggro = ServerLaunchOptions.IsTruthy(Environment.GetEnvironmentVariable("VZMUD_AGGRO"));
+
 for (var i = 0; i < args.Length; i++)
 {
     if (args[i] == "--telnet-port" && i + 1 < args.Length) telnetPort = int.Parse(args[++i]);
     else if (args[i] == "--json-port" && i + 1 < args.Length) jsonPort = int.Parse(args[++i]);
     else if (args[i] == "--data" && i + 1 < args.Length) dataDir = args[++i];
     else if (args[i] == "--combat-ms" && i + 1 < args.Length) combatMs = int.Parse(args[++i]);
+    else if (args[i] == "--aggro") aggro = true;
 }
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -24,7 +27,7 @@ Console.WriteLine(Game.Core.Loc.T("en", "server.start"));
 Console.WriteLine(Game.Core.Loc.F("en", "server.data", dataDir));
 Console.WriteLine(Game.Core.Loc.T("en", "server.key"));
 
-await using var host = new GameServerHost(telnetPort, jsonPort, dataDir, combatIntervalMs: combatMs);
+await using var host = new GameServerHost(telnetPort, jsonPort, dataDir, combatIntervalMs: combatMs, aggro: aggro);
 await host.StartAsync();
 Console.WriteLine(Game.Core.Loc.F("en", "server.telnet", host.TelnetPort));
 Console.WriteLine(Game.Core.Loc.T("en", "server.stop"));

@@ -487,6 +487,21 @@ namespace Game.Core
                     }
 
                     StartMonsterBattle(result, PartyMembers(player).Where(p => p.Online).ToList(), tile);
+                    if (!string.IsNullOrWhiteSpace(argument) && player.BattleId != null && _battles.ContainsKey(player.BattleId))
+                    {
+                        var battle = _battles[player.BattleId];
+                        var unit = battle.FindUnit(player.Name);
+                        if (unit != null)
+                        {
+                            string error;
+                            var target = BattleEngine.FindTarget(battle, unit, argument, null, null, Lang(player), out error);
+                            if (target != null)
+                            {
+                                unit.TargetId = target.Id;
+                            }
+                        }
+                    }
+
                     return;
                 }
             }

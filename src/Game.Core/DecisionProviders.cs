@@ -53,6 +53,11 @@ namespace Game.Core
                 return DecideBattle(context);
             }
 
+            if (context.TileHasMonsters)
+            {
+                return ActionCommand.Of(ActionType.Attack, "kill", "");
+            }
+
             if (context.TileHasLoot)
             {
                 return ActionCommand.Of(ActionType.Pickup, "get all", "all");

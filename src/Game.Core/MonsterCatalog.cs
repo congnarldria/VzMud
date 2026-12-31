@@ -16,7 +16,8 @@ namespace Game.Core
                 Spd = 5,
                 MoveRange = 2,
                 AttackRange = 1,
-                Depth = depth
+                Depth = depth,
+                Aggressive = true
             };
         }
 
@@ -33,7 +34,8 @@ namespace Game.Core
                 Spd = 3,
                 MoveRange = 2,
                 AttackRange = 1,
-                Depth = depth
+                Depth = depth,
+                Aggressive = true
             };
         }
 
@@ -50,7 +52,8 @@ namespace Game.Core
                 Spd = 4,
                 MoveRange = 2,
                 AttackRange = 1,
-                Depth = depth
+                Depth = depth,
+                Aggressive = true
             };
         }
 

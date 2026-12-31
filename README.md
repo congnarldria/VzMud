@@ -53,6 +53,8 @@ dotnet run --project src\Game.Server -- --telnet-port 4000 --json-port 4001
 
 Combat heartbeat defaults to 1800 ms. Override it with `--combat-ms 1800` or the environment variable `VZMUD_COMBAT_MS`.
 
+Monster aggression is off by default. Walking into a room with monsters does not start a fight. Turn automatic aggression on later with `--aggro` or `VZMUD_AGGRO=1`. Each monster also has an `Aggressive` flag; both the global switch and that flag must be on before a monster attacks on sight.
+
 Stop the server with `Ctrl+C`.
 
 ## Windows tray launcher
@@ -65,7 +67,7 @@ dotnet run --project src\Game.Tray
 
 The tray tooltip looks like `VzMud server - port 4000, N players online`. Right-click the icon for:
 
-- **Connect** — starts PuTTY session `VzMud` if `putty.exe` is in `tools\` or on `PATH`; otherwise starts `telnet`
+- **Connect** — starts PuTTY session `VzMud` if `putty.exe` is in `tools\` next to the exe, in a parent folder such as the repository root, or on `PATH`; otherwise starts `telnet`. The client connects to `127.0.0.1`.
 - **Open log** — opens `logs\server.log`
 - **Open data folder** — opens the character save folder
 - **Exit** — saves players, stops the server, and removes the icon
@@ -160,8 +162,8 @@ If the second PC cannot connect:
 1. Both players log in on the town square.
 2. Leader: `party invite <name>`; the other player: `party join`
 3. Leader: `enter` or walk east to the gate and type `d`
-4. `e`, then `e` again to meet the goblin. Combat starts immediately and runs in real time.
-5. Type `kill g` or `hit goblin` to engage or switch target. Attacks resolve on their own every couple of seconds. You can still `use potion`, `wield`, `look`, or `say` while fighting. Type `flee` to try to escape. Type `auto` if you want the local helper to drink potions at low HP.
+4. `e`, then `e` again to meet the goblin. The room lists the monster. No fight starts yet.
+5. Type `kill g` or `hit goblin` to start real-time combat. The goblin then fights back. Attacks resolve on their own every couple of seconds. You can still `use potion`, `wield`, `look`, or `say` while fighting. Type `flee` to try to escape. Type `auto` if you want the local helper to drink potions at low HP.
 6. After victory, `get all`
 7. `map` shows the ASCII minimap; a Unity client will later read the JSON snapshot
 
@@ -237,10 +239,12 @@ tests/Game.Tests  core unit tests + live TCP tests
 ### Combat
 
 - Real-time room combat. There are no turns and no "my phase / enemy phase".
-- `kill <id>` or `hit <id>` engages. A server heartbeat (default about 1.8 s) then resolves attack rounds for every engaged fighter and prints the battle log as it happens.
+- Walking into a monster room only shows the monsters. Combat starts when a player uses `kill <id>` or `hit <id>`.
+- After combat starts, a server heartbeat (default about 1.8 s) resolves attack rounds for every engaged fighter, and the attacked monster fights back.
+- Aggression is configurable: global `--aggro` / `VZMUD_AGGRO` (default off) plus a per-monster `Aggressive` flag.
 - Players can type other commands during combat. Potions, gear changes, and `flee` use server-side cooldowns. `flee` has a success chance.
-- Party members in the same place auto-assist. `auto` still lets LocalAuto drink a potion at low HP.
-- Monsters fight back and can switch targets. Arena PK uses the same engine.
+- Party members in the same place auto-assist. `auto` still lets LocalAuto drink a potion at low HP and will `kill` a monster in the room.
+- Arena PK uses the same engine.
 - Telnet prints a combatant list with HP and current targets.
 
 ## JSON Lines protocol (for a future Unity minimap)
@@ -285,6 +289,7 @@ Coverage includes:
 - Case-insensitive login, aliases, ids, and player names
 - Movement and walls
 - Party movement and the 4-per-tile cap
+- Walking into a monster room does not start combat; `kill` does
 - Real-time combat heartbeat, flee, arena PK, and a full victory with loot
 - Live TCP: two players login, party, explore, fight, and loot
 - Tray helper logic: launch options, PuTTY lookup, single-instance guard, log file

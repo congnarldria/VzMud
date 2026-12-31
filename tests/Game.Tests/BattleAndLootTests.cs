@@ -48,8 +48,13 @@ public class BattleAndLootTests
         world.Join(Character.CreateNew("Ann"));
         world.ExecuteText("Ann", "enter");
         world.ExecuteText("Ann", "e");
-        var encounter = world.ExecuteText("Ann", "e");
-        Assert.Contains(encounter.Messages, m => m.Text.Contains("fight begins") || m.Text.Contains("[Combat]"));
+        var room = world.ExecuteText("Ann", "e");
+        Assert.DoesNotContain(room.Messages, m => m.Text.Contains("fight begins") || m.Text.Contains("Combat begins"));
+        Assert.Contains(room.Messages, m => m.Text.Contains("Goblin"));
+        Assert.Null(world.GetPlayer("Ann")!.BattleId);
+
+        var encounter = world.ExecuteText("Ann", "kill g");
+        Assert.Contains(encounter.Messages, m => m.Text.Contains("Combat begins") || m.Text.Contains("[Combat]"));
 
         var before = world.TickCombat();
         Assert.DoesNotContain(before.Messages, m => m.Text.Contains("attacks"));
@@ -69,6 +74,7 @@ public class BattleAndLootTests
         world.ExecuteText("Ann", "enter");
         world.ExecuteText("Ann", "e");
         world.ExecuteText("Ann", "e");
+        world.ExecuteText("Ann", "kill g");
 
         var say = world.ExecuteText("Ann", "say hold");
         Assert.Contains(say.Messages, m => m.Text.Contains("hold"));
@@ -95,8 +101,11 @@ public class BattleAndLootTests
         world.ExecuteText("乙", "接受");
         world.ExecuteText("甲", "進入地城");
         world.ExecuteText("甲", "東");
-        var encounter = world.ExecuteText("甲", "東");
-        Assert.Contains(encounter.Messages, m => m.Text.Contains("fight begins") || m.Text.Contains("[Combat]"));
+        var room = world.ExecuteText("甲", "東");
+        Assert.Null(world.GetPlayer("甲")!.BattleId);
+        Assert.Contains(room.Messages, m => m.Text.Contains("Goblin") || m.Text.Contains("哥布林"));
+        var encounter = world.ExecuteText("甲", "kill g");
+        Assert.Contains(encounter.Messages, m => m.Text.Contains("Combat begins") || m.Text.Contains("[Combat]"));
         Assert.NotNull(world.GetPlayer("乙")!.BattleId);
 
         world.ExecuteText("甲", "自動");
@@ -130,6 +139,7 @@ public class BattleAndLootTests
         world.ExecuteText("Ann", "enter");
         world.ExecuteText("Ann", "e");
         world.ExecuteText("Ann", "e");
+        world.ExecuteText("Ann", "kill g");
         Assert.NotNull(world.GetPlayer("Ann")!.BattleId);
 
         var first = world.ExecuteText("Ann", "flee");
@@ -202,6 +212,35 @@ public class BattleAndLootTests
         var cheat = new Item { Kind = ItemKind.Weapon, AtkBonus = 999, Depth = 1 };
         LootGenerator.ClampToDepth(cheat);
         Assert.Equal(LootGenerator.AttackCap(1), cheat.AtkBonus);
+    }
+
+    [Fact]
+    public void Walking_into_a_monster_room_does_not_start_combat()
+    {
+        var world = new GameWorld(31);
+        world.Join(Character.CreateNew("Ann"));
+        world.ExecuteText("Ann", "enter");
+        world.ExecuteText("Ann", "e");
+        var room = world.ExecuteText("Ann", "e");
+        Assert.Null(world.GetPlayer("Ann")!.BattleId);
+        Assert.DoesNotContain(room.Messages, m => m.Text.Contains("fight begins") || m.Text.Contains("Combat begins"));
+        Assert.Contains(room.Messages, m => m.Text.Contains("Monsters:") && m.Text.Contains("Goblin"));
+
+        var started = world.ExecuteText("Ann", "hit goblin");
+        Assert.NotNull(world.GetPlayer("Ann")!.BattleId);
+        Assert.Contains(started.Messages, m => m.Text.Contains("Combat begins") || m.Text.Contains("[Combat]"));
+    }
+
+    [Fact]
+    public void Aggro_switch_starts_combat_when_entering_a_monster_room()
+    {
+        var world = new GameWorld(32, aggro: true);
+        world.Join(Character.CreateNew("Ann"));
+        world.ExecuteText("Ann", "enter");
+        world.ExecuteText("Ann", "e");
+        var encounter = world.ExecuteText("Ann", "e");
+        Assert.NotNull(world.GetPlayer("Ann")!.BattleId);
+        Assert.Contains(encounter.Messages, m => m.Text.Contains("Combat begins") || m.Text.Contains("[Combat]"));
     }
 
     [Fact]
