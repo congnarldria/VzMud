@@ -93,6 +93,15 @@ namespace Game.Core
                 PlayerState existing;
                 if (_state.Players.TryGetValue(character.Name, out existing) && existing.Online)
                 {
+                    if (existing.IsLinkDead)
+                    {
+                        existing.IsLinkDead = false;
+                        existing.LinkDeadSinceMs = 0;
+                        existing.LastInputMs = _state.Clock.NowMs;
+                        result.Add(existing.Name, Loc.IsChinese(Lang(existing)) ? "連線已恢復，回到原位置。" : "Reconnected seamlessly.");
+                        AppendLook(result, existing);
+                        return result;
+                    }
                     result.Ok = false;
                     result.Add(character.Name, Loc.T(character.Lang, "login.alreadyOnline"));
                     return result;
@@ -103,6 +112,9 @@ namespace Game.Core
                 var state = existing ?? new PlayerState();
                 state.Character = character;
                 state.Online = true;
+                state.IsLinkDead = false;
+                state.LinkDeadSinceMs = 0;
+                state.LastInputMs = _state.Clock.NowMs;
                 state.BattleId = null;
                 state.PartyId = null;
                 state.PendingInvitePartyId = null;
@@ -501,6 +513,16 @@ namespace Game.Core
                 }
             }
 
+            TouchPlayerActivity(result, player, command.Type);
+            if (player.PassingThrough && !IsActionAllowedWhilePassingThrough(command.Type))
+            {
+                var ptLang = Lang(player);
+                result.Add(player.Name, Loc.IsChinese(ptLang)
+                    ? "此格過於擁擠，你只是路過狀態，無法執行此動作，請先移動到空位！"
+                    : "This tile is crowded — you are only passing through. Move to an open tile before doing that!");
+                result.Ok = false;
+                return;
+            }
             switch (command.Type)
             {
                 case ActionType.Look:
@@ -521,7 +543,7 @@ namespace Game.Core
                     result.Add(player.Name, TextRenderer.Inventory(player.Character, Lang(player)));
                     break;
                 case ActionType.Who:
-                    result.Add(player.Name, Loc.F(Lang(player), "ok.who", string.Join(", ", OnlineNamesUnlocked().Select(EntityLabel.Player))));
+                    result.Add(player.Name, Loc.F(Lang(player), "ok.who", string.Join(", ", _state.Players.Values.Where(p => p.Online).OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).Select(p => FormatPlayerTag(Lang(player), p)))));
                     break;
                 case ActionType.Map:
                     HandleAsciiMap(result, player, command.Argument);
@@ -540,6 +562,12 @@ namespace Game.Core
                     break;
                 case ActionType.Mark:
                     HandleMark(result, player, command.Argument);
+                    break;
+                case ActionType.Afk:
+                    HandleAfk(result, player, command.Argument);
+                    break;
+                case ActionType.Shutdown:
+                    HandleShutdown(result, player, command.Argument);
                     break;
                 case ActionType.Say:
                     HandleSay(result, player, command.Argument);
@@ -588,7 +616,7 @@ namespace Game.Core
                     UnsocketGem(result, player, command.Argument);
                     break;
                 case ActionType.Read:
-                    ReadScroll(result, player, command.Argument);
+                    if (!TryReadTownReturnScroll(result, player, command.Argument)) ReadScroll(result, player, command.Argument);
                     break;
                 case ActionType.Chance:
                     ShowChance(result, player, command.Argument);

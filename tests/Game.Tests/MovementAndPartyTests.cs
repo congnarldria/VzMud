@@ -88,10 +88,11 @@ public class MovementAndPartyTests
 
         world.Join(Character.CreateNew("戊"));
         world.ExecuteText("戊", "enter");
-        var blocked = world.ExecuteText("戊", "e");
-        Assert.False(blocked.Ok);
-        Assert.Contains(blocked.Messages, m => m.Text.Contains("at most"));
-        Assert.Equal(1, world.GetPlayer("戊")!.Character.X);
+        // Owner congestion rule: 5th player enters as passing-through (cannot fight/rest)
+        var passing = world.ExecuteText("戊", "e");
+        Assert.True(passing.Ok);
+        Assert.True(world.GetPlayer("戊")!.PassingThrough);
+        Assert.False(world.ExecuteText("戊", "rest").Ok);
     }
 
     [Fact]

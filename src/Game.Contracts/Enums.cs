@@ -102,7 +102,9 @@ namespace Game.Core
         CloseDoor,
         UnlockDoor,
         Disarm,
-        Mark
+        Mark,
+        Afk,
+        Shutdown
     }
 
     public enum AreaKind

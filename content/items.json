@@ -501,6 +501,20 @@
       "name": "Bamboo Shoot",
       "zh": "竹筍",
       "kind": "food"
+    },
+    {
+      "id": "town-return-scroll",
+      "name": "Scroll of Town Return",
+      "zh": "回城卷軸",
+      "kind": "misc",
+      "atkBonus": 0,
+      "defBonus": 0,
+      "healAmount": 0,
+      "scrollKind": "town-return",
+      "scrollEnchantId": "",
+      "scrollGear": "",
+      "gearType": "",
+      "classes": []
     }
   ]
 }

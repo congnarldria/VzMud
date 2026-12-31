@@ -145,14 +145,10 @@ namespace Game.Core
                 return;
             }
 
-            var destCount = CountOnTile(nx, ny);
-            var staying = members.Count(m => m.Character.X == nx && m.Character.Y == ny);
-            if (destCount - staying + members.Count > DungeonMap.MaxOccupantsPerTile)
-            {
-                result.Add(player.Name, Loc.F(Lang(player), "error.tileFull", DungeonMap.MaxOccupantsPerTile));
-                result.Ok = false;
-                return;
-            }
+            var isUnlimited = IsUnlimitedOccupancy("dungeon:1", nx, ny);
+            var destSettled = CountSettledOnDungeonTile(nx, ny);
+            var staying = members.Count(m => m.Character.X == nx && m.Character.Y == ny && CountsTowardOccupancy(m));
+            var enteringPassingThrough = !isUnlimited && (destSettled - staying + members.Count > DungeonMap.MaxOccupantsPerTile);
 
             var fromX = player.Character.X;
             var fromY = player.Character.Y;
@@ -164,8 +160,24 @@ namespace Game.Core
                 {
                     m.Character.Facing = facing;
                 }
+                if (enteringPassingThrough)
+                {
+                    m.PassingThrough = true;
+                    m.PassingThroughSinceMs = _state.Clock.NowMs;
+                    m.PassingThroughFromX = fromX;
+                    m.PassingThroughFromY = fromY;
+                    var ptLang = Lang(m);
+                    result.Add(m.Name, Loc.IsChinese(ptLang)
+                        ? "此格人數已滿，你只能短暫路過（短時間內須移動，無法戰鬥或拾取）。"
+                        : "This tile is full — you are passing through (move on shortly; combat and looting are disabled).");
+                }
+                else
+                {
+                    ClearPassingThrough(m);
+                }
 
                 Reveal(m);
+                TriggerStatesOnEnter(result, m, fromX, fromY, facing, nx, ny);
             }
 
             var tile = Map[nx, ny];

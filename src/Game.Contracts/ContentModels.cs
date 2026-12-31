@@ -90,6 +90,11 @@ namespace Game.Core
         public List<TileStateDef> TileStates { get; set; } = new List<TileStateDef>();
         public HazardDensityConfig HazardDensity { get; set; } = new HazardDensityConfig();
         public List<DungeonLevelDef> Dungeons { get; set; } = new List<DungeonLevelDef>();
+        public int LinkDeadSeconds { get; set; } = 120;
+        public int AfkIdleMinutes { get; set; } = 5;
+        public int PassingThroughSeconds { get; set; } = 10;
+        public int TownReturnCastMs { get; set; } = 3000;
+        public List<string> UnlimitedOccupancyTiles { get; set; } = new List<string> { "town|1,3", "town|1,2", "town|2,2", "town|2,3", "town|2,4" };
         public List<WallFeatureDef> WallFeatures { get; set; } = new List<WallFeatureDef>();
         public Dictionary<string, List<BilingualText>> DungeonTileDescriptions { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
         public int ChestGoldMin { get; set; } = 6;

@@ -78,6 +78,11 @@
       "itemId": "cleric-mace",
       "price": 120,
       "qualityId": "superior"
+    },
+    {
+      "itemId": "town-return-scroll",
+      "price": 25,
+      "qualityId": ""
     }
   ]
 }

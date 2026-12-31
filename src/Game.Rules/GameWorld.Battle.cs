@@ -418,6 +418,10 @@ namespace Game.Core
             {
                 var result = new CommandResult();
                 TickTileEffects(result);
+                TickPassingThrough(result);
+                TickAfkAndLinkDead(result);
+                TickTownReturn(result);
+                TickShutdown(result);
                 TickWorldUnlocked(result);
                 TickCombatUnlocked(result);
                 return result;

@@ -349,6 +349,21 @@ namespace Game.Core
                 return cmd;
             }
 
+
+            if (v == "afk")
+            {
+                cmd.Type = ActionType.Afk;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "shutdown" || v == "reboot")
+            {
+                cmd.Type = ActionType.Shutdown;
+                cmd.Argument = v + (string.IsNullOrEmpty(rest) ? "" : " " + rest);
+                return cmd;
+            }
+
             if (v == "mark")
             {
                 cmd.Type = ActionType.Mark;

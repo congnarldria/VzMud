@@ -522,6 +522,17 @@ namespace Game.Core
         public List<string> History { get; set; } = new List<string>();
         public long LastAskMs { get; set; }
         public string LastTarget { get; set; } = "";
+        public long LastInputMs { get; set; }
+        public bool IsAfk { get; set; }
+        public string AfkMessage { get; set; } = "";
+        public bool IsLinkDead { get; set; }
+        public long LinkDeadSinceMs { get; set; }
+        public bool PassingThrough { get; set; }
+        public long PassingThroughSinceMs { get; set; }
+        public int PassingThroughFromX { get; set; }
+        public int PassingThroughFromY { get; set; }
+        public long ReturnCastCompletesAtMs { get; set; }
+        public bool ReturnCastIncludeParty { get; set; }
 
         public string Name
         {

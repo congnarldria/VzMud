@@ -69,6 +69,10 @@ namespace Game.Core
 
     public sealed class OccupantSnapshot
     {
+        public bool IsAfk { get; set; }
+        public bool IsLinkDead { get; set; }
+        public bool IsPassingThrough { get; set; }
+        public string StatusTag { get; set; } = "";
         public string Name { get; set; } = "";
         public int X { get; set; }
         public int Y { get; set; }

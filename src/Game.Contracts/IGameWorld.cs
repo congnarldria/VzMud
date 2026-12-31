@@ -18,6 +18,7 @@ namespace Game.Core
 
         CommandResult Join(Character character);
         CommandResult Leave(string name);
+        CommandResult MarkLinkDead(string name);
         CommandResult ExecuteText(string name, string line);
         CommandResult TickCombat();
         CommandResult TickAuto();

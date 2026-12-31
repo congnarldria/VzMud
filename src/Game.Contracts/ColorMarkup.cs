@@ -40,6 +40,7 @@ namespace Game.Core
             scheme.Codes["map.trap"] = "1;91";
             scheme.Codes["map.effect"] = "93";
             scheme.Codes["map.magic"] = "95";
+            scheme.Codes["status.afk"] = "2;90";
             scheme.Codes["reset"] = "0";
             return scheme;
         }

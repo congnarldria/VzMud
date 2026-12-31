@@ -22,6 +22,7 @@
     "map.stairs": "94",
     "map.trap": "1;91",
     "map.effect": "93",
-    "map.magic": "95"
+    "map.magic": "95",
+    "status.afk": "2;90"
   }
 }

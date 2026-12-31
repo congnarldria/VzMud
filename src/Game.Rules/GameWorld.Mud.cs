@@ -319,6 +319,13 @@ namespace Game.Core
 
             var target = match.Value;
             target.LastTellFrom = player.Name;
+            if (target.IsAfk)
+            {
+                var afkReply = string.IsNullOrWhiteSpace(target.AfkMessage)
+                    ? (Loc.IsChinese(Lang(player)) ? $"{target.Name} 目前掛機中 (AFK)。" : $"{target.Name} is currently AFK.")
+                    : (Loc.IsChinese(Lang(player)) ? $"{target.Name} 掛機自動回覆：{target.AfkMessage}" : $"{target.Name} (AFK auto-reply): {target.AfkMessage}");
+                result.Add(player.Name, ColorMarkup.Wrap("status.afk", afkReply));
+            }
             result.Add(player.Name, Loc.F(Lang(player), "ok.tell", target.Name, msg));
             if (!string.Equals(target.Name, player.Name, StringComparison.OrdinalIgnoreCase))
             {
