@@ -14,66 +14,117 @@ Public source: [https://github.com/congnarldria/VzMud](https://github.com/congna
 ## Requirements
 
 - Windows 10 (or Linux / macOS)
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or newer
-- Any telnet client: Windows `telnet`, PuTTY, or Mudlet
+- **.NET 8 SDK** or newer. Install the SDK, not only the runtime: [https://dotnet.microsoft.com/download/dotnet/8.0](https://dotnet.microsoft.com/download/dotnet/8.0)
+- A telnet client: the Windows Telnet Client, PuTTY, or Mudlet
 
-Check the SDK:
+On Windows 10, open **Command Prompt** or **PowerShell** and check the SDK:
 
 ```bat
 dotnet --version
 ```
 
+The first number must be `8` or higher, for example `8.0.428`. If the command is not found, install the .NET 8 SDK, then open a new terminal.
+
 ## Start the server on Windows 10
 
-1. Open Command Prompt or PowerShell and enter this project directory.
-2. Build and run:
+1. Clone or download this repository.
+2. Open Command Prompt or PowerShell.
+3. Change to the project directory, the folder that contains `MudRpg.sln`.
+4. Build and run:
 
 ```bat
 dotnet build
 dotnet run --project src\Game.Server
 ```
 
+Leave that window open. The server is ready when it prints the telnet port.
+
 Defaults:
 
 - telnet text port: `4000`
 - JSON Lines port: `4001`
-- character saves: `data\players\` next to the executable
+- character saves: `data\players\` next to the built executable
 
-Custom ports:
+The same command with explicit ports:
 
 ```bat
 dotnet run --project src\Game.Server -- --telnet-port 4000 --json-port 4001
 ```
 
-If Windows Firewall prompts, allow private networks. Local testing does not need a public port.
+Stop the server with `Ctrl+C`.
 
-## Connect with telnet
+## Connect with telnet on the same PC
 
-If the Windows 10 telnet client is missing:
+Use **UTF-8**. The game text is English by default, and Chinese aliases still work.
+
+### Option A: Windows Telnet Client
+
+If `telnet` is not recognized, enable the client. Open **Command Prompt as Administrator** and run:
 
 ```bat
 dism /online /Enable-Feature /FeatureName:TelnetClient
 ```
 
-Use **UTF-8**. PuTTY or Mudlet is more reliable for mixed scripts:
-
-- PuTTY: Telnet, host `localhost`, port `4000`. Window → Translation → UTF-8.
-- Mudlet: host `localhost`, port `4000`, encoding UTF-8.
-
-Built-in telnet:
+Then, in a normal Command Prompt:
 
 ```bat
 chcp 65001
 telnet localhost 4000
 ```
 
+`chcp 65001` switches that window to UTF-8. PuTTY is more reliable if Chinese text looks wrong.
+
+### Option B: PuTTY
+
+1. Install PuTTY from [https://www.chiark.greenend.org.uk/~sgtatham/putty/](https://www.chiark.greenend.org.uk/~sgtatham/putty/).
+2. Set **Connection type** to **Telnet**.
+3. Set **Host Name** to `localhost` and **Port** to `4000`.
+4. Open **Window → Translation** and set **Remote character set** to **UTF-8**.
+5. Click **Open**.
+
+Mudlet also works: host `localhost`, port `4000`, encoding UTF-8.
+
 After connecting:
 
-1. Enter a character name (a new name creates a character). Names are case-insensitive.
-2. Enter a password (at least 4 characters; only a hash is stored).
+1. Enter a character name. A new name creates a character. Names are case-insensitive.
+2. Enter a password of at least 4 characters. Only a hash is stored.
 3. Type `help`.
 
-Two players can open two telnet windows, party up, and enter the dungeon together.
+## Let a second player on the LAN connect
+
+The server listens on all network interfaces, so another computer on the same LAN can connect. Both computers must be on the same local network. This is for LAN play, not for opening the server to the public internet.
+
+1. On the PC that runs the server, find its LAN IPv4 address:
+
+```bat
+ipconfig
+```
+
+Use the **IPv4 Address** of the active Wi-Fi or Ethernet adapter, for example `192.168.1.20`. Do not use `127.0.0.1` on the second computer.
+
+2. Allow the port through Windows Firewall on the server PC.
+
+If Windows Firewall asks when the server starts, allow access on **Private** networks.
+
+To add the rule yourself, open **Command Prompt as Administrator**:
+
+```bat
+netsh advfirewall firewall add rule name="VzMud telnet 4000" dir=in action=allow protocol=TCP localport=4000
+```
+
+Port `4000` is the telnet game port. Add port `4001` only if a JSON client needs it.
+
+3. Keep the server window open.
+4. On the second PC, connect with PuTTY or telnet to the server's LAN address, port `4000`. Example: host `192.168.1.20`, port `4000`, UTF-8.
+
+The second player logs in with a different character name. Then one player can type `party invite <name>` and the other can type `party join`.
+
+If the second PC cannot connect:
+
+- Confirm both PCs are on the same LAN, and the server window is still running.
+- Confirm the client uses the server's LAN IPv4 address and port `4000`.
+- Confirm the firewall rule exists and the network is marked Private, not Public.
+- Guest Wi-Fi or client isolation on the router can block PC-to-PC connections.
 
 ## First session
 
@@ -81,7 +132,7 @@ Two players can open two telnet windows, party up, and enter the dungeon togethe
 2. Leader: `party invite <name>`; the other player: `party join`
 3. Leader: `enter` or walk east to the gate and type `d`
 4. `e`, then `e` again to meet the goblin and open the 8×6 tactics board
-5. `move 2 1`, then `kill g` or `hit goblin`, or type `auto`
+5. Type `auto` to let the server fight. For manual play, a unit moves at most 2 tiles per turn, so close the distance over several turns (`move 2 1`, then `move 4 1`, then `move 6 1`) before `kill g` or `hit goblin`.
 6. After victory, `get all`
 7. `map` shows the ASCII minimap; a Unity client will later read the JSON snapshot
 
@@ -225,4 +276,4 @@ Forks and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## 繁體中文摘要
 
-VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。指令採經典 MUD風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。指令、別名、id、角色名稱（含登入）都不分大小寫。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。完整授權以根目錄 `LICENSE` 為準。
+VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。指令、別名、id、角色名稱（含登入）都不分大小寫。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。完整授權以根目錄 `LICENSE` 為準。
