@@ -75,6 +75,56 @@ public class TcpPlaythroughTests
         Assert.Contains("CaseHero", who);
     }
 
+    [Fact]
+    public async Task Alias_delete_and_map_alias_persist_over_tcp()
+    {
+        var dataDir = Path.Combine(Path.GetTempPath(), "mudrpg-alias-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataDir);
+        await using var host = new GameServerHost(0, 0, dataDir, seed: 13);
+        await host.StartAsync();
+
+        using (var first = new TelnetTestClient())
+        {
+            await first.ConnectAsync("127.0.0.1", host.TelnetPort);
+            await first.LoginAsync("AliasHero", "pass-a");
+            await first.SendAsync("alias m map");
+            await first.WaitForAsync("Alias m = map");
+            await first.SendAsync("map");
+            var town = await first.WaitForAsync("map only works in the dungeon");
+            Assert.Contains("Town has no dungeon minimap", town);
+            await first.SendAsync("enter");
+            await first.WaitForAsync("dark dungeon");
+            await first.SendAsync("m");
+            var dungeon = await first.WaitForAsync("[Minimap]");
+            Assert.Contains("[Minimap]", dungeon);
+            await first.SendAsync("quit");
+            await first.WaitForAsync("Goodbye");
+        }
+
+        using (var second = new TelnetTestClient())
+        {
+            await second.ConnectAsync("127.0.0.1", host.TelnetPort);
+            await second.LoginAsync("aliashero", "pass-a");
+            await second.SendAsync("alias");
+            var listed = await second.WaitForAsync("m = map");
+            Assert.Contains("m = map", listed);
+            await second.SendAsync("ALIAS -D M");
+            await second.WaitForAsync("Deleted alias M");
+            await second.SendAsync("quit");
+            await second.WaitForAsync("Goodbye");
+        }
+
+        using var third = new TelnetTestClient();
+        await third.ConnectAsync("127.0.0.1", host.TelnetPort);
+        await third.LoginAsync("AliasHero", "pass-a");
+        await third.SendAsync("alias");
+        var empty = await third.WaitForAsync("You have no aliases");
+        Assert.Contains("You have no aliases", empty);
+        await third.SendAsync("alias -d m");
+        var missing = await third.WaitForAsync("No alias named m");
+        Assert.Contains("No alias named m", missing);
+    }
+
     private sealed class TelnetTestClient : IDisposable
     {
         private TcpClient? _tcp;

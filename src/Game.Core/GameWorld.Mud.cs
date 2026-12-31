@@ -400,10 +400,7 @@ namespace Game.Core
 
         private void HandleAlias(CommandResult result, PlayerState player, string argument)
         {
-            if (player.Character.Aliases == null)
-            {
-                player.Character.Aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            }
+            player.Character.Aliases = CopyAliases(player.Character.Aliases);
 
             if (string.IsNullOrWhiteSpace(argument))
             {
@@ -421,6 +418,12 @@ namespace Game.Core
             string name;
             string command;
             SplitFirst(argument, out name, out command);
+            if (string.Equals(name, "-d", StringComparison.OrdinalIgnoreCase))
+            {
+                DeleteAlias(result, player, command);
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(command))
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.aliasSyntax"));
@@ -428,8 +431,46 @@ namespace Game.Core
                 return;
             }
 
+            string loopReason;
+            if (AliasWouldLoop(player.Character.Aliases, name, command, out loopReason))
+            {
+                if (loopReason == "self")
+                {
+                    result.Add(player.Name, Loc.F(Lang(player), "error.aliasSelf", name));
+                }
+                else
+                {
+                    result.Add(player.Name, Loc.F(Lang(player), "error.aliasLoop", name, loopReason));
+                }
+
+                result.Ok = false;
+                return;
+            }
+
             player.Character.Aliases[name] = command;
             result.Add(player.Name, Loc.F(Lang(player), "ok.aliasSet", name, command));
+        }
+
+        private void DeleteAlias(CommandResult result, PlayerState player, string argument)
+        {
+            string name;
+            string extra;
+            SplitFirst(argument, out name, out extra);
+            if (string.IsNullOrWhiteSpace(name) || !string.IsNullOrWhiteSpace(extra))
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.aliasDeleteSyntax"));
+                result.Ok = false;
+                return;
+            }
+
+            if (!player.Character.Aliases.Remove(name))
+            {
+                result.Add(player.Name, Loc.F(Lang(player), "error.aliasMissing", name));
+                result.Ok = false;
+                return;
+            }
+
+            result.Add(player.Name, Loc.F(Lang(player), "ok.aliasDeleted", name));
         }
 
         private void ShowHistory(CommandResult result, PlayerState player)

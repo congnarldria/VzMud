@@ -692,7 +692,7 @@ namespace Game.Core
             if (c.Hp > c.MaxHp) c.Hp = c.MaxHp;
             if (c.Level < 1) c.Level = 1;
             if (c.Inventory == null) c.Inventory = new List<Item>();
-            if (c.Aliases == null) c.Aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            c.Aliases = CopyAliases(c.Aliases);
             c.Lang = Loc.Normalize(c.Lang);
             foreach (var item in c.Inventory)
             {
@@ -764,10 +764,8 @@ namespace Game.Core
         private static string ExpandAlias(PlayerState player, string line)
         {
             var text = CommandParser.Normalize(line);
-            if (player.Character.Aliases == null)
-            {
-                player.Character.Aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            }
+            player.Character.Aliases = CopyAliases(player.Character.Aliases);
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             for (var depth = 0; depth < 8; depth++)
             {
@@ -790,10 +788,108 @@ namespace Game.Core
                     return text;
                 }
 
-                text = replacement.Replace("$*", rest).Trim();
+                var expanded = replacement.Replace("$*", rest).Trim();
+                var expandedVerb = FirstWord(expanded);
+                // A self-alias such as "map" -> "map" must stop and run the built-in command.
+                if (string.Equals(expandedVerb, verb, StringComparison.OrdinalIgnoreCase))
+                {
+                    return text;
+                }
+
+                // A saved cycle such as m -> map -> m stops on the current command.
+                // If that command is a built-in like map, the built-in still runs.
+                if (seen.Contains(verb) || seen.Contains(expandedVerb))
+                {
+                    return text;
+                }
+
+                seen.Add(verb);
+                text = expanded;
             }
 
             return text;
+        }
+
+        internal static Dictionary<string, string> CopyAliases(Dictionary<string, string>? source)
+        {
+            var copy = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (source == null)
+            {
+                return copy;
+            }
+
+            foreach (var pair in source)
+            {
+                if (string.IsNullOrWhiteSpace(pair.Key))
+                {
+                    continue;
+                }
+
+                copy[pair.Key.Trim()] = pair.Value ?? "";
+            }
+
+            return copy;
+        }
+
+        internal static string FirstWord(string text)
+        {
+            var normalized = CommandParser.Normalize(text ?? "");
+            if (normalized.Length == 0)
+            {
+                return "";
+            }
+
+            var space = normalized.IndexOf(' ');
+            return space < 0 ? normalized : normalized.Substring(0, space);
+        }
+
+        /// <summary>
+        /// Returns true when setting name to command would create a self-alias or a cycle.
+        /// reason is "self" or the alias chain that loops.
+        /// </summary>
+        internal static bool AliasWouldLoop(Dictionary<string, string> aliases, string name, string command, out string reason)
+        {
+            reason = "";
+            var first = FirstWord(command);
+            if (string.Equals(first, name, StringComparison.OrdinalIgnoreCase))
+            {
+                reason = "self";
+                return true;
+            }
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            seen.Add(name);
+            var chain = name;
+            var current = first;
+            for (var step = 0; step < 16; step++)
+            {
+                if (string.IsNullOrWhiteSpace(current))
+                {
+                    return false;
+                }
+
+                chain = chain + " -> " + current;
+                if (!seen.Add(current))
+                {
+                    reason = chain;
+                    return true;
+                }
+
+                string next;
+                if (string.Equals(current, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    next = command;
+                }
+                else if (!aliases.TryGetValue(current, out next) || string.IsNullOrWhiteSpace(next))
+                {
+                    return false;
+                }
+
+                current = FirstWord(next);
+            }
+
+            reason = chain;
+            return true;
         }
 
         private static void RememberHistory(PlayerState player, string line)
