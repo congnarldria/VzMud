@@ -35,6 +35,14 @@ namespace Game.Server
             pack.Help = ReadHelp();
             pack.Colors = ReadColors();
             pack.World = ReadWorld();
+            pack.Modifiers = ReadCatalog("modifiers.json", ModifierCatalog.CreateDefault);
+            pack.Enchantments = ReadCatalog("enchantments.json", EnchantmentCatalog.CreateDefault);
+            pack.Gems = ReadCatalog("gems.json", GemCatalog.CreateDefault);
+            pack.Quality = ReadCatalog("quality.json", QualityCatalog.CreateDefault);
+            pack.Upgrades = ReadCatalog("upgrades.json", UpgradeCatalog.CreateDefault);
+            pack.Skills = ReadCatalog("skills.json", SkillCatalog.CreateDefault);
+            pack.Classes = ReadCatalog("classes.json", ClassCatalog.CreateDefault);
+            pack.Affinities = ReadCatalog("affinities.json", AffinityCatalog.CreateDefault);
             return pack;
         }
 
@@ -85,6 +93,15 @@ namespace Game.Server
                 Write("world.json", pack.World ?? new WorldSettings());
             }
 
+            SeedCatalog("modifiers.json", pack.Modifiers ?? ModifierCatalog.CreateDefault());
+            SeedCatalog("enchantments.json", pack.Enchantments ?? EnchantmentCatalog.CreateDefault());
+            SeedCatalog("gems.json", pack.Gems ?? GemCatalog.CreateDefault());
+            SeedCatalog("quality.json", pack.Quality ?? QualityCatalog.CreateDefault());
+            SeedCatalog("upgrades.json", pack.Upgrades ?? UpgradeCatalog.CreateDefault());
+            SeedCatalog("skills.json", pack.Skills ?? SkillCatalog.CreateDefault());
+            SeedCatalog("classes.json", pack.Classes ?? ClassCatalog.CreateDefault());
+            SeedCatalog("affinities.json", pack.Affinities ?? AffinityCatalog.CreateDefault());
+
             if (!File.Exists(Path.Combine(Dir, "help.json")))
             {
                 Write("help.json", new HelpFile
@@ -114,6 +131,31 @@ namespace Game.Server
                 .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
                 .Select(f => Path.GetFileName(f) + ":" + File.GetLastWriteTimeUtc(f).Ticks + ":" + new FileInfo(f).Length);
             return string.Join("|", parts);
+        }
+
+        private T ReadCatalog<T>(string name, Func<T> fallback)
+        {
+            var path = Path.Combine(Dir, name);
+            if (!File.Exists(path))
+            {
+                return fallback();
+            }
+
+            var value = JsonSerializer.Deserialize<T>(File.ReadAllText(path, Utf8), JsonOptions);
+            if (value == null)
+            {
+                throw new InvalidOperationException(name + " is empty or invalid.");
+            }
+
+            return value;
+        }
+
+        private void SeedCatalog(string name, object value)
+        {
+            if (!File.Exists(Path.Combine(Dir, name)))
+            {
+                Write(name, value);
+            }
         }
 
         private T ReadList<T>(string name) where T : new()

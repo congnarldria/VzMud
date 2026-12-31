@@ -14,6 +14,8 @@ public class CommandParserTests
     [InlineData("help", ActionType.Help)]
     [InlineData("auto", ActionType.SetAuto)]
     [InlineData("l", ActionType.Look)]
+    [InlineData("examine", ActionType.Look)]
+    [InlineData("examine chest", ActionType.Look)]
     [InlineData("i", ActionType.Inventory)]
     [InlineData("sc", ActionType.Score)]
     [InlineData("hp", ActionType.Hp)]
@@ -83,6 +85,10 @@ public class CommandParserTests
         var color = CommandParser.Parse("color off");
         Assert.Equal(ActionType.Color, color.Type);
         Assert.Equal("off", color.Argument);
+
+        var examine = CommandParser.Parse("examine chest");
+        Assert.Equal(ActionType.Look, examine.Type);
+        Assert.Equal("chest", examine.Argument);
     }
 
     [Fact]

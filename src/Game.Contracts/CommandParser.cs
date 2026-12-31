@@ -14,6 +14,7 @@ namespace Game.Core
             new Dictionary<string, ActionType>(StringComparer.OrdinalIgnoreCase)
             {
                 ["look"] = ActionType.Look, ["l"] = ActionType.Look,
+                ["examine"] = ActionType.Look, ["ex"] = ActionType.Look,
                 ["help"] = ActionType.Help, ["?"] = ActionType.Help,
                 ["score"] = ActionType.Score, ["sc"] = ActionType.Score, ["status"] = ActionType.Status, ["st"] = ActionType.Status,
                 ["hp"] = ActionType.Hp,
@@ -28,6 +29,16 @@ namespace Game.Core
                 ["enter"] = ActionType.EnterDungeon, ["dungeon"] = ActionType.EnterDungeon,
                 ["leave"] = ActionType.LeaveDungeon, ["town"] = ActionType.LeaveDungeon,
                 ["open"] = ActionType.OpenChest,
+                ["unlock"] = ActionType.UnlockChest,
+                ["cast"] = ActionType.Cast,
+                ["socket"] = ActionType.Socket, ["insert"] = ActionType.Socket,
+                ["unsocket"] = ActionType.Unsocket,
+                ["read"] = ActionType.Read, ["enchant"] = ActionType.Read,
+                ["chance"] = ActionType.Chance,
+                ["rescue"] = ActionType.Rescue,
+                ["talk"] = ActionType.Talk,
+                ["class"] = ActionType.ClassAdmin,
+                ["button"] = ActionType.Button, ["buttons"] = ActionType.Button,
                 ["get"] = ActionType.Pickup, ["pickup"] = ActionType.Pickup, ["take"] = ActionType.Pickup,
                 ["drop"] = ActionType.Drop,
                 ["rest"] = ActionType.Rest,
@@ -128,7 +139,7 @@ namespace Game.Core
                 }
             }
 
-            if (v == "look" || v == "l")
+            if (v == "look" || v == "l" || v == "examine" || v == "ex")
             {
                 cmd.Type = ActionType.Look;
                 cmd.Argument = StripAt(rest);
@@ -321,6 +332,34 @@ namespace Game.Core
                 return cmd;
             }
 
+            if (v == "talk")
+            {
+                cmd.Type = ActionType.Talk;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "class")
+            {
+                cmd.Type = ActionType.ClassAdmin;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "button" || v == "buttons")
+            {
+                cmd.Type = ActionType.Button;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "join")
+            {
+                cmd.Type = ActionType.PartyJoin;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
             if (v == "here")
             {
                 cmd.Type = ActionType.Here;
@@ -351,6 +390,55 @@ namespace Game.Core
             if (v == "open")
             {
                 cmd.Type = ActionType.OpenChest;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "unlock")
+            {
+                cmd.Type = ActionType.UnlockChest;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "cast")
+            {
+                cmd.Type = ActionType.Cast;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "socket" || v == "insert")
+            {
+                cmd.Type = ActionType.Socket;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "unsocket")
+            {
+                cmd.Type = ActionType.Unsocket;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "read" || v == "enchant")
+            {
+                cmd.Type = ActionType.Read;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "chance")
+            {
+                cmd.Type = ActionType.Chance;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "rescue")
+            {
+                cmd.Type = ActionType.Rescue;
                 cmd.Argument = rest;
                 return cmd;
             }

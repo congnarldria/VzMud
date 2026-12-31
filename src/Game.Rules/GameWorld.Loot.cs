@@ -12,6 +12,21 @@ namespace Game.Core
             var now = _state.Clock.NowMs;
             DecayCorpsesUnlocked(now);
             RespawnDueUnlocked(now, result);
+            RefillChestsUnlocked(now, result);
+            foreach (var player in _state.Players.Values)
+            {
+                if (player.Online)
+                {
+                    var hp = player.Character.Hp;
+                    EffectRuntime.TickStatuses(player.Character.Statuses, now, ref hp, player.Character.MaxHp + player.Character.GearHpBonus);
+                    player.Character.Hp = hp;
+                    PulseSkills(result, player, "onHeartbeat");
+                    if (player.Character.Hp * 100 <= (player.Character.MaxHp + player.Character.GearHpBonus) * 35)
+                    {
+                        PulseSkills(result, player, "onLowHp");
+                    }
+                }
+            }
         }
 
         private void LeaveCorpsesUnlocked(DungeonTile tile, IList<MonsterSpawn> fallen)
@@ -134,6 +149,7 @@ namespace Game.Core
             }
 
             var spawn = _state.Content.Spawn(placement, depth);
+            RollSpawn(spawn);
             var existing = _state.LiveNpcs.FindIndex(n => string.Equals(n.PlacementId, placement.Id, StringComparison.OrdinalIgnoreCase));
             if (existing >= 0)
             {
@@ -192,6 +208,14 @@ namespace Game.Core
                 {
                     items.AddRange(corpse.Items);
                 }
+
+                foreach (var chest in ChestsHere(player))
+                {
+                    if (chest.Opened)
+                    {
+                        items.AddRange(chest.Items);
+                    }
+                }
             }
 
             return items;
@@ -208,6 +232,14 @@ namespace Game.Core
                 {
                     gold += corpse.Gold;
                 }
+
+                foreach (var chest in ChestsHere(player))
+                {
+                    if (chest.Opened)
+                    {
+                        gold += chest.Gold;
+                    }
+                }
             }
 
             return gold;
@@ -221,6 +253,14 @@ namespace Game.Core
                 foreach (var corpse in Map[player.Character.X, player.Character.Y].Corpses)
                 {
                     corpse.Gold = 0;
+                }
+
+                foreach (var chest in ChestsHere(player))
+                {
+                    if (chest.Opened)
+                    {
+                        chest.Gold = 0;
+                    }
                 }
             }
         }
@@ -243,6 +283,14 @@ namespace Game.Core
             foreach (var corpse in Map[player.Character.X, player.Character.Y].Corpses)
             {
                 if (corpse.Items.Remove(item))
+                {
+                    return true;
+                }
+            }
+
+            foreach (var chest in ChestsHere(player))
+            {
+                if (chest.Opened && chest.Items.Remove(item))
                 {
                     return true;
                 }
@@ -332,7 +380,23 @@ namespace Game.Core
                 }
             }
 
-            sb.Append("corpseDecaySeconds ").Append(_state.Content.CorpseDecaySeconds);
+            sb.Append("corpseDecaySeconds ").Append(_state.Content.CorpseDecaySeconds).AppendLine();
+            sb.Append("chestRespawnSeconds ").Append(_state.Content.ChestRespawnSeconds);
+            var chestWorld = _state.Content.World;
+            if (chestWorld != null)
+            {
+                sb.Append(" chest gold ").Append(chestWorld.ChestGoldMin).Append('-').Append(chestWorld.ChestGoldMax);
+                sb.Append(" @ ").Append(chestWorld.ChestGoldChance.ToString("0.##")).AppendLine();
+                if (chestWorld.ChestDrops != null)
+                {
+                    foreach (var drop in chestWorld.ChestDrops)
+                    {
+                        sb.Append("  ").Append(drop.ItemId).Append(" chance ").Append(drop.Chance.ToString("0.##"));
+                        sb.Append(" x").Append(drop.MinCount).Append('-').Append(drop.MaxCount).AppendLine();
+                    }
+                }
+            }
+
             result.Add(player.Name, sb.ToString().TrimEnd());
         }
     }

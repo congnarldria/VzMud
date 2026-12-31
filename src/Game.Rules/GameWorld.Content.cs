@@ -94,8 +94,10 @@ namespace Game.Core
             }
 
             _state.Content = pack;
+            EffectCatalog.Set(pack);
             Loc.SetOverrides(pack.Help);
             ColorMarkup.SetScheme(pack.Colors);
+            EnsureChestsUnlocked();
             RebuildPlacementsUnlocked();
             return null;
         }
@@ -123,6 +125,7 @@ namespace Game.Core
                 }
 
                 var spawn = _state.Content.Spawn(placement, depth);
+                RollSpawn(spawn);
                 _state.LiveNpcs.Add(spawn);
                 _state.LivePlacement[placement.Id] = placement;
 
@@ -356,6 +359,11 @@ namespace Game.Core
 
         private void HandleAsk(CommandResult result, PlayerState player, string text)
         {
+            if (TryAskTrainer(result, player, text))
+            {
+                return;
+            }
+
             if (!IsBotPlayer(player))
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.askDenied"));
@@ -588,6 +596,12 @@ namespace Game.Core
                 case TownRoom.Tavern: return "tavern";
                 case TownRoom.DungeonGate: return "gate";
                 case TownRoom.Arena: return "arena";
+                case TownRoom.Hall: return "hall";
+                case TownRoom.Tower: return "tower";
+                case TownRoom.Alley: return "alley";
+                case TownRoom.Temple: return "temple";
+                case TownRoom.Lodge: return "lodge";
+                case TownRoom.Stage: return "stage";
                 default: return "square";
             }
         }

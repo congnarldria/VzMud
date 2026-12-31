@@ -30,8 +30,10 @@ namespace Game.Core
             }
             else
             {
+                EffectCatalog.Set(_state.Content);
                 Loc.SetOverrides(_state.Content.Help);
                 ColorMarkup.SetScheme(_state.Content.Colors);
+                EnsureChestsUnlocked();
             }
         }
 
@@ -398,9 +400,10 @@ namespace Game.Core
             if (c.Area == AreaKind.Dungeon)
             {
                 var tile = Map[c.X, c.Y];
-                ctx.TileHasChest = tile.Kind == TileKind.Chest && !tile.ChestOpened;
+                ctx.TileHasChest = tile.HasUnopenedChest;
                 ctx.TileHasLoot = tile.GroundItems.Count > 0 || tile.GroundGold > 0 ||
-                    tile.Corpses.Any(c => c.Items.Count > 0 || c.Gold > 0);
+                    tile.Corpses.Any(c => c.Items.Count > 0 || c.Gold > 0) ||
+                    tile.Chests.Any(c => c.Opened && !c.IsEmpty);
                 ctx.TileHasMonsters = tile.HasMonsters;
                 foreach (var d in Map.Exits(c.X, c.Y))
                 {
@@ -485,6 +488,17 @@ namespace Game.Core
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(command.Argument) &&
+                (command.Type == ActionType.Attack || command.Type == ActionType.Look ||
+                 command.Type == ActionType.Talk || command.Type == ActionType.Pickup))
+            {
+                var token = command.Argument.Trim().Split(' ')[0];
+                if (token.Length > 0)
+                {
+                    player.LastTarget = token;
+                }
+            }
+
             switch (command.Type)
             {
                 case ActionType.Look:
@@ -541,7 +555,28 @@ namespace Game.Core
                     LeaveDungeon(result, player);
                     break;
                 case ActionType.OpenChest:
-                    OpenChest(result, player);
+                    OpenChest(result, player, command.Argument);
+                    break;
+                case ActionType.UnlockChest:
+                    UnlockChest(result, player, command.Argument);
+                    break;
+                case ActionType.Cast:
+                    CastSpell(result, player, command.Argument);
+                    break;
+                case ActionType.Socket:
+                    SocketGem(result, player, command.Argument);
+                    break;
+                case ActionType.Unsocket:
+                    UnsocketGem(result, player, command.Argument);
+                    break;
+                case ActionType.Read:
+                    ReadScroll(result, player, command.Argument);
+                    break;
+                case ActionType.Chance:
+                    ShowChance(result, player, command.Argument);
+                    break;
+                case ActionType.Rescue:
+                    RescueItem(result, player, command.Argument);
                     break;
                 case ActionType.Pickup:
                     Pickup(result, player, command.Argument);
@@ -584,7 +619,10 @@ namespace Game.Core
                     break;
                 case ActionType.PartyAccept:
                 case ActionType.PartyJoin:
-                    AcceptInvite(result, player);
+                    if (!TryJoinTrainer(result, player, command.Argument))
+                    {
+                        AcceptInvite(result, player);
+                    }
                     break;
                 case ActionType.PartyDecline:
                     DeclineInvite(result, player);
@@ -656,6 +694,15 @@ namespace Game.Core
                     break;
                 case ActionType.Ask:
                     HandleAsk(result, player, command.Argument);
+                    break;
+                case ActionType.Talk:
+                    TalkNpc(result, player, command.Argument);
+                    break;
+                case ActionType.ClassAdmin:
+                    HandleClassAdmin(result, player, command.Argument);
+                    break;
+                case ActionType.Button:
+                    HandleButton(result, player, command.Argument);
                     break;
                 case ActionType.SetAuto:
                     SetMode(result, player, string.Equals(command.Argument, "ai", StringComparison.OrdinalIgnoreCase) ||
@@ -742,19 +789,23 @@ namespace Game.Core
         {
             if (c.MaxHp < 1) c.MaxHp = 36;
             if (c.Hp < 1) c.Hp = 1;
-            if (c.Hp > c.MaxHp) c.Hp = c.MaxHp;
+            if (c.Hp > c.MaxHp + c.GearHpBonus) c.Hp = c.MaxHp + c.GearHpBonus;
+            if (c.Deaths < 0) c.Deaths = 0;
             if (c.Level < 1) c.Level = 1;
             if (c.Inventory == null) c.Inventory = new List<Item>();
+            if (c.Buttons == null) c.Buttons = new List<CustomButton>();
             c.Aliases = CopyAliases(c.Aliases);
             c.ExploredKeys = MapIds.MigrateKeys(c.ExploredKeys);
             c.Lang = Loc.Normalize(c.Lang);
+            CharacterStats.Ensure(c);
             foreach (var item in c.Inventory)
             {
-                LootGenerator.ClampToDepth(item);
+                EffectRuntime.RecomputeItem(item);
             }
 
-            if (c.Weapon != null) LootGenerator.ClampToDepth(c.Weapon);
-            if (c.Armor != null) LootGenerator.ClampToDepth(c.Armor);
+            if (c.Weapon != null) EffectRuntime.RecomputeItem(c.Weapon);
+            if (c.Armor != null) EffectRuntime.RecomputeItem(c.Armor);
+            c.GearHpBonus = EffectRuntime.GearHpBonus(c.Armor);
             if (!Enum.IsDefined(typeof(Direction), c.Facing))
             {
                 c.Facing = Direction.North;
@@ -814,8 +865,7 @@ namespace Game.Core
                     return;
                 }
 
-                if (c.TownRoom == TownRoom.Square || c.TownRoom == TownRoom.Tavern ||
-                    c.TownRoom == TownRoom.DungeonGate)
+                if (c.TownRoom != TownRoom.Arena)
                 {
                     c.Area = AreaKind.Town;
                     PlaceTownCoordinates(c);
@@ -948,9 +998,10 @@ namespace Game.Core
                 var dungeon = Map[x, y];
                 tile.Kind = KindName(dungeon);
                 tile.HasMonster = visible && dungeon.HasMonsters;
-                tile.HasChest = visible && dungeon.Kind == TileKind.Chest && !dungeon.ChestOpened;
+                tile.HasChest = visible && dungeon.HasUnopenedChest;
                 tile.HasLoot = visible && (dungeon.GroundItems.Count > 0 || dungeon.GroundGold > 0 ||
-                    dungeon.Corpses.Any(c => c.Items.Count > 0 || c.Gold > 0));
+                    dungeon.Corpses.Any(c => c.Items.Count > 0 || c.Gold > 0) ||
+                    dungeon.Chests.Any(c => c.Opened && !c.IsEmpty));
                 tile.Depth = dungeon.Depth;
                 if (visible && dungeon.HasMonsters)
                 {
@@ -1000,6 +1051,13 @@ namespace Game.Core
                 room = TownRoom.DungeonGate;
                 return true;
             }
+
+            if (x == 3 && y == 3) { room = TownRoom.Hall; return true; }
+            if (x == 5 && y == 4) { room = TownRoom.Tower; return true; }
+            if (x == 1 && y == 4) { room = TownRoom.Alley; return true; }
+            if (x == 3 && y == 1) { room = TownRoom.Temple; return true; }
+            if (x == 3 && y == 4) { room = TownRoom.Lodge; return true; }
+            if (x == 5 && y == 1) { room = TownRoom.Stage; return true; }
 
             room = TownRoom.Square;
             return false;
@@ -1104,7 +1162,7 @@ namespace Game.Core
                 case TileKind.Wall: return "wall";
                 case TileKind.Start: return "start";
                 case TileKind.Exit: return "exit";
-                case TileKind.Chest: return tile.ChestOpened ? "floor" : "chest";
+                case TileKind.Chest: return tile.HasUnopenedChest ? "chest" : "floor";
                 default: return "floor";
             }
         }

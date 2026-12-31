@@ -40,24 +40,43 @@ namespace Game.Core
 
         public static string Item(Item item, string lang, int index, int sameCount)
         {
-            var display = item.Describe(lang);
-            return ColorMarkup.Wrap("item", Format(display, ItemId(item), index, sameCount));
+            var english = EffectText.EnglishItemName(item);
+            string display;
+            if (Loc.IsChinese(lang))
+            {
+                display = EffectText.ChineseItemName(item) + " (" + english + ")";
+            }
+            else
+            {
+                display = english;
+            }
+
+            if (item.Kind == ItemKind.Weapon)
+            {
+                display += Loc.IsChinese(lang) ? "（武器 攻擊+" + item.AtkBonus + "）" : " (weapon ATK+" + item.AtkBonus + ")";
+            }
+            else if (item.Kind == ItemKind.Armor)
+            {
+                display += Loc.IsChinese(lang) ? "（防具 防禦+" + item.DefBonus + "）" : " (armor DEF+" + item.DefBonus + ")";
+            }
+            else if (item.Kind == ItemKind.Potion)
+            {
+                display += Loc.IsChinese(lang) ? "（回復 " + item.HealAmount + " HP）" : " (restores " + item.HealAmount + " HP)";
+            }
+
+            display += EffectText.SocketMark(item);
+            var label = Format(display, ItemId(item), index, sameCount) + EffectText.TagsForItem(item, lang);
+            return ColorMarkup.Wrap("item", label);
         }
 
         public static string Creature(MonsterSpawn spawn, string lang, int index, int sameCount)
         {
-            var display = string.IsNullOrWhiteSpace(spawn.Name) ? Loc.MonsterName(lang, spawn.TemplateId) : spawn.Name;
-            if (Loc.IsChinese(lang) && !string.IsNullOrWhiteSpace(spawn.TemplateId))
-            {
-                var localized = Loc.MonsterName(lang, spawn.TemplateId);
-                if (!string.IsNullOrWhiteSpace(localized) && localized != "monster." + spawn.TemplateId)
-                {
-                    display = localized;
-                }
-            }
-
+            var english = EffectText.EnglishCreatureName(spawn);
+            var display = Loc.IsChinese(lang)
+                ? EffectText.ChineseCreatureName(spawn) + " (" + english + ")"
+                : english;
             var kind = string.Equals(spawn.Kind, "npc", StringComparison.OrdinalIgnoreCase) ? "npc" : "monster";
-            return ColorMarkup.Wrap(kind, Format(display, CreatureId(spawn), index, sameCount));
+            return ColorMarkup.Wrap(kind, Format(display, CreatureId(spawn), index, sameCount) + EffectText.TagsForStatuses(spawn.Statuses, lang));
         }
 
         public static string Player(string name)
@@ -130,6 +149,71 @@ namespace Game.Core
                 }
 
                 parts.Add(Corpse(list[i], lang, index, same));
+            }
+
+            return string.Join(", ", parts);
+        }
+
+        public static string ChestId(Chest chest)
+        {
+            if (chest == null || string.IsNullOrWhiteSpace(chest.Id))
+            {
+                return "chest";
+            }
+
+            return chest.Id;
+        }
+
+        public static string ChestName(Chest chest, string lang)
+        {
+            if (chest == null)
+            {
+                return Loc.T(lang, "chest.name");
+            }
+
+            var english = EffectText.EnglishChestName(chest);
+            if (Loc.IsChinese(lang))
+            {
+                return EffectText.ChineseChestName(chest) + " (" + english + ")";
+            }
+
+            return english;
+        }
+
+        public static string Chest(Chest chest, string lang, int index, int sameCount)
+        {
+            var label = Format(ChestName(chest, lang), ChestId(chest), index, sameCount);
+            if (chest != null && chest.Opened)
+            {
+                var state = chest.IsEmpty ? Loc.T(lang, "look.chestEmpty") : Loc.T(lang, "look.chestOpen");
+                label = label + " " + ColorMarkup.Wrap("dim", "(" + state + ")");
+                return ColorMarkup.Wrap("dim", ColorMarkup.Wrap("container", label));
+            }
+
+            return ColorMarkup.Wrap("container", label);
+        }
+
+        public static string JoinChests(IList<Chest> list, string lang)
+        {
+            var parts = new List<string>();
+            for (var i = 0; i < list.Count; i++)
+            {
+                var id = ChestId(list[i]);
+                var same = 0;
+                var index = 0;
+                for (var j = 0; j < list.Count; j++)
+                {
+                    if (string.Equals(ChestId(list[j]), id, StringComparison.OrdinalIgnoreCase))
+                    {
+                        same++;
+                        if (j <= i)
+                        {
+                            index++;
+                        }
+                    }
+                }
+
+                parts.Add(Chest(list[i], lang, index, same));
             }
 
             return string.Join(", ", parts);

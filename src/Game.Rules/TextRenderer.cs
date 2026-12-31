@@ -38,9 +38,12 @@ namespace Game.Core
         public static string Status(Character c, ControlMode mode, string lang)
         {
             var sb = new StringBuilder();
+            CharacterStats.Ensure(c);
             sb.AppendLine(Loc.F(lang, "status.line1", c.Name, c.Level, c.Exp, c.ExpToNext()));
-            sb.AppendLine(Loc.F(lang, "status.line2", c.Hp, c.MaxHp, c.TotalAtk, c.TotalDef, c.Spd));
+            sb.AppendLine(CharacterStats.FormatScore(c, lang));
+            sb.AppendLine(Loc.F(lang, "status.line2", c.Hp, c.MaxHp + c.GearHpBonus, c.TotalAtk, c.TotalDef, c.Spd));
             sb.AppendLine(Loc.F(lang, "status.line3", c.MoveRange, c.AttackRange, c.Gold));
+            sb.AppendLine(Loc.F(lang, "status.mana", c.Mana, c.MaxMana));
             sb.AppendLine(Loc.F(lang, "status.weapon", c.Weapon != null ? ColorMarkup.Strip(EntityLabel.Item(c.Weapon, lang, 1, 1)) : Loc.T(lang, "status.none")));
             sb.AppendLine(Loc.F(lang, "status.armor", c.Armor != null ? ColorMarkup.Strip(EntityLabel.Item(c.Armor, lang, 1, 1)) : Loc.T(lang, "status.none")));
             sb.Append(Loc.F(lang, "status.mode", ModeName(mode, lang)));
@@ -179,7 +182,7 @@ namespace Game.Core
                     return '!';
                 }
 
-                if (tile.Kind == TileKind.Chest && !tile.ChestOpened)
+                if (tile.HasUnopenedChest)
                 {
                     return 'C';
                 }

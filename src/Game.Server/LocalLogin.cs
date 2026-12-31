@@ -44,9 +44,15 @@ namespace Game.Server
             return false;
         }
 
-        public static bool CanSkipPassword(IPAddress? remote, string? name, IEnumerable<string> trusted)
+        /// <summary>
+        /// Passwordless login is allowed only for a raw telnet socket whose remote
+        /// address is loopback. JSON, HTTP, and WebSocket never skip the password,
+        /// even when the socket looks like 127.0.0.1, because a reverse proxy on
+        /// the same machine would make every visitor look local.
+        /// </summary>
+        public static bool CanSkipPassword(IPAddress? remote, string? name, IEnumerable<string> trusted, bool trustLoopback, bool rawTelnet)
         {
-            return IsLoopback(remote) && IsTrustedName(name, trusted);
+            return trustLoopback && rawTelnet && IsLoopback(remote) && IsTrustedName(name, trusted);
         }
     }
 }

@@ -120,6 +120,7 @@ namespace Game.Core
                         case 'C':
                             tile.Kind = TileKind.Chest;
                             tile.Description = Loc.T("en", "tile.chest");
+                            tile.Chests.Add(new Chest { Id = "chest" });
                             break;
                         case 'G':
                         case 'L':

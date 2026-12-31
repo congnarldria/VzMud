@@ -50,7 +50,21 @@ namespace Game.Core
                 return false;
             }
 
-            return id.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+            if (id.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            var words = id.Split(new[] { ' ', '-', '+' }, StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 0; i < words.Length; i++)
+            {
+                if (words[i].StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public static bool MatchesAny(IEnumerable<string> ids, string prefix)
@@ -146,6 +160,34 @@ namespace Game.Core
                 yield return item.Name;
             }
 
+            foreach (var word in EffectText.VisibleWords(item.Modifiers))
+            {
+                yield return word;
+            }
+
+            foreach (var word in EffectText.EnchantmentWords(item.Enchantments))
+            {
+                yield return word;
+            }
+
+            var grade = EffectCatalog.Quality.Find(item.QualityId);
+            if (grade != null)
+            {
+                yield return grade.En;
+                yield return grade.Id;
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.ScrollKind))
+            {
+                yield return "scroll";
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.GemId))
+            {
+                yield return item.GemId;
+                yield return "gem";
+            }
+
             if (item.Kind == ItemKind.Potion)
             {
                 yield return "potion";
@@ -161,6 +203,21 @@ namespace Game.Core
             else if (item.Kind == ItemKind.Misc)
             {
                 yield return "misc";
+            }
+        }
+
+        public static IEnumerable<string> ChestIds(Chest chest)
+        {
+            if (chest == null)
+            {
+                yield break;
+            }
+
+            yield return string.IsNullOrWhiteSpace(chest.Id) ? "chest" : chest.Id;
+            yield return "chest";
+            foreach (var word in EffectText.VisibleWords(chest.Modifiers))
+            {
+                yield return word;
             }
         }
 
@@ -191,9 +248,25 @@ namespace Game.Core
                 yield return monster.TemplateId;
             }
 
+            foreach (var word in EffectText.VisibleWords(monster.Modifiers))
+            {
+                yield return word;
+            }
+
             if (IsEnglishId(monster.Name))
             {
                 yield return monster.Name;
+            }
+
+            if (monster.Aliases != null)
+            {
+                foreach (var alias in monster.Aliases)
+                {
+                    if (IsEnglishId(alias))
+                    {
+                        yield return alias;
+                    }
+                }
             }
 
             foreach (var alias in Loc.MonsterAliases(monster.TemplateId))

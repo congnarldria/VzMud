@@ -10,7 +10,7 @@ namespace Game.Server
     /// 同時聽 telnet 文字埠與 JSON Lines 結構化埠。
     /// 遊戲邏輯只存在 GameWorld；此處負責連線、登入、存檔與廣播。
     /// </summary>
-    public sealed class GameServerHost : IAsyncDisposable
+    public sealed partial class GameServerHost : IAsyncDisposable
     {
         private IGameWorld _world;
         private readonly WorldState _state;
@@ -20,6 +20,15 @@ namespace Game.Server
         private readonly AccountStore _store;
         private readonly TcpListener _telnet;
         private readonly TcpListener _json;
+        private readonly int _webPort;
+        private WebApplication? _webApp;
+        private int _webBoundPort;
+        private readonly LoginGuard _loginGuard;
+        private readonly ConnectionGate _connections;
+        private readonly bool _trustLoopback;
+        private readonly int _idleTimeoutSec;
+        private readonly int _maxMessageBytes;
+        private readonly int _maxTelnetLine;
         private readonly CancellationTokenSource _cts = new CancellationTokenSource();
         private readonly List<ConnectedClient> _clients = new List<ConnectedClient>();
         private readonly object _clientSync = new object();
@@ -42,8 +51,21 @@ namespace Game.Server
             _rules = new RulesLoader();
             _world = _rules.Load(_state);
             _store = new AccountStore(dataDir);
-            _telnet = new TcpListener(IPAddress.Any, telnetPort);
-            _json = new TcpListener(IPAddress.Any, jsonPort);
+            var telnetBind = BindAddress.Parse(launch?.TelnetBind);
+            var jsonBind = BindAddress.Parse(launch?.JsonBind);
+            _telnet = new TcpListener(telnetBind, telnetPort);
+            _json = new TcpListener(jsonBind, jsonPort);
+            _webPort = launch != null ? launch.WebPort : 0;
+            _trustLoopback = launch == null || launch.TrustLoopback;
+            _idleTimeoutSec = launch != null && launch.IdleTimeoutSec > 0 ? launch.IdleTimeoutSec : 900;
+            _maxMessageBytes = launch != null && launch.MaxMessageBytes > 0 ? launch.MaxMessageBytes : 65536;
+            _maxTelnetLine = 1024;
+            _store.MinPasswordLength = launch != null && launch.MinPasswordLength > 0 ? launch.MinPasswordLength : 8;
+            _store.WebTokenDays = launch != null && launch.WebTokenDays > 0 ? launch.WebTokenDays : 30;
+            var maxFail = launch != null && launch.LoginMaxFailures > 0 ? launch.LoginMaxFailures : 5;
+            var lockSec = launch != null && launch.LoginLockSeconds > 0 ? launch.LoginLockSeconds : 30;
+            _loginGuard = new LoginGuard(maxFail, TimeSpan.FromSeconds(lockSec), TimeSpan.FromMinutes(15));
+            _connections = new ConnectionGate(launch != null && launch.MaxConnectionsPerIp > 0 ? launch.MaxConnectionsPerIp : 8);
 
             var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
             var key = Environment.GetEnvironmentVariable("MUD_AI_API_KEY");
@@ -86,19 +108,29 @@ namespace Game.Server
 
         public int TelnetPort => ((IPEndPoint)_telnet.LocalEndpoint).Port;
         public int JsonPort => ((IPEndPoint)_json.LocalEndpoint).Port;
+        public int WebPort => _webBoundPort;
+        public bool WebHttps => _launch != null && !string.IsNullOrWhiteSpace(_launch.WebCertPath);
         public IGameWorld World => _world;
         public WorldState State => _state;
         public int RulesLoadCount => _rules.LoadCount;
 
-        public Task StartAsync()
+        public async Task StartAsync()
         {
             _telnet.Start();
             _json.Start();
             _ = AcceptLoopAsync(_telnet, false, _cts.Token);
             _ = AcceptLoopAsync(_json, true, _cts.Token);
+            if (_webPort > 0)
+            {
+                await StartWebAsync();
+            }
+
             _ = AutoLoopAsync(_cts.Token);
             Console.WriteLine(Loc.F("en", "server.ports", TelnetPort, JsonPort));
-            return Task.CompletedTask;
+            if (_webBoundPort > 0)
+            {
+                Console.WriteLine(Loc.F("en", "server.web", WebPort));
+            }
         }
 
         public async Task StopAsync()
@@ -111,6 +143,12 @@ namespace Game.Server
             _bridge?.Dispose();
             _telnet.Stop();
             _json.Stop();
+            if (_webApp != null)
+            {
+                _webApp.StopAsync().GetAwaiter().GetResult();
+                _webApp.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                _webApp = null;
+            }
             await Task.CompletedTask;
         }
 
@@ -187,6 +225,13 @@ namespace Game.Server
                 }
 
                 var remote = (tcp.Client.RemoteEndPoint as IPEndPoint)?.Address;
+                if (!_connections.TryEnter(remote))
+                {
+                    Console.WriteLine("Connection refused: too many connections from " + (remote?.ToString() ?? "unknown") + ".");
+                    tcp.Close();
+                    continue;
+                }
+
                 _ = Task.Run(() => json ? HandleJsonAsync(tcp, remote, ct) : HandleTelnetAsync(tcp, remote, ct), ct);
             }
         }
@@ -198,21 +243,21 @@ namespace Game.Server
                 tcp.NoDelay = true;
                 var stream = tcp.GetStream();
                 var telnet = new TelnetProtocol(stream);
-                var client = new ConnectedClient { Telnet = telnet };
+                var client = new ConnectedClient { Telnet = telnet, Tcp = tcp, Remote = remote };
                 AddClient(client);
                 try
                 {
                     await telnet.HandshakeAsync(ct);
-                    await telnet.WriteAsync(Loc.T("en", "login.banner"), ct);
+                    await telnet.WriteAsync(Loc.F("en", "login.banner", _store.MinPasswordLength), ct);
                     var name = await PromptAsync(telnet, Loc.T("en", "login.name"), true, ct);
                     if (name == null) return;
                     name = name.Trim();
-                    if (name.Length == 0 && LocalLogin.IsLoopback(remote) && _localTrusted.Count == 1)
+                    if (name.Length == 0 && _trustLoopback && LocalLogin.IsLoopback(remote) && _localTrusted.Count == 1)
                     {
                         name = _localTrusted.First();
                     }
 
-                    var trustedLocal = LocalLogin.CanSkipPassword(remote, name, _localTrusted);
+                    var trustedLocal = LocalLogin.CanSkipPassword(remote, name, _localTrusted, _trustLoopback, true);
                     var password = "";
                     if (!trustedLocal)
                     {
@@ -232,8 +277,14 @@ namespace Game.Server
                     while (!ct.IsCancellationRequested)
                     {
                         await telnet.WriteAsync("> ", ct);
-                        var line = await telnet.ReadLineAsync(true, ct);
+                        var line = await ReadIdleAsync(() => telnet.ReadLineAsync(true, ct), ct);
                         if (line == null) break;
+                        if (line.Length > _maxTelnetLine)
+                        {
+                            await telnet.WriteAsync(Loc.T("en", "error.tooLong") + "\r\n", ct);
+                            break;
+                        }
+
                         var quit = await ExecuteAndDeliverAsync(client, line, ct);
                         if (quit) break;
                     }
@@ -246,6 +297,7 @@ namespace Game.Server
                 }
                 finally
                 {
+                    _connections.Leave(remote);
                     await DisconnectAsync(client);
                 }
             }
@@ -259,15 +311,21 @@ namespace Game.Server
                 var stream = tcp.GetStream();
                 using var reader = new StreamReader(stream, Encoding.UTF8, false, 1024, true);
                 using var writer = new StreamWriter(stream, new UTF8Encoding(false), 1024, true) { AutoFlush = true, NewLine = "\n" };
-                var client = new ConnectedClient { JsonWriter = writer };
+                var client = new ConnectedClient { JsonWriter = writer, Tcp = tcp, Remote = remote };
                 AddClient(client);
                 try
                 {
                     await writer.WriteLineAsync("{\"type\":\"hello\",\"protocol\":1,\"encoding\":\"utf-8\"}");
                     while (!ct.IsCancellationRequested)
                     {
-                        var line = await reader.ReadLineAsync(ct);
+                        var line = await ReadIdleAsync(() => reader.ReadLineAsync(ct).AsTask(), ct);
                         if (line == null) break;
+                        if (Encoding.UTF8.GetByteCount(line) > _maxMessageBytes)
+                        {
+                            await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"message too large\"}");
+                            break;
+                        }
+
                         JsonDocument doc;
                         try
                         {
@@ -294,8 +352,7 @@ namespace Game.Server
                                 var password = doc.RootElement.TryGetProperty("password", out var passwordEl)
                                     ? passwordEl.GetString() ?? ""
                                     : "";
-                                var trustedLocal = LocalLogin.CanSkipPassword(remote, name, _localTrusted);
-                                if (!await LoginAsync(client, name, password, trustedLocal, remote, ct))
+                                if (!await LoginAsync(client, name, password, false, remote, ct))
                                 {
                                     await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"" + Loc.T("en", "json.loginFailed") + "\"}");
                                     return;
@@ -326,6 +383,7 @@ namespace Game.Server
                 }
                 finally
                 {
+                    _connections.Leave(remote);
                     await DisconnectAsync(client);
                 }
             }
@@ -333,6 +391,13 @@ namespace Game.Server
 
         private async Task<bool> LoginAsync(ConnectedClient client, string name, string password, bool trustedLocal, IPAddress? remote, CancellationToken ct)
         {
+            if (!trustedLocal && _loginGuard.IsBlocked(remote, name, out var wait))
+            {
+                Console.WriteLine("Login blocked for " + (remote?.ToString() ?? "unknown") + " / " + name + ", retry in " + (int)Math.Ceiling(wait.TotalSeconds) + "s.");
+                await SendToAsync(client, Loc.T("en", "login.locked"), ct);
+                return false;
+            }
+
             Character character;
             string message;
             var ok = trustedLocal
@@ -340,8 +405,18 @@ namespace Game.Server
                 : _store.TryLoginOrRegister(name, password, out character, out message);
             if (!ok)
             {
+                if (!trustedLocal)
+                {
+                    _loginGuard.Fail(remote, name);
+                }
+
                 await SendToAsync(client, message, ct);
                 return false;
+            }
+
+            if (!trustedLocal)
+            {
+                _loginGuard.Success(remote, name);
             }
 
             if (trustedLocal)
@@ -373,6 +448,12 @@ namespace Game.Server
             if (client.PlayerName == null)
             {
                 return true;
+            }
+
+            if (TryHandlePassword(client, line, out var passwordResult))
+            {
+                await DeliverAsync(passwordResult, ct);
+                return false;
             }
 
             CommandResult result;
@@ -538,18 +619,50 @@ namespace Game.Server
                 var payload = JsonSerializer.Serialize(new { type = "log", text = ColorMarkup.Strip(text) }, _jsonOptions);
                 await client.JsonWriter.WriteLineAsync(payload);
             }
+            else if (client.Web != null)
+            {
+                var colored = text;
+                if (client.PlayerName != null)
+                {
+                    var player = _world.GetPlayer(client.PlayerName);
+                    var enabled = player == null || player.Character.ColorEnabled;
+                    colored = ColorMarkup.ToAnsi(text, enabled);
+                }
+                else
+                {
+                    colored = ColorMarkup.ToAnsi(text, true);
+                }
+
+                var payload = JsonSerializer.Serialize(new { type = "text", text = colored }, _jsonOptions);
+                await client.Web.SendAsync(payload, ct);
+            }
         }
 
         private async Task SendStateAsync(ConnectedClient client, CancellationToken ct)
         {
-            if (client.PlayerName == null || client.JsonWriter == null)
+            if (client.PlayerName == null)
             {
                 return;
             }
 
-            var snap = _world.BuildSnapshot(client.PlayerName);
-            var payload = JsonSerializer.Serialize(new { type = "state", state = snap }, _jsonOptions);
-            await client.JsonWriter.WriteLineAsync(payload);
+            MinimapSnapshot snap;
+            PlayContext play;
+            lock (_worldSync)
+            {
+                snap = _world.BuildSnapshot(client.PlayerName);
+                play = _world.BuildPlayContext(client.PlayerName);
+            }
+
+            if (client.JsonWriter != null)
+            {
+                var payload = JsonSerializer.Serialize(new { type = "state", state = snap, play }, _jsonOptions);
+                await client.JsonWriter.WriteLineAsync(payload);
+            }
+            else if (client.Web != null)
+            {
+                var payload = JsonSerializer.Serialize(new { type = "state", state = snap, play }, _jsonOptions);
+                await client.Web.SendAsync(payload, ct);
+            }
         }
 
         private async Task BroadcastStatesAsync(CancellationToken ct)
@@ -557,7 +670,7 @@ namespace Game.Server
             List<ConnectedClient> jsonClients;
             lock (_clientSync)
             {
-                jsonClients = _clients.Where(c => c.JsonWriter != null && c.PlayerName != null).ToList();
+                jsonClients = _clients.Where(c => (c.JsonWriter != null || c.Web != null) && c.PlayerName != null).ToList();
             }
 
             foreach (var c in jsonClients)
@@ -687,6 +800,9 @@ namespace Game.Server
             public string? PlayerName { get; set; }
             public TelnetProtocol? Telnet { get; set; }
             public StreamWriter? JsonWriter { get; set; }
+            public WebSocketLink? Web { get; set; }
+            public TcpClient? Tcp { get; set; }
+            public IPAddress? Remote { get; set; }
         }
     }
 }

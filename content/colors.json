@@ -3,6 +3,8 @@
     "monster": "31",
     "npc": "33",
     "item": "32",
+    "container": "32",
+    "dim": "2",
     "player": "97",
     "exit": "34",
     "title": "1",

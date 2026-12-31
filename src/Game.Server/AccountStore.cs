@@ -8,7 +8,16 @@ namespace Game.Server
         public string Name { get; set; } = "";
         public string Salt { get; set; } = "";
         public string PasswordHash { get; set; } = "";
+        /// <summary>SHA-256 of the remember-me token. The raw token is never stored.</summary>
+        public string WebTokenHash { get; set; } = "";
+        public List<WebTokenRecord> WebTokens { get; set; } = new List<WebTokenRecord>();
         public Character Character { get; set; } = new Character();
+    }
+
+    public sealed class WebTokenRecord
+    {
+        public string Hash { get; set; } = "";
+        public long ExpiresUnix { get; set; }
     }
 
     /// <summary>以 JSON 檔保存帳號與角色，重新連線後進度仍在。</summary>
@@ -16,6 +25,8 @@ namespace Game.Server
     {
         private readonly string _dir;
         private readonly object _sync = new object();
+        public int MinPasswordLength { get; set; } = 8;
+        public int WebTokenDays { get; set; } = 30;
         private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
         {
             WriteIndented = true,
@@ -38,9 +49,9 @@ namespace Game.Server
                 return false;
             }
 
-            if (string.IsNullOrEmpty(password) || password.Length < 4)
+            if (string.IsNullOrEmpty(password))
             {
-                message = Loc.T("en", "login.badPassword");
+                message = Loc.F("en", "login.badPassword", MinPasswordLength);
                 return false;
             }
 
@@ -49,6 +60,12 @@ namespace Game.Server
                 var path = FindAccountPath(name);
                 if (path == null)
                 {
+                    if (password.Length < MinPasswordLength)
+                    {
+                        message = Loc.F("en", "login.badPassword", MinPasswordLength);
+                        return false;
+                    }
+
                     PasswordHasher.Hash(password, out var salt, out var hash);
                     var created = Character.CreateNew(name.Trim());
                     path = PathFor(name);
@@ -133,6 +150,164 @@ namespace Game.Server
                 message = Loc.T(character.Lang, "login.ok");
                 return true;
             }
+        }
+
+        public bool SetPassword(string name, string password, out string message)
+        {
+            message = "";
+            if (string.IsNullOrEmpty(password) || password.Length < MinPasswordLength)
+            {
+                message = Loc.F("en", "login.badPassword", MinPasswordLength);
+                return false;
+            }
+
+            lock (_sync)
+            {
+                var path = FindAccountPath(name);
+                var record = path == null ? null : Read(path);
+                if (record == null)
+                {
+                    message = Loc.T("en", "login.wrongPassword");
+                    return false;
+                }
+
+                PasswordHasher.Hash(password, out var salt, out var hash);
+                record.Salt = salt;
+                record.PasswordHash = hash;
+                record.WebTokenHash = "";
+                record.WebTokens = new List<WebTokenRecord>();
+                Write(path!, record);
+                message = Loc.T(record.Character?.Lang ?? "en", "ok.password");
+                return true;
+            }
+        }
+
+        public string IssueWebToken(string name)
+        {
+            var token = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+            lock (_sync)
+            {
+                var path = FindAccountPath(name);
+                var record = path == null ? null : Read(path);
+                if (record == null || path == null)
+                {
+                    return "";
+                }
+
+                if (record.WebTokens == null)
+                {
+                    record.WebTokens = new List<WebTokenRecord>();
+                }
+
+                PruneTokens(record);
+                record.WebTokens.Add(new WebTokenRecord
+                {
+                    Hash = HashToken(token),
+                    ExpiresUnix = DateTimeOffset.UtcNow.AddDays(Math.Max(1, WebTokenDays)).ToUnixTimeSeconds()
+                });
+                if (record.WebTokens.Count > 8)
+                {
+                    record.WebTokens.RemoveRange(0, record.WebTokens.Count - 8);
+                }
+
+                record.WebTokenHash = "";
+                Write(path, record);
+            }
+
+            return token;
+        }
+
+        public bool TryLoginByToken(string token, out Character character, out string message)
+        {
+            character = new Character();
+            message = Loc.T("en", "login.wrongPassword");
+            if (string.IsNullOrWhiteSpace(token) || token.Length < 16)
+            {
+                return false;
+            }
+
+            var hash = HashToken(token.Trim());
+            lock (_sync)
+            {
+                if (!Directory.Exists(_dir))
+                {
+                    return false;
+                }
+
+                foreach (var file in Directory.GetFiles(_dir, "*.json"))
+                {
+                    var record = Read(file);
+                    if (record == null || !TokenMatches(record, hash))
+                    {
+                        continue;
+                    }
+
+                    character = record.Character ?? Character.CreateNew(record.Name);
+                    character.Name = record.Name;
+                    if (string.IsNullOrWhiteSpace(character.Lang))
+                    {
+                        character.Lang = "en";
+                    }
+
+                    message = Loc.T(character.Lang, "login.ok");
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public void RevokeWebTokens(string name)
+        {
+            lock (_sync)
+            {
+                var path = FindAccountPath(name);
+                var record = path == null ? null : Read(path);
+                if (record == null || path == null)
+                {
+                    return;
+                }
+
+                record.WebTokenHash = "";
+                record.WebTokens = new List<WebTokenRecord>();
+                Write(path, record);
+            }
+        }
+
+        private static bool TokenMatches(AccountRecord record, string hash)
+        {
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (record.WebTokens != null)
+            {
+                foreach (var token in record.WebTokens)
+                {
+                    if (token != null && token.ExpiresUnix > now && FixedEqual(token.Hash, hash))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static void PruneTokens(AccountRecord record)
+        {
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            record.WebTokens.RemoveAll(t => t == null || t.ExpiresUnix <= now || string.IsNullOrWhiteSpace(t.Hash));
+        }
+
+        private static string HashToken(string token)
+        {
+            var bytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token));
+            return Convert.ToHexString(bytes);
+        }
+
+        private static bool FixedEqual(string left, string right)
+        {
+            var a = System.Text.Encoding.UTF8.GetBytes(left ?? "");
+            var b = System.Text.Encoding.UTF8.GetBytes(right ?? "");
+            return a.Length == b.Length && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(a, b);
         }
 
         public void SaveCharacter(Character character)

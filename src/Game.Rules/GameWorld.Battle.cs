@@ -251,7 +251,7 @@ namespace Game.Core
                 Side = side,
                 OwnerPlayerName = c.Name,
                 Hp = Math.Max(1, c.Hp),
-                MaxHp = c.MaxHp,
+                MaxHp = c.MaxHp + c.GearHpBonus,
                 Atk = c.TotalAtk,
                 Def = c.TotalDef,
                 Spd = c.Spd,
@@ -260,6 +260,13 @@ namespace Game.Core
                 NextAttackMs = _state.Clock.NowMs + CombatIntervalMs,
                 IsMonster = false
             });
+            var joined = battle.FindUnit(c.Name);
+            if (joined != null)
+            {
+                BattleEngine.CopyCharacterLoadout(joined, c);
+                joined.Atk = EffectRuntime.EffectiveAtk(joined, c);
+                joined.Def = EffectRuntime.EffectiveDef(joined, c);
+            }
             player.BattleId = battle.Id;
             if (side == BattleSide.Party && !battle.PartyNames.Contains(c.Name))
             {
@@ -427,6 +434,22 @@ namespace Game.Core
                     continue;
                 }
 
+                foreach (var ticking in battle.Units)
+                {
+                    var hp = ticking.Hp;
+                    EffectRuntime.TickStatuses(ticking.Statuses, now, ref hp, ticking.MaxHp);
+                    ticking.Hp = hp;
+                    if (ticking.OwnerPlayerName != null)
+                    {
+                        var owner = Find(ticking.OwnerPlayerName);
+                        if (owner != null)
+                        {
+                            owner.Character.Hp = Math.Max(1, ticking.Hp);
+                            owner.Character.Statuses = ticking.Statuses;
+                        }
+                    }
+                }
+
                 foreach (var unit in battle.Units.Where(u => u.Alive).ToList())
                 {
                     if (now < unit.NextAttackMs)
@@ -442,7 +465,7 @@ namespace Game.Core
                     }
 
                     BroadcastAttack(result, battle, unit, target);
-                    unit.NextAttackMs = now + CombatIntervalMs;
+                    unit.NextAttackMs = now + EffectRuntime.AttackIntervalMs(unit, CombatIntervalMs);
                     SyncCombatHp(battle);
                     BattleEngine.CheckEnd(battle);
                     if (battle.Phase == BattlePhase.Ended)
@@ -467,13 +490,71 @@ namespace Game.Core
 
         private void BroadcastAttack(CommandResult result, BattleState battle, BattleUnit attacker, BattleUnit defender)
         {
-            var dmg = Math.Max(1, attacker.Atk - defender.Def);
+            var attackerPlayer = attacker.OwnerPlayerName != null ? Find(attacker.OwnerPlayerName) : null;
+            var defenderPlayer = defender.OwnerPlayerName != null ? Find(defender.OwnerPlayerName) : null;
+            attacker.Atk = EffectRuntime.EffectiveAtk(attacker, attackerPlayer != null ? attackerPlayer.Character : null);
+            defender.Def = EffectRuntime.EffectiveDef(defender, defenderPlayer != null ? defenderPlayer.Character : null);
+
+            var dodgeCtx = SkillContextFor(defender, defenderPlayer, attacker);
+            if (SkillEngine.RunTrigger(defender.Skills, "onHurt", dodgeCtx) > 0 && dodgeCtx.Dodged)
+            {
+                ApplySkillContext(defender, defenderPlayer, dodgeCtx);
+            attacker.Hp = Math.Max(0, dodgeCtx.TargetHp);
+                foreach (var name in CombatViewers(battle))
+                {
+                    var viewer = Find(name);
+                    result.Add(name, Loc.F(viewer != null ? Lang(viewer) : "en", "battle.dodge", BattleEngine.Display(defender, viewer != null ? Lang(viewer) : "en")));
+                }
+
+                return;
+            }
+
+            var before = defender.Hp;
             BattleEngine.ResolveAttack(battle, attacker, defender, "en");
+            var dmg = Math.Max(0, before - defender.Hp);
+            var extra = EffectRuntime.ApplyOnHit(attacker, defender, attackerPlayer != null ? attackerPlayer.Character : null, ref dmg);
+            var critBonus = 0;
+            if (attackerPlayer != null && attackerPlayer.Character.Weapon != null)
+            {
+                critBonus = (int)Math.Round(AffinityCatalogLive.Current.Resolve(attackerPlayer.Character, attackerPlayer.Character.Weapon).CritBonus);
+            }
+
+            var crit = _state.Rng.Next(100) < 8 + (attackerPlayer != null ? attackerPlayer.Character.Luk / 4 : 0) + critBonus;
+            if (crit && defender.Alive)
+            {
+                var bonus = Math.Max(1, dmg / 2);
+                defender.Hp = Math.Max(0, defender.Hp - bonus);
+                dmg += bonus;
+            }
+
+            PulseCombatSkills(result, attacker, attackerPlayer, defender, "onHit");
+            PulseCombatSkills(result, defender, defenderPlayer, attacker, "onHurt");
+            if (crit)
+            {
+                PulseCombatSkills(result, attacker, attackerPlayer, defender, "onCrit");
+            }
+
+            if (!defender.Alive)
+            {
+                PulseCombatSkills(result, attacker, attackerPlayer, defender, "onKill");
+            }
+
+            BattleEngine.CheckEnd(battle);
             foreach (var name in CombatViewers(battle))
             {
                 var viewer = Find(name);
                 var lang = viewer != null ? Lang(viewer) : "en";
                 var text = Loc.F(lang, "battle.hit", BattleEngine.Display(attacker, lang), BattleEngine.Display(defender, lang), dmg);
+                if (!string.IsNullOrWhiteSpace(extra))
+                {
+                    text += extra;
+                }
+
+                if (crit)
+                {
+                    text += Loc.T(lang, "battle.crit");
+                }
+
                 if (!defender.Alive)
                 {
                     text += Loc.F(lang, "battle.kill", BattleEngine.Display(defender, lang));
@@ -484,6 +565,61 @@ namespace Game.Core
                 }
 
                 result.Add(name, text);
+            }
+        }
+
+        private void PulseCombatSkills(CommandResult result, BattleUnit unit, PlayerState? player, BattleUnit other, string trigger)
+        {
+            var ctx = SkillContextFor(unit, player, other);
+            if (SkillEngine.RunTrigger(unit.Skills, trigger, ctx) <= 0)
+            {
+                return;
+            }
+
+            ApplySkillContext(unit, player, ctx);
+            if (other != null)
+            {
+                other.Hp = Math.Max(0, ctx.TargetHp);
+            }
+
+            if (player != null && !string.IsNullOrWhiteSpace(ctx.Log.ToString()))
+            {
+                result.Add(player.Name, Loc.F(Lang(player), "ok.skill", ctx.Log.ToString().Trim()));
+            }
+        }
+
+        private SkillContext SkillContextFor(BattleUnit unit, PlayerState? player, BattleUnit other)
+        {
+            return new SkillContext
+            {
+                Rng = _state.Rng,
+                NowMs = _state.Clock.NowMs,
+                Hp = unit.Hp,
+                MaxHp = unit.MaxHp,
+                TargetHp = other != null ? other.Hp : 0,
+                Mana = player != null ? player.Character.Mana : 0,
+                Gold = player != null ? player.Character.Gold : 0,
+                Xp = player != null ? player.Character.Exp : 0,
+                Statuses = unit.Statuses ?? new List<ActiveStatus>()
+            };
+        }
+
+        private static void ApplySkillContext(BattleUnit unit, PlayerState? player, SkillContext ctx)
+        {
+            unit.Hp = Math.Max(0, Math.Min(unit.MaxHp, ctx.Hp));
+            if (ctx.TargetHp >= 0)
+            {
+                // Target HP is applied by the caller when needed.
+            }
+
+            unit.Statuses = ctx.Statuses;
+            if (player != null)
+            {
+                player.Character.Hp = Math.Max(1, unit.Hp);
+                player.Character.Mana = Math.Max(0, ctx.Mana);
+                player.Character.Gold = Math.Max(0, ctx.Gold);
+                player.Character.Exp = Math.Max(0, ctx.Xp);
+                player.Character.Statuses = ctx.Statuses;
             }
         }
 
@@ -558,7 +694,7 @@ namespace Game.Core
                         p.Character.TownRoom = TownRoom.Tavern;
                         SyncMapPosition(p);
                         Reveal(p);
-                        p.Character.Hp = Math.Max(1, p.Character.MaxHp / 2);
+                        ApplyDeath(result, p);
                         result.Add(name, Loc.T(Lang(p), "ok.defeat"));
                         AppendLook(result, p);
                     }
@@ -597,15 +733,17 @@ namespace Game.Core
         {
             player.Character.Exp += exp;
             result.Add(player.Name, Loc.F(Lang(player), "ok.exp", exp));
-            while (player.Character.Exp >= player.Character.ExpToNext())
+            var cap = Math.Max(1, ClassCatalogLive.Current.LevelCap);
+            while (player.Character.Level < cap && player.Character.Exp >= player.Character.ExpToNext())
             {
                 player.Character.Exp -= player.Character.ExpToNext();
                 player.Character.Level++;
-                player.Character.MaxHp += 4;
-                player.Character.Hp = player.Character.MaxHp;
-                player.Character.BaseAtk += 1;
-                player.Character.BaseDef += 1;
-                result.Add(player.Name, Loc.F(Lang(player), "ok.level", player.Character.Level));
+                ApplyLevelGrowth(result, player);
+            }
+
+            if (player.Character.Level >= cap)
+            {
+                player.Character.Exp = 0;
             }
         }
 
@@ -692,8 +830,10 @@ namespace Game.Core
                 return;
             }
 
-            unit.Atk = player.Character.TotalAtk;
-            unit.Def = player.Character.TotalDef;
+            BattleEngine.CopyCharacterLoadout(unit, player.Character);
+            unit.Atk = EffectRuntime.EffectiveAtk(unit, player.Character);
+            unit.Def = EffectRuntime.EffectiveDef(unit, player.Character);
+            unit.MaxHp = player.Character.MaxHp + player.Character.GearHpBonus;
         }
 
         private bool RefuseIfFightingMove(CommandResult result, PlayerState player)

@@ -25,6 +25,7 @@ namespace Game.Core
         Character? ExportCharacter(string name);
         List<string> OnlineNames();
         MinimapSnapshot BuildSnapshot(string name);
+        PlayContext BuildPlayContext(string name);
         string? ApplyContent(ContentPack pack);
     }
 

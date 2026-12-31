@@ -143,12 +143,17 @@ namespace Game.Core
                 return;
             }
 
+            EffectRuntime.RecomputeItem(match.Value);
+            if (RefuseRequirements(result, player, match.Value))
+            {
+                return;
+            }
+
             if (!TryCombatCooldown(result, player, false))
             {
                 return;
             }
 
-            LootGenerator.ClampToDepth(match.Value);
             player.Character.Weapon = match.Value;
             SyncBattleGear(player);
             result.Add(player.Name, Loc.F(Lang(player), "ok.wield", match.Value.Name));
@@ -191,13 +196,19 @@ namespace Game.Core
                 return;
             }
 
+            EffectRuntime.RecomputeItem(match.Value);
+            if (RefuseRequirements(result, player, match.Value))
+            {
+                return;
+            }
+
             if (!TryCombatCooldown(result, player, false))
             {
                 return;
             }
 
-            LootGenerator.ClampToDepth(match.Value);
             player.Character.Armor = match.Value;
+            RefreshGear(player);
             SyncBattleGear(player);
             result.Add(player.Name, Loc.F(Lang(player), "ok.wear", match.Value.Name));
         }

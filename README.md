@@ -66,7 +66,7 @@ World content lives in `content/` and can change while the server is running:
 - `content/items.json` item templates
 - `content/rooms.json` room and tile description overrides
 - `content/colors.json` ANSI colour scheme
-- `content/world.json` corpse decay and default respawn timing
+- `content/world.json` corpse decay, default respawn timing, chest refill timing, and the hidden chest loot table
 - `content/shop.json` shop lists
 - `content/help.json` help text
 
@@ -245,11 +245,11 @@ Input follows classic MUD-style commands: English verbs, short abbreviations, an
 | Group | Commands |
 | --- | --- |
 | Help | `help [topic]`, `?` |
-| Look | `l`, `look [id]` |
+| Look | `l`, `look [id]`, `examine [id]` |
 | Move | `n s e w ne nw se sw u d`, `go <dir>`, `forward`/`back`/`left`/`right` |
 | Map | `map` (explored tiles of the current map: town, dungeon, arena) |
 | Dungeon | `enter`, `leave`, `u` at the entrance |
-| Loot | `get <id\|all>`, `drop <id>`, `give <id\|amount> to <player>` |
+| Loot | `get <id\|all>`, `get <id\|all> from chest`, `open <id>`, `drop <id>`, `give <id\|amount> to <player>` |
 | Character | `sc`/`score`, `hp`, `i`/`inventory`, `wield <id>`, `unwield`, `wear <id>`, `remove <id\|all>`, `use <id>` |
 | Shop | `list`, `buy <id>`, `rest` |
 | Party | `party`, `party invite <id>`, `party join`, `party leave`, `party disband`, `party follow`, `follow <id>` |
@@ -264,6 +264,8 @@ Aliases are saved on the character. `alias -d <name>` deletes one alias; the nam
 Telnet output uses ANSI colours by default: monsters red, NPCs yellow, items green, players bright white, exits blue, room titles bold, system cyan, errors bright red, and `[VzGame]` bridge lines magenta. `color off` disables colours for that character. JSON logs stay colour-free and include entity type fields.
 
 Killing a monster leaves a corpse. Loot is rolled on the server into that corpse. Corpses decay after the time in `content/world.json` (default 180 seconds). A killed monster returns at its original placement after its `respawnSeconds` (default 60 seconds; tougher monsters wait longer), and only if that placement is not already present.
+
+Chests are room objects. `look` lists them with the English id, for example `Dusty Chest (chest)`. `look chest`, `examine chest`, and `open chest` use the same prefix and index rules as other targets. Contents stay in the chest until you `get` them, including `get all from chest`. `get chest` is refused because the chest is fixed in place. An opened chest stays listed until it refills after `chestRespawnSeconds` in `content/world.json` (default 600 seconds). The map still marks an unopened chest with `C`.
 
 ## Architecture
 
@@ -362,7 +364,7 @@ Coverage includes:
 
 - Command parsing (English verbs, rejection of Chinese command input, case-insensitive verbs)
 - ANSI colour markup, `color on|off`, and hot-reload of `colors.json`
-- Target ids shown in parentheses, random corpse loot, respawn, and corpse decay
+- Target ids shown in parentheses, random corpse loot, respawn, corpse decay, and chest objects
 - Code hot-swap that keeps telnet sessions and player position
 - Target prefixes, first-match ties, index 1/2/3, and out-of-range index errors
 - Case-insensitive login, aliases, ids, and player names

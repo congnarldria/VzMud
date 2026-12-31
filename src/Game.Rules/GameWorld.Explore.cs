@@ -177,6 +177,7 @@ namespace Game.Core
             foreach (var m in members)
             {
                 result.Add(m.Name, Loc.F(Lang(m), "ok.moved", dirName));
+                PulseSkills(result, m, "onRoomEnter");
                 AppendLook(result, m);
             }
 
@@ -214,18 +215,63 @@ namespace Game.Core
                 if (direction == Direction.North) { next = TownRoom.Tavern; moved = true; }
                 else if (direction == Direction.East) { next = TownRoom.DungeonGate; moved = true; }
                 else if (direction == Direction.South) { next = TownRoom.Arena; moved = true; }
+                else if (direction == Direction.West) { next = TownRoom.Hall; moved = true; }
             }
             else if (room == TownRoom.Tavern && direction == Direction.South)
             {
                 next = TownRoom.Square; moved = true;
             }
+            else if (room == TownRoom.Tavern && direction == Direction.East)
+            {
+                next = TownRoom.Temple; moved = true;
+            }
             else if (room == TownRoom.DungeonGate && direction == Direction.West)
             {
                 next = TownRoom.Square; moved = true;
             }
+            else if (room == TownRoom.DungeonGate && direction == Direction.South)
+            {
+                next = TownRoom.Tower; moved = true;
+            }
             else if (room == TownRoom.Arena && direction == Direction.North)
             {
                 next = TownRoom.Square; moved = true;
+            }
+            else if (room == TownRoom.Arena && direction == Direction.West)
+            {
+                next = TownRoom.Alley; moved = true;
+            }
+            else if (room == TownRoom.Arena && direction == Direction.East)
+            {
+                next = TownRoom.Lodge; moved = true;
+            }
+            else if (room == TownRoom.Hall && direction == Direction.East)
+            {
+                next = TownRoom.Square; moved = true;
+            }
+            else if (room == TownRoom.Tower && direction == Direction.North)
+            {
+                next = TownRoom.DungeonGate; moved = true;
+            }
+            else if (room == TownRoom.Alley && direction == Direction.East)
+            {
+                next = TownRoom.Arena; moved = true;
+            }
+            else if (room == TownRoom.Lodge && direction == Direction.West)
+            {
+                next = TownRoom.Arena; moved = true;
+            }
+            else if (room == TownRoom.Temple && direction == Direction.West)
+            {
+                next = TownRoom.Tavern; moved = true;
+            }
+            else if (room == TownRoom.Temple && direction == Direction.East)
+            {
+                next = TownRoom.Stage; moved = true;
+            }
+            else if (room == TownRoom.Stage && direction == Direction.West)
+            {
+                next = TownRoom.Temple; moved = true;
             }
 
             if (!moved)
@@ -243,6 +289,7 @@ namespace Game.Core
                 SyncMapPosition(m);
                 Reveal(m);
                 result.Add(m.Name, Loc.F(Lang(m), "ok.arrived", TownName(m, next)));
+                PulseSkills(result, m, "onRoomEnter");
                 AppendLook(result, m);
             }
 
@@ -329,31 +376,25 @@ namespace Game.Core
             }
         }
 
-        private void OpenChest(CommandResult result, PlayerState player)
+        private void Pickup(CommandResult result, PlayerState player, string argument)
         {
-            if (player.Character.Area != AreaKind.Dungeon)
+            string itemPart;
+            string containerPart;
+            if (TryParseFromContainer(argument, out itemPart, out containerPart))
             {
-                result.Add(player.Name, Loc.T(Lang(player), "error.noChestHere"));
+                PickupFromChest(result, player, itemPart, containerPart);
                 return;
             }
 
-            var tile = Map[player.Character.X, player.Character.Y];
-            if (tile.Kind != TileKind.Chest || tile.ChestOpened)
+            if (ArgumentNamesChest(player, argument) &&
+                !string.Equals((argument ?? "").Trim(), "all", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals((argument ?? "").Trim(), "gold", StringComparison.OrdinalIgnoreCase))
             {
-                result.Add(player.Name, Loc.T(Lang(player), "error.noChest"));
+                result.Add(player.Name, Loc.T(Lang(player), "error.chestFixed"));
                 result.Ok = false;
                 return;
             }
 
-            tile.ChestOpened = true;
-            var gold = 8 + _state.Rng.Next(10) + tile.Depth * 3;
-            tile.GroundGold += gold;
-            tile.GroundItems.Add(LootGenerator.RollDrop(_state.Rng, tile.Depth));
-            result.Add(player.Name, Loc.T(Lang(player), "ok.chest"), MessageScope.Tile);
-        }
-
-        private void Pickup(CommandResult result, PlayerState player, string argument)
-        {
             var ground = CollectLootItems(player);
             var gold = CollectLootGold(player);
             if (ground.Count == 0 && gold <= 0)
@@ -363,6 +404,41 @@ namespace Game.Core
                 return;
             }
 
+            TakeLoot(result, player, argument, ground, gold, true);
+        }
+
+        private void PickupFromChest(CommandResult result, PlayerState player, string itemPart, string containerPart)
+        {
+            var chests = ChestsHere(player);
+            var match = TargetResolver.Resolve(chests, TargetResolver.ChestIds, containerPart, Lang(player));
+            if (!match.Success || match.Value == null)
+            {
+                result.Add(player.Name, string.IsNullOrWhiteSpace(containerPart) ? Loc.T(Lang(player), "error.needContainer") : match.Error);
+                result.Ok = false;
+                return;
+            }
+
+            var chest = match.Value;
+            var label = ColorMarkup.Strip(EntityLabel.Chest(chest, Lang(player), 1, 1));
+            if (!chest.Opened)
+            {
+                result.Add(player.Name, Loc.F(Lang(player), "error.chestClosed", label));
+                result.Ok = false;
+                return;
+            }
+
+            if (chest.IsEmpty)
+            {
+                result.Add(player.Name, Loc.F(Lang(player), "error.chestEmpty", label));
+                result.Ok = false;
+                return;
+            }
+
+            TakeLoot(result, player, itemPart, chest.Items.ToList(), chest.Gold, false, chest);
+        }
+
+        private void TakeLoot(CommandResult result, PlayerState player, string argument, List<Item> ground, int gold, bool roomWide, Chest? chest = null)
+        {
             var wantAll = string.IsNullOrWhiteSpace(argument) ||
                           string.Equals(argument.Trim(), "all", StringComparison.OrdinalIgnoreCase);
 
@@ -370,7 +446,15 @@ namespace Game.Core
             {
                 player.Character.Gold += gold;
                 result.Add(player.Name, Loc.F(Lang(player), "ok.gold", gold));
-                TakeLootGold(player);
+                if (chest != null)
+                {
+                    chest.Gold = 0;
+                }
+                else
+                {
+                    TakeLootGold(player);
+                }
+
                 gold = 0;
             }
 
@@ -390,8 +474,16 @@ namespace Game.Core
                 }
 
                 var item = match.Value!;
-                RemoveLootItem(player, item);
-                LootGenerator.ClampToDepth(item);
+                if (chest != null)
+                {
+                    chest.Items.Remove(item);
+                }
+                else
+                {
+                    RemoveLootItem(player, item);
+                }
+
+                EffectRuntime.RecomputeItem(item);
                 player.Character.Inventory.Add(item);
                 result.Add(player.Name, Loc.F(Lang(player), "ok.item", item.Describe(Lang(player))));
                 return;
@@ -399,8 +491,16 @@ namespace Game.Core
 
             foreach (var item in ground.ToList())
             {
-                RemoveLootItem(player, item);
-                LootGenerator.ClampToDepth(item);
+                if (chest != null)
+                {
+                    chest.Items.Remove(item);
+                }
+                else
+                {
+                    RemoveLootItem(player, item);
+                }
+
+                EffectRuntime.RecomputeItem(item);
                 player.Character.Inventory.Add(item);
                 result.Add(player.Name, Loc.F(Lang(player), "ok.item", item.Describe(Lang(player))));
             }
@@ -417,7 +517,12 @@ namespace Game.Core
             }
 
             var item = match.Value!;
-            LootGenerator.ClampToDepth(item);
+            EffectRuntime.RecomputeItem(item);
+            if (RefuseRequirements(result, player, item))
+            {
+                return;
+            }
+
             if (item.Kind == ItemKind.Weapon)
             {
                 if (!TryCombatCooldown(result, player, false))
@@ -449,6 +554,17 @@ namespace Game.Core
 
         private void UseItem(CommandResult result, PlayerState player, string argument)
         {
+            if (!string.IsNullOrWhiteSpace(argument))
+            {
+                var skill = EffectCatalog.Skills.Find(argument.Trim());
+                if (skill != null && string.Equals(skill.Trigger, "onUse", StringComparison.OrdinalIgnoreCase) &&
+                    EquippedSkills(player).Any(id => string.Equals(id, skill.Id, StringComparison.OrdinalIgnoreCase)))
+                {
+                    PulseSkills(result, player, "onUse");
+                    return;
+                }
+            }
+
             var query = string.IsNullOrWhiteSpace(argument) ? "potion" : argument;
             if (query.Contains("藥水") || query.Contains("药水"))
             {
@@ -499,7 +615,8 @@ namespace Game.Core
                 return;
             }
 
-            player.Character.Hp = player.Character.MaxHp;
+            player.Character.Hp = player.Character.MaxHp + player.Character.GearHpBonus;
+            player.Character.Mana = player.Character.MaxMana;
             result.Add(player.Name, Loc.T(Lang(player), "ok.rest"));
         }
 
@@ -572,6 +689,7 @@ namespace Game.Core
                 if (template != null && !string.IsNullOrWhiteSpace(template.Name))
                 {
                     potion.Name = template.Name;
+                    potion.ZhName = template.Zh ?? "";
                     potion.ShortId = template.Id;
                     if (template.HealAmount > 0)
                     {
@@ -582,23 +700,22 @@ namespace Game.Core
                 return potion;
             }
 
-            var kind = ItemKind.Weapon;
-            if (string.Equals(template.Kind, "armor", StringComparison.OrdinalIgnoreCase))
+            var item = LootGenerator.FromTemplate(template, Math.Max(1, player.Character.DeepestDepth));
+            item.Source = "shop";
+            var entry = Content.Shop.FirstOrDefault(e => string.Equals(e.ItemId, itemId, StringComparison.OrdinalIgnoreCase));
+            if (entry != null && !string.IsNullOrWhiteSpace(entry.QualityId))
             {
-                kind = ItemKind.Armor;
+                item.QualityId = entry.QualityId;
             }
 
-            return new Item
+            EffectRuntime.FinishItem(_state.Rng, item);
+            if (entry != null && !string.IsNullOrWhiteSpace(entry.QualityId))
             {
-                Name = template.Name,
-                ShortId = template.Id,
-                Kind = kind,
-                AtkBonus = template.AtkBonus,
-                DefBonus = template.DefBonus,
-                HealAmount = template.HealAmount,
-                Depth = Math.Max(1, player.Character.DeepestDepth),
-                Source = "shop"
-            };
+                item.QualityId = entry.QualityId;
+                EffectRuntime.RecomputeItem(item);
+            }
+
+            return item;
         }
 
         private void SetMode(CommandResult result, PlayerState player, ControlMode mode)
@@ -675,11 +792,7 @@ namespace Game.Core
                 sb.AppendLine(Loc.F(lang, "look.npcs", EntityLabel.JoinCreatures(tile.Npcs, lang)));
             }
 
-            if (tile.Kind == TileKind.Chest && !tile.ChestOpened)
-            {
-                sb.AppendLine(Loc.T(lang, "look.chest"));
-            }
-
+            AppendChests(sb, player);
             AppendCorpses(sb, player);
             AppendGround(sb, player);
 
@@ -721,6 +834,13 @@ namespace Game.Core
             sb.AppendLine(Loc.F(Lang(player), "look.ground", string.Join(", ", bits)));
         }
 
+        private static string DescribeCreature(MonsterSpawn spawn, string lang)
+        {
+            var text = ColorMarkup.Strip(EntityLabel.Creature(spawn, lang, 1, 1)) + "  HP " + spawn.Hp + "/" + spawn.MaxHp;
+            var extra = EffectText.DescribeCreature(spawn, lang, 0);
+            return string.IsNullOrWhiteSpace(extra) ? text : text + "\n" + extra;
+        }
+
         private string DescribeTarget(PlayerState player, string argument)
         {
             var lang = Lang(player);
@@ -750,7 +870,24 @@ namespace Game.Core
                 var monster = TargetResolver.Resolve(tile.Monsters, TargetResolver.MonsterIds, argument, lang);
                 if (monster.Success && monster.Value != null)
                 {
-                    return ColorMarkup.Strip(EntityLabel.Creature(monster.Value, lang, 1, 1)) + "  HP " + monster.Value.Hp + "/" + monster.Value.MaxHp;
+                    return DescribeCreature(monster.Value, lang);
+                }
+            }
+
+            var npcs = NpcsHere(player);
+            var npc = TargetResolver.Resolve(npcs, TargetResolver.MonsterIds, argument, lang);
+            if (npc.Success && npc.Value != null)
+            {
+                return DescribeCreature(npc.Value, lang);
+            }
+
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                var chests = ChestsHere(player);
+                var chest = TargetResolver.Resolve(chests, TargetResolver.ChestIds, argument, lang);
+                if (chest.Success && chest.Value != null)
+                {
+                    return DescribeChest(player, chest.Value);
                 }
             }
 
@@ -780,13 +917,17 @@ namespace Game.Core
             var loot = TargetResolver.Resolve(lootItems, TargetResolver.ItemIds, argument, lang);
             if (loot.Success && loot.Value != null)
             {
-                return ColorMarkup.Strip(EntityLabel.Item(loot.Value, lang, 1, 1));
+                var lootText = ColorMarkup.Strip(EntityLabel.Item(loot.Value, lang, 1, 1));
+                var lootEffects = EffectText.DescribeEffects(loot.Value, lang, player.Character);
+                return string.IsNullOrWhiteSpace(lootEffects) ? lootText : lootText + "\n" + lootEffects;
             }
 
             var inv = TargetResolver.Resolve(player.Character.Inventory, TargetResolver.ItemIds, argument, lang);
             if (inv.Success && inv.Value != null)
             {
-                return ColorMarkup.Strip(EntityLabel.Item(inv.Value, lang, 1, 1));
+                var text = ColorMarkup.Strip(EntityLabel.Item(inv.Value, lang, 1, 1));
+                var effects = EffectText.DescribeEffects(inv.Value, lang, player.Character);
+                return string.IsNullOrWhiteSpace(effects) ? text : text + "\n" + effects;
             }
 
             if (person.MatchCount == 0 && !string.IsNullOrEmpty(person.Error) && person.Error.Contains(argument.Trim().Split(' ')[0]))
@@ -929,6 +1070,12 @@ namespace Game.Core
                 case TownRoom.Tavern: return Loc.T(Lang(player), "town.tavern");
                 case TownRoom.DungeonGate: return Loc.T(Lang(player), "town.gate");
                 case TownRoom.Arena: return Loc.T(Lang(player), "town.arena");
+                case TownRoom.Hall: return Loc.T(Lang(player), "town.hall");
+                case TownRoom.Tower: return Loc.T(Lang(player), "town.tower");
+                case TownRoom.Alley: return Loc.T(Lang(player), "town.alley");
+                case TownRoom.Temple: return Loc.T(Lang(player), "town.temple");
+                case TownRoom.Lodge: return Loc.T(Lang(player), "town.lodge");
+                case TownRoom.Stage: return Loc.T(Lang(player), "town.stage");
                 default: return Loc.T(Lang(player), "town.square");
             }
         }
@@ -940,6 +1087,12 @@ namespace Game.Core
                 case TownRoom.Tavern: return Loc.T(Lang(player), "town.tavern.desc");
                 case TownRoom.DungeonGate: return Loc.T(Lang(player), "town.gate.desc");
                 case TownRoom.Arena: return Loc.T(Lang(player), "town.arena.desc");
+                case TownRoom.Hall: return Loc.T(Lang(player), "town.hall.desc");
+                case TownRoom.Tower: return Loc.T(Lang(player), "town.tower.desc");
+                case TownRoom.Alley: return Loc.T(Lang(player), "town.alley.desc");
+                case TownRoom.Temple: return Loc.T(Lang(player), "town.temple.desc");
+                case TownRoom.Lodge: return Loc.T(Lang(player), "town.lodge.desc");
+                case TownRoom.Stage: return Loc.T(Lang(player), "town.stage.desc");
                 default: return Loc.T(Lang(player), "town.square.desc");
             }
         }
@@ -951,6 +1104,12 @@ namespace Game.Core
                 case TownRoom.Tavern: return Loc.T(Lang(player), "town.tavern.exits");
                 case TownRoom.DungeonGate: return Loc.T(Lang(player), "town.gate.exits");
                 case TownRoom.Arena: return Loc.T(Lang(player), "town.arena.exits");
+                case TownRoom.Hall: return Loc.T(Lang(player), "town.hall.exits");
+                case TownRoom.Tower: return Loc.T(Lang(player), "town.tower.exits");
+                case TownRoom.Alley: return Loc.T(Lang(player), "town.alley.exits");
+                case TownRoom.Temple: return Loc.T(Lang(player), "town.temple.exits");
+                case TownRoom.Lodge: return Loc.T(Lang(player), "town.lodge.exits");
+                case TownRoom.Stage: return Loc.T(Lang(player), "town.stage.exits");
                 default: return Loc.T(Lang(player), "town.square.exits");
             }
         }

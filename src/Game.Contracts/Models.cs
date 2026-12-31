@@ -15,10 +15,46 @@ namespace Game.Core
         public int HealAmount { get; set; }
         public int Depth { get; set; }
         public string Source { get; set; } = "local";
+        public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
+        public List<AppliedEnchantment> Enchantments { get; set; } = new List<AppliedEnchantment>();
+        public int SocketCount { get; set; }
+        public List<string> Sockets { get; set; } = new List<string>();
+        public string GemId { get; set; } = "";
+        public string GemTier { get; set; } = "";
+        public string QualityId { get; set; } = "";
+        public int UpgradeLevel { get; set; }
+        public string ScrollKind { get; set; } = "";
+        public string ScrollEnchantId { get; set; } = "";
+        public string ScrollGear { get; set; } = "";
+        public string ZhName { get; set; } = "";
+        public int BaseAtkBonus { get; set; }
+        public int BaseDefBonus { get; set; }
+        public int BaseHealAmount { get; set; }
+        public bool BasesStored { get; set; }
+        public bool EffectsRolled { get; set; }
+        public bool Warped { get; set; }
+        public bool Anomaly { get; set; }
+        /// <summary>Anomaly skills. Present only while the item is Anomaly.</summary>
+        public List<string> Skills { get; set; } = new List<string>();
+        public string GearType { get; set; } = "";
+        /// <summary>Class ids or line tokens such as warrior-line. Empty means unrestricted.</summary>
+        public List<string> Classes { get; set; } = new List<string>();
+        /// <summary>Restriction before an Anomaly roll. Rescue restores this list.</summary>
+        public List<string> OriginalClasses { get; set; } = new List<string>();
+        public double ValueMul { get; set; } = 1;
+        public double DurabilityMul { get; set; } = 1;
+        public bool RequirementsSet { get; set; }
+        public int ReqLevel { get; set; }
+        public int ReqStr { get; set; }
+        public int ReqDex { get; set; }
+        public int ReqCon { get; set; }
+        public int ReqInt { get; set; }
+        public int ReqWis { get; set; }
+        public int ReqLuk { get; set; }
 
         public Item Clone()
         {
-            return new Item
+            var clone = new Item
             {
                 Id = Id,
                 Name = Name,
@@ -28,8 +64,78 @@ namespace Game.Core
                 DefBonus = DefBonus,
                 HealAmount = HealAmount,
                 Depth = Depth,
-                Source = Source
+                Source = Source,
+                ValueMul = ValueMul,
+                DurabilityMul = DurabilityMul,
+                SocketCount = SocketCount,
+                GemId = GemId,
+                GemTier = GemTier,
+                QualityId = QualityId,
+                UpgradeLevel = UpgradeLevel,
+                ScrollKind = ScrollKind,
+                ScrollEnchantId = ScrollEnchantId,
+                ScrollGear = ScrollGear,
+                ZhName = ZhName,
+                BaseAtkBonus = BaseAtkBonus,
+                BaseDefBonus = BaseDefBonus,
+                BaseHealAmount = BaseHealAmount,
+                BasesStored = BasesStored,
+                EffectsRolled = EffectsRolled,
+                Warped = Warped,
+                Anomaly = Anomaly,
+                GearType = GearType,
+                RequirementsSet = RequirementsSet,
+                ReqLevel = ReqLevel,
+                ReqStr = ReqStr,
+                ReqDex = ReqDex,
+                ReqCon = ReqCon,
+                ReqInt = ReqInt,
+                ReqWis = ReqWis,
+                ReqLuk = ReqLuk,
+                Skills = new List<string>(),
+                Classes = new List<string>(),
+                OriginalClasses = new List<string>(),
+                Modifiers = new List<AppliedModifier>(),
+                Enchantments = new List<AppliedEnchantment>(),
+                Sockets = new List<string>()
             };
+            if (Modifiers != null)
+            {
+                for (var i = 0; i < Modifiers.Count; i++)
+                {
+                    clone.Modifiers.Add(new AppliedModifier { Id = Modifiers[i].Id, Revealed = Modifiers[i].Revealed });
+                }
+            }
+
+            if (Enchantments != null)
+            {
+                for (var i = 0; i < Enchantments.Count; i++)
+                {
+                    clone.Enchantments.Add(new AppliedEnchantment { Id = Enchantments[i].Id, Power = Enchantments[i].Power });
+                }
+            }
+
+            if (Sockets != null)
+            {
+                clone.Sockets.AddRange(Sockets);
+            }
+
+            if (Skills != null)
+            {
+                clone.Skills.AddRange(Skills);
+            }
+
+            if (Classes != null)
+            {
+                clone.Classes.AddRange(Classes);
+            }
+
+            if (OriginalClasses != null)
+            {
+                clone.OriginalClasses.AddRange(OriginalClasses);
+            }
+
+            return clone;
         }
 
         public string Describe()
@@ -87,6 +193,31 @@ namespace Game.Core
         public int MoveRange { get; set; } = 2;
         public int AttackRange { get; set; } = 1;
         public int Gold { get; set; } = 30;
+        public int Mana { get; set; } = 20;
+        public int MaxMana { get; set; } = 20;
+        public int GearHpBonus { get; set; }
+        public string ClassId { get; set; } = "passerby";
+        public bool ClassJoined { get; set; }
+        public bool StatsReady { get; set; }
+        public int Str { get; set; }
+        public int Dex { get; set; }
+        public int Con { get; set; }
+        public int Intel { get; set; }
+        public int Wis { get; set; }
+        public int Luk { get; set; }
+        public int Deaths { get; set; }
+        public bool StartReady { get; set; }
+        public int StartStr { get; set; }
+        public int StartDex { get; set; }
+        public int StartCon { get; set; }
+        public int StartIntel { get; set; }
+        public int StartWis { get; set; }
+        public int StartLuk { get; set; }
+        /// <summary>Class id active when each level above 1 was gained. Death reverse-rolls with that class.</summary>
+        public List<LevelGainRecord> GrowthHistory { get; set; } = new List<LevelGainRecord>();
+        /// <summary>Custom phone buttons. Saved on the character so they follow the player.</summary>
+        public List<CustomButton> Buttons { get; set; } = new List<CustomButton>();
+        public List<ActiveStatus> Statuses { get; set; } = new List<ActiveStatus>();
         public List<Item> Inventory { get; set; } = new List<Item>();
         public Item? Weapon { get; set; }
         public Item? Armor { get; set; }
@@ -106,17 +237,18 @@ namespace Game.Core
 
         public int TotalAtk
         {
-            get { return BaseAtk + (Weapon != null ? Weapon.AtkBonus : 0); }
+            get { return BaseAtk + AffinityCatalogLive.Current.EffectiveAtk(this, Weapon); }
         }
 
         public int TotalDef
         {
-            get { return BaseDef + (Armor != null ? Armor.DefBonus : 0); }
+            get { return BaseDef + AffinityCatalogLive.Current.EffectiveDef(this, Armor); }
         }
 
         public static Character CreateNew(string name)
         {
-            var c = new Character { Name = name, Lang = "en" };
+            var c = new Character { Name = name, Lang = "en", ClassId = "passerby", ClassJoined = false };
+            CharacterStats.ApplyStart(c);
             c.Inventory.Add(new Item
             {
                 Name = Loc.T("en", "item.potion"),
@@ -172,6 +304,10 @@ namespace Game.Core
         public int Depth { get; set; } = 1;
         /// <summary>When the server aggro switch is on, this monster starts a fight on sight.</summary>
         public bool Aggressive { get; set; } = true;
+        public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
+        public List<ActiveStatus> Statuses { get; set; } = new List<ActiveStatus>();
+        public List<string> Aliases { get; set; } = new List<string>();
+        public string ZhName { get; set; } = "";
     }
 
     public sealed class DungeonTile
@@ -181,11 +317,33 @@ namespace Game.Core
         public TileKind Kind { get; set; } = TileKind.Wall;
         public int Depth { get; set; } = 1;
         public bool ChestOpened { get; set; }
+        public List<Chest> Chests { get; set; } = new List<Chest>();
         public List<MonsterSpawn> Monsters { get; set; } = new List<MonsterSpawn>();
         public List<Item> GroundItems { get; set; } = new List<Item>();
         public int GroundGold { get; set; }
         public List<Corpse> Corpses { get; set; } = new List<Corpse>();
         public string Description { get; set; } = "";
+
+        public bool HasUnopenedChest
+        {
+            get
+            {
+                for (var i = 0; i < Chests.Count; i++)
+                {
+                    if (!Chests[i].Opened)
+                    {
+                        return true;
+                    }
+                }
+
+                return Kind == TileKind.Chest && Chests.Count == 0 && !ChestOpened;
+            }
+        }
+
+        public void SyncChestFlag()
+        {
+            ChestOpened = Chests.Count > 0 && !HasUnopenedChest;
+        }
 
         public bool Walkable
         {
@@ -211,6 +369,26 @@ namespace Game.Core
         }
     }
 
+    /// <summary>A fixed room container. Contents stay hidden until the chest is opened.</summary>
+    public sealed class Chest
+    {
+        public string Id { get; set; } = "chest";
+        public string Name { get; set; } = "";
+        public bool Opened { get; set; }
+        public bool Unlocked { get; set; }
+        public bool TrapSprung { get; set; }
+        public bool ModifiersRolled { get; set; }
+        public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
+        public List<Item> Items { get; set; } = new List<Item>();
+        public int Gold { get; set; }
+        public long OpenedAtMs { get; set; }
+
+        public bool IsEmpty
+        {
+            get { return Gold <= 0 && (Items == null || Items.Count == 0); }
+        }
+    }
+
     /// <summary>Monster corpse left after a kill. Loot is rolled on the server and decays later.</summary>
     public sealed class Corpse
     {
@@ -218,6 +396,7 @@ namespace Game.Core
         public string TemplateId { get; set; } = "";
         public string PlacementId { get; set; } = "";
         public string Name { get; set; } = "";
+        public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
         public List<Item> Items { get; set; } = new List<Item>();
         public int Gold { get; set; }
         public long DecayAtMs { get; set; }
@@ -253,6 +432,13 @@ namespace Game.Core
         public bool HasMoved { get; set; }
         public bool HasActed { get; set; }
         public bool IsMonster { get; set; }
+        public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
+        public List<ActiveStatus> Statuses { get; set; } = new List<ActiveStatus>();
+        public List<AppliedEnchantment> Enchantments { get; set; } = new List<AppliedEnchantment>();
+        public List<AppliedEnchantment> ArmorEnchantments { get; set; } = new List<AppliedEnchantment>();
+        public List<string> WeaponSockets { get; set; } = new List<string>();
+        public List<string> ArmorSockets { get; set; } = new List<string>();
+        public List<string> Skills { get; set; } = new List<string>();
         public string? TargetId { get; set; }
         public long NextAttackMs { get; set; }
         public long NextItemMs { get; set; }
@@ -331,6 +517,7 @@ namespace Game.Core
         public string? LastTellFrom { get; set; }
         public List<string> History { get; set; } = new List<string>();
         public long LastAskMs { get; set; }
+        public string LastTarget { get; set; } = "";
 
         public string Name
         {

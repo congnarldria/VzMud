@@ -16,6 +16,13 @@ namespace Game.Core
             scheme.Codes["monster"] = "31";
             scheme.Codes["npc"] = "33";
             scheme.Codes["item"] = "32";
+            scheme.Codes["container"] = "32";
+            scheme.Codes["dim"] = "2";
+            scheme.Codes["negative"] = "91";
+            scheme.Codes["positive"] = "92";
+            scheme.Codes["anomaly"] = "95";
+            scheme.Codes["anomalySkill"] = "93";
+            scheme.Codes["rarity"] = "96";
             scheme.Codes["player"] = "97";
             scheme.Codes["exit"] = "34";
             scheme.Codes["title"] = "1";

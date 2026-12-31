@@ -8,6 +8,22 @@ namespace Game.Server
     {
         public int TelnetPort { get; set; } = 4000;
         public int JsonPort { get; set; } = 4001;
+        /// <summary>HTTP phone client port. 0 disables the web listener. FromArgs defaults this to 8080.</summary>
+        public int WebPort { get; set; }
+        public string TelnetBind { get; set; } = "0.0.0.0";
+        public string JsonBind { get; set; } = "0.0.0.0";
+        public string WebBind { get; set; } = "0.0.0.0";
+        /// <summary>When true, raw telnet from loopback may skip the password for localTrusted names. Web and JSON never skip.</summary>
+        public bool TrustLoopback { get; set; } = true;
+        public int MinPasswordLength { get; set; } = 8;
+        public int MaxConnectionsPerIp { get; set; } = 8;
+        public int IdleTimeoutSec { get; set; } = 900;
+        public int MaxMessageBytes { get; set; } = 65536;
+        public int LoginMaxFailures { get; set; } = 5;
+        public int LoginLockSeconds { get; set; } = 30;
+        public int WebTokenDays { get; set; } = 30;
+        public string WebCertPath { get; set; } = "";
+        public string WebCertPassword { get; set; } = "";
         public string DataDir { get; set; } = DefaultDataDir();
         public int CombatIntervalMs { get; set; } = Game.Core.GameConstants.DefaultCombatIntervalMs;
         public bool Aggro { get; set; }
@@ -43,6 +59,7 @@ namespace Game.Server
 
             options.Aggro = IsTruthy(Environment.GetEnvironmentVariable("VZMUD_AGGRO"));
             options.EnableLiveServices = true;
+            options.WebPort = 8080;
             ApplyConfigFile(options);
             ApplyEnv(options);
 
@@ -50,6 +67,13 @@ namespace Game.Server
             {
                 if (args[i] == "--telnet-port" && i + 1 < args.Length) options.TelnetPort = int.Parse(args[++i]);
                 else if (args[i] == "--json-port" && i + 1 < args.Length) options.JsonPort = int.Parse(args[++i]);
+                else if (args[i] == "--web-port" && i + 1 < args.Length) options.WebPort = int.Parse(args[++i]);
+                else if (args[i] == "--telnet-bind" && i + 1 < args.Length) options.TelnetBind = args[++i];
+                else if (args[i] == "--json-bind" && i + 1 < args.Length) options.JsonBind = args[++i];
+                else if (args[i] == "--web-bind" && i + 1 < args.Length) options.WebBind = args[++i];
+                else if (args[i] == "--trust-loopback" && i + 1 < args.Length) options.TrustLoopback = IsTruthy(args[++i]);
+                else if (args[i] == "--web-cert" && i + 1 < args.Length) options.WebCertPath = args[++i];
+                else if (args[i] == "--web-cert-password" && i + 1 < args.Length) options.WebCertPassword = args[++i];
                 else if (args[i] == "--data" && i + 1 < args.Length) options.DataDir = args[++i];
                 else if (args[i] == "--combat-ms" && i + 1 < args.Length) options.CombatIntervalMs = int.Parse(args[++i]);
                 else if (args[i] == "--log" && i + 1 < args.Length) options.LogPath = args[++i];
@@ -132,6 +156,42 @@ namespace Game.Server
             {
                 options.BridgeDir = bridge.Trim();
             }
+
+            var web = Environment.GetEnvironmentVariable("VZMUD_WEB_PORT");
+            if (!string.IsNullOrWhiteSpace(web) && int.TryParse(web, out var webPort) && webPort >= 0)
+            {
+                options.WebPort = webPort;
+            }
+
+            SetBind(Environment.GetEnvironmentVariable("VZMUD_TELNET_BIND"), v => options.TelnetBind = v);
+            SetBind(Environment.GetEnvironmentVariable("VZMUD_JSON_BIND"), v => options.JsonBind = v);
+            SetBind(Environment.GetEnvironmentVariable("VZMUD_WEB_BIND"), v => options.WebBind = v);
+
+            var trust = Environment.GetEnvironmentVariable("VZMUD_TRUST_LOOPBACK");
+            if (!string.IsNullOrWhiteSpace(trust))
+            {
+                options.TrustLoopback = IsTruthy(trust);
+            }
+
+            var cert = Environment.GetEnvironmentVariable("VZMUD_WEB_CERT");
+            if (!string.IsNullOrWhiteSpace(cert))
+            {
+                options.WebCertPath = cert.Trim();
+            }
+
+            var certPassword = Environment.GetEnvironmentVariable("VZMUD_WEB_CERT_PASSWORD");
+            if (certPassword != null)
+            {
+                options.WebCertPassword = certPassword;
+            }
+        }
+
+        private static void SetBind(string? value, Action<string> set)
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                set(value.Trim());
+            }
         }
 
         private static void ApplyConfigFile(ServerLaunchOptions options)
@@ -159,6 +219,20 @@ namespace Game.Server
                 if (!string.IsNullOrWhiteSpace(cfg.BotWebhook)) options.BotWebhook = cfg.BotWebhook.Trim();
                 if (!string.IsNullOrWhiteSpace(cfg.ContentDir)) options.ContentDir = cfg.ContentDir.Trim();
                 if (!string.IsNullOrWhiteSpace(cfg.BridgeDir)) options.BridgeDir = cfg.BridgeDir.Trim();
+                if (cfg.WebPort.HasValue && cfg.WebPort.Value >= 0) options.WebPort = cfg.WebPort.Value;
+                if (!string.IsNullOrWhiteSpace(cfg.TelnetBind)) options.TelnetBind = cfg.TelnetBind.Trim();
+                if (!string.IsNullOrWhiteSpace(cfg.JsonBind)) options.JsonBind = cfg.JsonBind.Trim();
+                if (!string.IsNullOrWhiteSpace(cfg.WebBind)) options.WebBind = cfg.WebBind.Trim();
+                if (cfg.TrustLoopback.HasValue) options.TrustLoopback = cfg.TrustLoopback.Value;
+                if (cfg.MinPasswordLength.HasValue && cfg.MinPasswordLength.Value > 0) options.MinPasswordLength = cfg.MinPasswordLength.Value;
+                if (cfg.MaxConnectionsPerIp.HasValue && cfg.MaxConnectionsPerIp.Value > 0) options.MaxConnectionsPerIp = cfg.MaxConnectionsPerIp.Value;
+                if (cfg.IdleTimeoutSec.HasValue && cfg.IdleTimeoutSec.Value > 0) options.IdleTimeoutSec = cfg.IdleTimeoutSec.Value;
+                if (cfg.MaxMessageBytes.HasValue && cfg.MaxMessageBytes.Value > 0) options.MaxMessageBytes = cfg.MaxMessageBytes.Value;
+                if (cfg.LoginMaxFailures.HasValue && cfg.LoginMaxFailures.Value > 0) options.LoginMaxFailures = cfg.LoginMaxFailures.Value;
+                if (cfg.LoginLockSeconds.HasValue && cfg.LoginLockSeconds.Value > 0) options.LoginLockSeconds = cfg.LoginLockSeconds.Value;
+                if (cfg.WebTokenDays.HasValue && cfg.WebTokenDays.Value > 0) options.WebTokenDays = cfg.WebTokenDays.Value;
+                if (!string.IsNullOrWhiteSpace(cfg.WebCertPath)) options.WebCertPath = cfg.WebCertPath.Trim();
+                if (cfg.WebCertPassword != null) options.WebCertPassword = cfg.WebCertPassword;
             }
             catch (Exception ex)
             {
@@ -208,6 +282,20 @@ namespace Game.Server
             public string? BotWebhook { get; set; }
             public string? ContentDir { get; set; }
             public string? BridgeDir { get; set; }
+            public int? WebPort { get; set; }
+            public string? TelnetBind { get; set; }
+            public string? JsonBind { get; set; }
+            public string? WebBind { get; set; }
+            public bool? TrustLoopback { get; set; }
+            public int? MinPasswordLength { get; set; }
+            public int? MaxConnectionsPerIp { get; set; }
+            public int? IdleTimeoutSec { get; set; }
+            public int? MaxMessageBytes { get; set; }
+            public int? LoginMaxFailures { get; set; }
+            public int? LoginLockSeconds { get; set; }
+            public int? WebTokenDays { get; set; }
+            public string? WebCertPath { get; set; }
+            public string? WebCertPassword { get; set; }
         }
 
         public static bool IsTruthy(string? value)

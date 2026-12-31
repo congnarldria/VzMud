@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Game.Core
 {
@@ -150,15 +151,36 @@ namespace Game.Core
             var item = new Item
             {
                 Name = template.Name,
+                ZhName = template.Zh ?? "",
                 ShortId = template.Id,
                 Kind = kind,
                 AtkBonus = template.AtkBonus,
                 DefBonus = template.DefBonus,
                 HealAmount = template.HealAmount,
                 Depth = Math.Max(1, depth),
-                Source = "drop"
+                Source = "drop",
+                ScrollKind = template.ScrollKind ?? "",
+                ScrollEnchantId = template.ScrollEnchantId ?? "",
+                ScrollGear = template.ScrollGear ?? "",
+                GearType = template.GearType ?? "",
+                Classes = template.Classes != null ? new List<string>(template.Classes) : new List<string>()
             };
             ClampToDepth(item);
+            EffectRuntime.StoreBases(item);
+            return item;
+        }
+
+        public static Item FinishDrop(Random rng, ContentPack pack, ItemTemplate template, int depth)
+        {
+            if (template != null && pack != null && pack.Gems != null && pack.Gems.FindGem(template.Id) != null)
+            {
+                var gem = EffectRuntime.MakeGem(rng, template.Id);
+                gem.Depth = Math.Max(1, depth);
+                return gem;
+            }
+
+            var item = FromTemplate(template, depth);
+            EffectRuntime.FinishItem(rng, item);
             return item;
         }
 
@@ -212,7 +234,65 @@ namespace Game.Core
                 var count = min + (max > min ? rng.Next(max - min + 1) : 0);
                 for (var n = 0; n < count; n++)
                 {
-                    corpse.Items.Add(FromTemplate(itemTemplate, depth));
+                    corpse.Items.Add(FinishDrop(rng, pack, itemTemplate, depth));
+                }
+            }
+        }
+
+        public static void RollChestLoot(Random rng, ContentPack pack, int depth, Chest chest)
+        {
+            if (rng == null)
+            {
+                throw new ArgumentNullException(nameof(rng));
+            }
+
+            if (chest == null)
+            {
+                throw new ArgumentNullException(nameof(chest));
+            }
+
+            chest.Items.Clear();
+            chest.Gold = 0;
+            var goldMul = EffectRuntime.ChestGoldMul(chest);
+            var world = pack != null ? pack.World : null;
+            if (world == null)
+            {
+                world = ContentPack.CreateDefaultWorld();
+            }
+
+            if (world.ChestGoldChance > 0 && rng.NextDouble() < world.ChestGoldChance)
+            {
+                var min = Math.Max(0, world.ChestGoldMin);
+                var max = Math.Max(min, world.ChestGoldMax);
+                chest.Gold = min + (max > min ? rng.Next(max - min + 1) : 0);
+                chest.Gold = Math.Max(0, (int)Math.Round(chest.Gold * goldMul));
+            }
+
+            if (world.ChestDrops == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < world.ChestDrops.Count; i++)
+            {
+                var drop = world.ChestDrops[i];
+                if (drop.Chance <= 0 || rng.NextDouble() >= drop.Chance)
+                {
+                    continue;
+                }
+
+                var itemTemplate = pack != null ? pack.FindItem(drop.ItemId) : null;
+                if (itemTemplate == null)
+                {
+                    continue;
+                }
+
+                var min = drop.MinCount < 1 ? 1 : drop.MinCount;
+                var max = drop.MaxCount < min ? min : drop.MaxCount;
+                var count = min + (max > min ? rng.Next(max - min + 1) : 0);
+                for (var n = 0; n < count; n++)
+                {
+                    chest.Items.Add(FinishDrop(rng, pack, itemTemplate, depth));
                 }
             }
         }
@@ -221,10 +301,14 @@ namespace Game.Core
         {
             if (rng.Next(100) < 35)
             {
-                return CreatePotion(depth);
+                var potion = CreatePotion(depth);
+                EffectRuntime.FinishItem(rng, potion);
+                return potion;
             }
 
-            return RollEquipment(rng, depth);
+            var rolled = RollEquipment(rng, depth);
+            EffectRuntime.FinishItem(rng, rolled);
+            return rolled;
         }
 
         /// <summary>Clamp any source of gear to the depth cap so clients or external AI cannot inflate stats.</summary>

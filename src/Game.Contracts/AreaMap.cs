@@ -9,7 +9,13 @@ namespace Game.Core
         Square = 2,
         Tavern = 3,
         Gate = 4,
-        Arena = 5
+        Arena = 5,
+        Hall = 6,
+        Tower = 7,
+        Alley = 8,
+        Temple = 9,
+        Lodge = 10,
+        Stage = 11
     }
 
     public sealed class AreaTile
@@ -61,12 +67,13 @@ namespace Game.Core
             // North is Y-1. Tavern is north of the square, the gate is east, streets fill the rest.
             return FromAscii(MapIds.Town, new[]
             {
-                "#######",
-                "#T....#",
-                "#.....#",
-                "#S...G#",
-                "#.....#",
-                "#######"
+                "#########",
+                "#T.P.B..#",
+                "#.......#",
+                "#S.W...G#",
+                "#K.R.M..#",
+                "#.......#",
+                "#########"
             }, 1, 3);
         }
 
@@ -129,6 +136,30 @@ namespace Game.Core
                     x = 2;
                     y = 2;
                     return;
+                case TownRoom.Hall:
+                    x = 3;
+                    y = 3;
+                    return;
+                case TownRoom.Tower:
+                    x = 5;
+                    y = 4;
+                    return;
+                case TownRoom.Alley:
+                    x = 1;
+                    y = 4;
+                    return;
+                case TownRoom.Temple:
+                    x = 3;
+                    y = 1;
+                    return;
+                case TownRoom.Lodge:
+                    x = 3;
+                    y = 4;
+                    return;
+                case TownRoom.Stage:
+                    x = 5;
+                    y = 1;
+                    return;
                 default:
                     x = 1;
                     y = 3;
@@ -145,6 +176,12 @@ namespace Game.Core
                 case AreaTileKind.Tavern: return "tavern";
                 case AreaTileKind.Gate: return "gate";
                 case AreaTileKind.Arena: return "arena";
+                case AreaTileKind.Hall: return "hall";
+                case AreaTileKind.Tower: return "tower";
+                case AreaTileKind.Alley: return "alley";
+                case AreaTileKind.Temple: return "temple";
+                case AreaTileKind.Lodge: return "lodge";
+                case AreaTileKind.Stage: return "stage";
                 default: return "floor";
             }
         }
@@ -158,6 +195,12 @@ namespace Game.Core
                 case AreaTileKind.Tavern: return 'T';
                 case AreaTileKind.Gate: return 'G';
                 case AreaTileKind.Arena: return 'A';
+                case AreaTileKind.Hall: return 'W';
+                case AreaTileKind.Tower: return 'M';
+                case AreaTileKind.Alley: return 'K';
+                case AreaTileKind.Temple: return 'P';
+                case AreaTileKind.Lodge: return 'R';
+                case AreaTileKind.Stage: return 'B';
                 default: return '.';
             }
         }
@@ -171,6 +214,12 @@ namespace Game.Core
                 case 'T': return AreaTileKind.Tavern;
                 case 'G': return AreaTileKind.Gate;
                 case 'A': return AreaTileKind.Arena;
+                case 'W': return AreaTileKind.Hall;
+                case 'M': return AreaTileKind.Tower;
+                case 'K': return AreaTileKind.Alley;
+                case 'P': return AreaTileKind.Temple;
+                case 'R': return AreaTileKind.Lodge;
+                case 'B': return AreaTileKind.Stage;
                 default: return AreaTileKind.Floor;
             }
         }

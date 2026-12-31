@@ -37,6 +37,13 @@ namespace Game.Core
         EnterDungeon,
         LeaveDungeon,
         OpenChest,
+        UnlockChest,
+        Cast,
+        Socket,
+        Unsocket,
+        Read,
+        Chance,
+        Rescue,
         Pickup,
         Equip,
         UseItem,
@@ -83,7 +90,10 @@ namespace Game.Core
         Ask,
         Color,
         ReloadCode,
-        Debug
+        Debug,
+        Talk,
+        ClassAdmin,
+        Button
     }
 
     public enum AreaKind
@@ -97,7 +107,13 @@ namespace Game.Core
         Square = 0,
         Tavern = 1,
         DungeonGate = 2,
-        Arena = 3
+        Arena = 3,
+        Hall = 4,
+        Tower = 5,
+        Alley = 6,
+        Temple = 7,
+        Lodge = 8,
+        Stage = 9
     }
 
     public enum TileKind

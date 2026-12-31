@@ -106,6 +106,23 @@ namespace Game.Core
             return text;
         }
 
+        public static void CopyCharacterLoadout(BattleUnit unit, Character c)
+        {
+            if (unit == null || c == null)
+            {
+                return;
+            }
+
+            unit.Statuses = c.Statuses ?? new List<ActiveStatus>();
+            unit.Enchantments = c.Weapon != null && c.Weapon.Enchantments != null ? c.Weapon.Enchantments : new List<AppliedEnchantment>();
+            unit.ArmorEnchantments = c.Armor != null && c.Armor.Enchantments != null ? c.Armor.Enchantments : new List<AppliedEnchantment>();
+            unit.WeaponSockets = c.Weapon != null && c.Weapon.Sockets != null ? c.Weapon.Sockets : new List<string>();
+            unit.ArmorSockets = c.Armor != null && c.Armor.Sockets != null ? c.Armor.Sockets : new List<string>();
+            unit.Skills = new List<string>();
+            if (c.Weapon != null && c.Weapon.Anomaly && c.Weapon.Skills != null) unit.Skills.AddRange(c.Weapon.Skills);
+            if (c.Armor != null && c.Armor.Anomaly && c.Armor.Skills != null) unit.Skills.AddRange(c.Armor.Skills);
+        }
+
         public static BattleUnit? ChooseTarget(BattleState battle, BattleUnit attacker, Random rng, bool allowSwitch)
         {
             BattleUnit? current = null;
@@ -321,7 +338,7 @@ namespace Game.Core
             for (var i = 0; i < party.Count && i < 4; i++)
             {
                 var c = party[i];
-                battle.Units.Add(new BattleUnit
+                var unit = new BattleUnit
                 {
                     Id = c.Name,
                     DisplayName = c.Name,
@@ -331,14 +348,18 @@ namespace Game.Core
                     X = teamIndex,
                     Y = i,
                     Hp = Math.Max(1, c.Hp),
-                    MaxHp = c.MaxHp,
+                    MaxHp = c.MaxHp + c.GearHpBonus,
                     Atk = c.TotalAtk,
                     Def = c.TotalDef,
                     Spd = c.Spd,
                     MoveRange = c.MoveRange,
                     AttackRange = c.AttackRange,
                     IsMonster = false
-                });
+                };
+                CopyCharacterLoadout(unit, c);
+                unit.Atk = EffectRuntime.EffectiveAtk(unit, c);
+                unit.Def = EffectRuntime.EffectiveDef(unit, c);
+                battle.Units.Add(unit);
                 if (side == BattleSide.Party && !battle.PartyNames.Contains(c.Name))
                 {
                     battle.PartyNames.Add(c.Name);
@@ -352,7 +373,7 @@ namespace Game.Core
             for (var i = 0; i < monsters.Count && i < 4; i++)
             {
                 var m = monsters[i];
-                battle.Units.Add(new BattleUnit
+                var unit = new BattleUnit
                 {
                     Id = "m" + i + "-" + m.TemplateId,
                     DisplayName = m.Name,
@@ -369,8 +390,13 @@ namespace Game.Core
                     Spd = m.Spd,
                     MoveRange = m.MoveRange,
                     AttackRange = m.AttackRange,
-                    IsMonster = true
-                });
+                    IsMonster = true,
+                    Modifiers = m.Modifiers ?? new List<AppliedModifier>(),
+                    Statuses = m.Statuses ?? new List<ActiveStatus>()
+                };
+                unit.Atk = EffectRuntime.EffectiveAtk(unit, null);
+                unit.Def = EffectRuntime.EffectiveDef(unit, null);
+                battle.Units.Add(unit);
             }
         }
     }
