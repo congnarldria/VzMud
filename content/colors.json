@@ -23,6 +23,7 @@
     "map.trap": "1;91",
     "map.effect": "93",
     "map.magic": "95",
-    "status.afk": "2;90"
+    "status.afk": "2;90",
+    "map.rift": "1;95"
   }
 }

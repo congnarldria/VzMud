@@ -52,7 +52,7 @@ public class MovementAndPartyTests
     public void Tile_holds_at_most_four_characters()
     {
         var world = new GameWorld(3);
-        foreach (var name in new[] { "甲", "乙", "丙", "丁" })
+        foreach (var name in new[] { "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10" })
         {
             world.Join(Character.CreateNew(name));
             var entered = world.ExecuteText(name, "enter");
@@ -88,11 +88,12 @@ public class MovementAndPartyTests
 
         world.Join(Character.CreateNew("戊"));
         world.ExecuteText("戊", "enter");
-        // Owner congestion rule: 5th player enters as passing-through (cannot fight/rest)
-        var passing = world.ExecuteText("戊", "e");
-        Assert.True(passing.Ok);
-        Assert.True(world.GetPlayer("戊")!.PassingThrough);
-        Assert.False(world.ExecuteText("戊", "rest").Ok);
+        // Owner rule: maxPlayersPerTile is now 10 (5th player settles normally, and tile is Crowded > 4 bodies)
+        var fifth = world.ExecuteText("戊", "e");
+        Assert.True(fifth.Ok);
+        Assert.False(world.GetPlayer("戊")!.PassingThrough);
+        Assert.True(world.GetCrowdingMalus(2, 1, out var cEn, out _) > 0);
+        Assert.Equal("(Crowded)", cEn);
     }
 
     [Fact]

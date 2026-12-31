@@ -148,7 +148,8 @@ namespace Game.Core
             var isUnlimited = IsUnlimitedOccupancy("dungeon:1", nx, ny);
             var destSettled = CountSettledOnDungeonTile(nx, ny);
             var staying = members.Count(m => m.Character.X == nx && m.Character.Y == ny && CountsTowardOccupancy(m));
-            var enteringPassingThrough = !isUnlimited && (destSettled - staying + members.Count > DungeonMap.MaxOccupantsPerTile);
+            var tileCap = Math.Max(1, _state.Content.World?.MaxPlayersPerTile ?? 10);
+            var enteringPassingThrough = !isUnlimited && (destSettled - staying + members.Count > tileCap);
 
             var fromX = player.Character.X;
             var fromY = player.Character.Y;
@@ -337,7 +338,8 @@ namespace Game.Core
             }
 
             var members = PartyMembers(player).Where(p => p.Online).ToList();
-            if (CountOnTile(Map.StartX, Map.StartY) + members.Count > DungeonMap.MaxOccupantsPerTile)
+            var enterCap = Math.Max(1, _state.Content.World?.MaxPlayersPerTile ?? 10);
+            if (!IsUnlimitedOccupancy("dungeon:1", Map.StartX, Map.StartY) && CountSettledOnDungeonTile(Map.StartX, Map.StartY) + members.Count > enterCap)
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.gateCrowded"));
                 result.Ok = false;

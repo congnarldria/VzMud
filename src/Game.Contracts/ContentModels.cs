@@ -101,6 +101,10 @@ namespace Game.Core
         public List<SensingSkillDef> SensingSkills { get; set; } = new List<SensingSkillDef>();
         public List<string> MapRevealMaps { get; set; } = new List<string> { "town", "arena" };
         public List<NpcRankDef> NpcRanks { get; set; } = new List<NpcRankDef>();
+        public int MaxPlayersPerTile { get; set; } = 10;
+        public CrowdingConfig Crowding { get; set; } = new CrowdingConfig();
+        public AntiCrowdConfig AntiCrowd { get; set; } = new AntiCrowdConfig();
+        public SpatialRiftConfig SpatialRift { get; set; } = new SpatialRiftConfig();
         public List<WallFeatureDef> WallFeatures { get; set; } = new List<WallFeatureDef>();
         public Dictionary<string, List<BilingualText>> DungeonTileDescriptions { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
         public int ChestGoldMin { get; set; } = 6;

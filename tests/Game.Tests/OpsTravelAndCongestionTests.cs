@@ -30,7 +30,7 @@ namespace Game.Tests
             Assert.Null(world.ApplyContent(new ContentFolderStore(RepoContentDir()).Load()));
 
             // Place 4 settled players on (2,1)
-            for (var i = 1; i <= 4; i++)
+            for (var i = 1; i <= 10; i++)
             {
                 var p = Character.CreateNew("Settled" + i);
                 world.Join(p);

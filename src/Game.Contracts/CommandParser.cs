@@ -429,6 +429,13 @@ namespace Game.Core
                 return cmd;
             }
 
+            if (v == "stabilize")
+            {
+                cmd.Type = ActionType.Stabilize;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
             if (v == "dumpplacements")
             {
                 cmd.Type = ActionType.DumpPlacements;

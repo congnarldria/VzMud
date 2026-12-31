@@ -937,5 +937,30 @@
       "maxTrainLevel": 10,
       "canGrantNpcClass": true
     }
-  ]
+  ],
+  "maxPlayersPerTile": 10,
+  "crowding": {
+    "crowdedBodyThreshold": 4,
+    "veryCrowdedBodyThreshold": 10,
+    "crowdedMalus": 0.08,
+    "veryCrowdedMalus": 0.25
+  },
+  "antiCrowd": {
+    "participationXpShare": 0.2,
+    "reinforcementPlayerThreshold": 8,
+    "reinforcementCooldownMs": 60000,
+    "aggregateMinCount": 3
+  },
+  "spatialRift": {
+    "rollingWindowMs": 6000,
+    "baseOverloadThreshold": 60,
+    "perDepthThreshold": 15,
+    "baseMaxHpDamageFraction": 0.08,
+    "baseDurationMs": 15000,
+    "radius1SizeThreshold": 2,
+    "radius2SizeThreshold": 4,
+    "distance1Falloff": 0.6,
+    "distance2Falloff": 0.35,
+    "spreadChanceAtExtreme": 0.15
+  }
 }

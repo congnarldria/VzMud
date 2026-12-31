@@ -32,6 +32,8 @@ namespace Game.Core
         public string TrainerId { get; set; } = "";
         public int MaxLevel { get; set; } = 3;
         public string RequiredRank { get; set; } = "master"; // apprentice..legend
+        /// <summary>home (natural talent), related (learned), or foreign (clumsy).</summary>
+        public string Affinity { get; set; } = "home";
     }
 
     public sealed class ClassSkillCatalog

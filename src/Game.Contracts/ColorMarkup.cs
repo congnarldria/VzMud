@@ -41,6 +41,7 @@ namespace Game.Core
             scheme.Codes["map.effect"] = "93";
             scheme.Codes["map.magic"] = "95";
             scheme.Codes["status.afk"] = "2;90";
+            scheme.Codes["map.rift"] = "1;95";
             scheme.Codes["reset"] = "0";
             return scheme;
         }

@@ -24,10 +24,10 @@ public class CharacterAndPromptTests
         var store = new ContentFolderStore(RepoContentDir());
         var pack = store.Load();
         Assert.Null(pack.Classes.Validate());
-        Assert.Equal(61, pack.Classes.Classes.Count(c => !c.IsNpcClass));
+        Assert.Equal(64, pack.Classes.Classes.Count(c => !c.IsNpcClass)); // 61 core tree + 3 dedicated companion paths
         Assert.Equal(1, pack.Classes.Classes.Count(c => c.Tier == 0));
         Assert.Equal(4, pack.Classes.Classes.Count(c => c.Tier == 1));
-        Assert.Equal(8, pack.Classes.Classes.Count(c => c.Tier == 30));
+        Assert.Equal(11, pack.Classes.Classes.Count(c => c.Tier == 30)); // 8 core + summoner, beast-tamer, necromancer
         Assert.Equal(16, pack.Classes.Classes.Count(c => c.Tier == 60));
         Assert.Equal(32, pack.Classes.Classes.Count(c => c.Tier == 90));
 

@@ -422,6 +422,8 @@ namespace Game.Core
                 TickAfkAndLinkDead(result);
                 TickTownReturn(result);
                 TickShutdown(result);
+                TickSpatialRifts(result);
+                TickCrowdReinforcement(result);
                 TickWorldUnlocked(result);
                 TickCombatUnlocked(result);
                 return result;

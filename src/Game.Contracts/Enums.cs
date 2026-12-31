@@ -117,7 +117,8 @@ namespace Game.Core
         Train,
         Apprentice,
         Summon,
-        DumpPlacements
+        DumpPlacements,
+        Stabilize
     }
 
     public enum AreaKind

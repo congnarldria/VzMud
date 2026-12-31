@@ -12,6 +12,31 @@ namespace Game.Core
         // NO use-based skill leveling! XP spent from current level progress only (never de-levels).
         // =====================================================================
 
+
+        public string GetSkillAffinity(Character ch, string skillId)
+        {
+            var cls = _state.Content.Classes?.Classes.FirstOrDefault(c => string.Equals(c.Id, ch.ClassId, StringComparison.OrdinalIgnoreCase));
+            var slot = cls?.LearnableSkills?.FirstOrDefault(s => string.Equals(s.SkillId, skillId, StringComparison.OrdinalIgnoreCase));
+            if (slot == null) return "foreign";
+            return string.IsNullOrWhiteSpace(slot.Affinity) ? "home" : slot.Affinity.ToLowerInvariant();
+        }
+
+        public double ComputeSkillSuccessChance(Character ch, string skillId)
+        {
+            var aff = GetSkillAffinity(ch, skillId);
+            var lv = EffectiveSkillLevel(ch, skillId);
+            var baseRate = aff == "home" ? 0.92 : aff == "related" ? 0.72 : 0.45;
+            return Math.Min(0.99, baseRate + Math.Max(0, lv - 1) * 0.02);
+        }
+
+        public static string QualitativeAffinityLabel(string lang, string affinity)
+        {
+            var zh = Loc.IsChinese(lang);
+            if (string.Equals(affinity, "home", StringComparison.OrdinalIgnoreCase)) return zh ? "天賦專精" : "Natural Talent";
+            if (string.Equals(affinity, "related", StringComparison.OrdinalIgnoreCase)) return zh ? "習藝" : "Trained";
+            return zh ? "生疏" : "Clumsy";
+        }
+
         public int SkillXpCost(ClassSkillDef def, int nextLevel)
         {
             return Math.Max(1, def.BaseXpCost + Math.Max(0, nextLevel - 1) * def.XpCostPerLevel);
@@ -58,7 +83,8 @@ namespace Game.Core
                         : (zh ? $"[升級需 {SkillXpCost(def, nextLv)} XP" + (curLv == 0 && def.GoldCost > 0 ? $" + {def.GoldCost}g" : "") + $"，導師：{slot.TrainerId}]"
                               : $"[Next: {SkillXpCost(def, nextLv)} XP" + (curLv == 0 && def.GoldCost > 0 ? $" + {def.GoldCost}g" : "") + $", trainer: {slot.TrainerId}]");
 
-                    sb.AppendLine($"- {name} ({def.Id}) Lv {curLv}/{slot.MaxLevel} {costTag}");
+                    var affLabel = QualitativeAffinityLabel(lang, slot.Affinity);
+                    sb.AppendLine($"- {name} ({def.Id}) Lv {curLv}/{slot.MaxLevel} [{affLabel}] {costTag}");
                     sb.AppendLine($"  {ColorMarkup.Wrap("dim", desc)}");
                 }
             }

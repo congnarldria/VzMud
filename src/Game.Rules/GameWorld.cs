@@ -607,6 +607,9 @@ namespace Game.Core
                 case ActionType.DumpPlacements:
                     HandleDumpPlacements(result, player, command.Argument);
                     break;
+                case ActionType.Stabilize:
+                    HandleStabilizeSpace(result, player);
+                    break;
                 case ActionType.Say:
                     HandleSay(result, player, command.Argument);
                     break;

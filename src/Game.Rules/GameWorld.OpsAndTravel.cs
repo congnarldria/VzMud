@@ -42,10 +42,7 @@ namespace Game.Core
                     count++;
                 }
             }
-            if (Map.InBounds(x, y))
-            {
-                count += Map[x, y].Monsters.Count;
-            }
+            // Owner rule: occupancy cap counts ONLY settled real player characters!
             return count;
         }
 

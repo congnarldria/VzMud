@@ -42,6 +42,8 @@ namespace Game.Tests
                 {
                     var def = pack.ClassSkills.Find(slot.SkillId);
                     Assert.NotNull(def);
+                    Assert.InRange(slot.UnlockLevel, 1, 99);
+                    Assert.InRange(slot.MaxLevel, 1, 10);
                     usedSkills.Add(def!.Id);
                 }
             }
@@ -166,6 +168,30 @@ namespace Game.Tests
             Assert.Contains(d1, p => p.NationId == "valen");
             Assert.Contains(d1, p => p.NationId == "kaldor");
             Assert.Contains(d1, p => p.NationId == "sable-coast");
+        }
+
+        [Fact]
+        public void Per_class_skill_affinity_gives_home_classes_high_success_and_foreign_classes_clumsy_success()
+        {
+            var clock = new ManualGameClock();
+            var world = new GameWorld(1105, clock, 1000);
+            Assert.Null(world.ApplyContent(new ContentFolderStore(RepoContentDir()).Load()));
+
+            var summoner = Character.CreateNew("HomeSum");
+            summoner.ClassId = "summoner";
+            summoner.SkillLevels["summon-spirit"] = 2;
+
+            var elem = Character.CreateNew("OffSum");
+            elem.ClassId = "elementalist";
+            elem.SkillLevels["summon-spirit"] = 2;
+
+            Assert.Equal("home", world.GetSkillAffinity(summoner, "summon-spirit"));
+            Assert.Equal("foreign", world.GetSkillAffinity(elem, "summon-spirit"));
+            Assert.True(world.ComputeSkillSuccessChance(summoner, "summon-spirit") > world.ComputeSkillSuccessChance(elem, "summon-spirit") + 0.30);
+            Assert.Equal("Natural Talent", GameWorld.QualitativeAffinityLabel("en", "home"));
+            Assert.Equal("Clumsy", GameWorld.QualitativeAffinityLabel("en", "foreign"));
+            Assert.Equal("天賦專精", GameWorld.QualitativeAffinityLabel("zh-TW", "home"));
+            Assert.Equal("生疏", GameWorld.QualitativeAffinityLabel("zh-TW", "foreign"));
         }
     }
 }
