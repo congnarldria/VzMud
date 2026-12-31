@@ -1,0 +1,460 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.Json;
+using Game.Core;
+
+namespace Game.Server
+{
+    /// <summary>
+    /// 同時聽 telnet 文字埠與 JSON Lines 結構化埠。
+    /// 遊戲邏輯只存在 GameWorld；此處負責連線、登入、存檔與廣播。
+    /// </summary>
+    public sealed class GameServerHost : IAsyncDisposable
+    {
+        private readonly GameWorld _world;
+        private readonly AccountStore _store;
+        private readonly TcpListener _telnet;
+        private readonly TcpListener _json;
+        private readonly CancellationTokenSource _cts = new CancellationTokenSource();
+        private readonly List<ConnectedClient> _clients = new List<ConnectedClient>();
+        private readonly object _clientSync = new object();
+        private readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = false
+        };
+
+        public GameServerHost(int telnetPort, int jsonPort, string dataDir, int seed = 20261231)
+        {
+            _world = new GameWorld(seed);
+            _store = new AccountStore(dataDir);
+            _telnet = new TcpListener(IPAddress.Any, telnetPort);
+            _json = new TcpListener(IPAddress.Any, jsonPort);
+
+            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            var key = Environment.GetEnvironmentVariable("MUD_AI_API_KEY");
+            var baseUrl = Environment.GetEnvironmentVariable("MUD_AI_BASE_URL");
+            var model = Environment.GetEnvironmentVariable("MUD_AI_MODEL");
+            var ai = new AiByokDecisionProvider(http, key, baseUrl, model);
+            _world.AiProvider = new FallbackDecisionProvider(ai, new LocalAutoDecisionProvider());
+        }
+
+        public int TelnetPort => ((IPEndPoint)_telnet.LocalEndpoint).Port;
+        public int JsonPort => ((IPEndPoint)_json.LocalEndpoint).Port;
+        public GameWorld World => _world;
+
+        public Task StartAsync()
+        {
+            _telnet.Start();
+            _json.Start();
+            _ = AcceptLoopAsync(_telnet, false, _cts.Token);
+            _ = AcceptLoopAsync(_json, true, _cts.Token);
+            _ = AutoLoopAsync(_cts.Token);
+            Console.WriteLine("Telnet 埠：" + TelnetPort + "  JSON 埠：" + JsonPort);
+            return Task.CompletedTask;
+        }
+
+        public async Task StopAsync()
+        {
+            _cts.Cancel();
+            _telnet.Stop();
+            _json.Stop();
+            await Task.CompletedTask;
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await StopAsync();
+            _cts.Dispose();
+        }
+
+        private async Task AcceptLoopAsync(TcpListener listener, bool json, CancellationToken ct)
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                TcpClient tcp;
+                try
+                {
+                    tcp = await listener.AcceptTcpClientAsync(ct);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+                catch (ObjectDisposedException)
+                {
+                    break;
+                }
+
+                _ = Task.Run(() => json ? HandleJsonAsync(tcp, ct) : HandleTelnetAsync(tcp, ct), ct);
+            }
+        }
+
+        private async Task HandleTelnetAsync(TcpClient tcp, CancellationToken ct)
+        {
+            using (tcp)
+            {
+                tcp.NoDelay = true;
+                var stream = tcp.GetStream();
+                var telnet = new TelnetProtocol(stream);
+                var client = new ConnectedClient { Telnet = telnet };
+                AddClient(client);
+                try
+                {
+                    await telnet.HandshakeAsync(ct);
+                    await telnet.WriteAsync(WelcomeBanner(), ct);
+                    var name = await PromptAsync(telnet, "角色名稱：", true, ct);
+                    if (name == null) return;
+                    var password = await PromptAsync(telnet, "密碼：", false, ct);
+                    if (password == null) return;
+                    await telnet.WriteAsync("\r\n", ct);
+
+                    if (!await LoginAsync(client, name.Trim(), password, ct))
+                    {
+                        await telnet.WriteAsync("登入失敗，連線結束。\r\n", ct);
+                        return;
+                    }
+
+                    while (!ct.IsCancellationRequested)
+                    {
+                        await telnet.WriteAsync("> ", ct);
+                        var line = await telnet.ReadLineAsync(true, ct);
+                        if (line == null) break;
+                        var quit = await ExecuteAndDeliverAsync(client, line, ct);
+                        if (quit) break;
+                    }
+                }
+                catch (IOException)
+                {
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                finally
+                {
+                    await DisconnectAsync(client);
+                }
+            }
+        }
+
+        private async Task HandleJsonAsync(TcpClient tcp, CancellationToken ct)
+        {
+            using (tcp)
+            {
+                tcp.NoDelay = true;
+                var stream = tcp.GetStream();
+                using var reader = new StreamReader(stream, Encoding.UTF8, false, 1024, true);
+                using var writer = new StreamWriter(stream, new UTF8Encoding(false), 1024, true) { AutoFlush = true, NewLine = "\n" };
+                var client = new ConnectedClient { JsonWriter = writer };
+                AddClient(client);
+                try
+                {
+                    await writer.WriteLineAsync("{\"type\":\"hello\",\"protocol\":1,\"encoding\":\"utf-8\"}");
+                    while (!ct.IsCancellationRequested)
+                    {
+                        var line = await reader.ReadLineAsync(ct);
+                        if (line == null) break;
+                        JsonDocument doc;
+                        try
+                        {
+                            doc = JsonDocument.Parse(line);
+                        }
+                        catch (JsonException)
+                        {
+                            await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"JSON 無法解析\"}");
+                            continue;
+                        }
+
+                        using (doc)
+                        {
+                            var op = doc.RootElement.TryGetProperty("op", out var opEl) ? opEl.GetString() : "";
+                            if (client.PlayerName == null)
+                            {
+                                if (op != "login")
+                                {
+                                    await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"請先 login\"}");
+                                    continue;
+                                }
+
+                                var name = doc.RootElement.GetProperty("name").GetString() ?? "";
+                                var password = doc.RootElement.GetProperty("password").GetString() ?? "";
+                                if (!await LoginAsync(client, name, password, ct))
+                                {
+                                    await writer.WriteLineAsync("{\"type\":\"error\",\"text\":\"登入失敗\"}");
+                                    return;
+                                }
+
+                                continue;
+                            }
+
+                            if (op == "state")
+                            {
+                                await SendStateAsync(client, ct);
+                                continue;
+                            }
+
+                            var text = op == "cmd" && doc.RootElement.TryGetProperty("text", out var t)
+                                ? t.GetString() ?? ""
+                                : line;
+                            var quit = await ExecuteAndDeliverAsync(client, text, ct);
+                            if (quit) break;
+                        }
+                    }
+                }
+                catch (IOException)
+                {
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                finally
+                {
+                    await DisconnectAsync(client);
+                }
+            }
+        }
+
+        private async Task<bool> LoginAsync(ConnectedClient client, string name, string password, CancellationToken ct)
+        {
+            Character character;
+            string message;
+            if (!_store.TryLoginOrRegister(name, password, out character, out message))
+            {
+                await SendToAsync(client, message, ct);
+                return false;
+            }
+
+            var join = _world.Join(character);
+            if (!join.Ok)
+            {
+                await DeliverAsync(join, ct);
+                return false;
+            }
+
+            client.PlayerName = character.Name;
+            await SendToAsync(client, message, ct);
+            await DeliverAsync(join, ct);
+            await BroadcastStatesAsync(ct);
+            return true;
+        }
+
+        private async Task<bool> ExecuteAndDeliverAsync(ConnectedClient client, string line, CancellationToken ct)
+        {
+            if (client.PlayerName == null)
+            {
+                return true;
+            }
+
+            var result = _world.ExecuteText(client.PlayerName, line);
+            SaveOnline();
+            await DeliverAsync(result, ct);
+            await BroadcastStatesAsync(ct);
+            if (result.Disconnect)
+            {
+                var leave = _world.Leave(client.PlayerName);
+                SaveNamed(client.PlayerName);
+                await DeliverAsync(leave, ct);
+                client.PlayerName = null;
+                return true;
+            }
+
+            return false;
+        }
+
+        private async Task AutoLoopAsync(CancellationToken ct)
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                try
+                {
+                    await Task.Delay(1200, ct);
+                    var tick = _world.TickAuto();
+                    if (tick.Messages.Count > 0)
+                    {
+                        SaveOnline();
+                        await DeliverAsync(tick, ct);
+                        await BroadcastStatesAsync(ct);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+            }
+        }
+
+        private async Task DeliverAsync(CommandResult result, CancellationToken ct)
+        {
+            foreach (var msg in result.Messages)
+            {
+                foreach (var target in ResolveTargets(msg))
+                {
+                    await SendToAsync(target, msg.Text, ct);
+                }
+            }
+        }
+
+        private List<ConnectedClient> ResolveTargets(GameMessage msg)
+        {
+            lock (_clientSync)
+            {
+                var online = _clients.Where(c => c.PlayerName != null).ToList();
+                switch (msg.Scope)
+                {
+                    case MessageScope.All:
+                        return online;
+                    case MessageScope.Party:
+                    {
+                        var actor = _world.GetPlayer(msg.ActorName);
+                        return online.Where(c =>
+                        {
+                            if (c.PlayerName == msg.ActorName) return false;
+                            var p = _world.GetPlayer(c.PlayerName!);
+                            if (actor == null || p == null) return false;
+                            if (actor.PartyId != null) return actor.PartyId == p.PartyId;
+                            return false;
+                        }).ToList();
+                    }
+                    case MessageScope.Tile:
+                    {
+                        var actor = _world.GetPlayer(msg.ActorName);
+                        return online.Where(c =>
+                        {
+                            var p = _world.GetPlayer(c.PlayerName!);
+                            return actor != null && p != null && SamePlace(actor, p);
+                        }).ToList();
+                    }
+                    case MessageScope.OthersOnTile:
+                    {
+                        var actor = _world.GetPlayer(msg.ActorName);
+                        return online.Where(c =>
+                        {
+                            if (c.PlayerName == msg.ActorName) return false;
+                            var p = _world.GetPlayer(c.PlayerName!);
+                            return actor != null && p != null && SamePlace(actor, p);
+                        }).ToList();
+                    }
+                    default:
+                        return online.Where(c => string.Equals(c.PlayerName, msg.ActorName, StringComparison.OrdinalIgnoreCase)).ToList();
+                }
+            }
+        }
+
+        private static bool SamePlace(PlayerState a, PlayerState b)
+        {
+            if (a.Character.Area != b.Character.Area) return false;
+            if (a.Character.Area == AreaKind.Town) return a.Character.TownRoom == b.Character.TownRoom;
+            return a.Character.X == b.Character.X && a.Character.Y == b.Character.Y;
+        }
+
+        private async Task SendToAsync(ConnectedClient client, string text, CancellationToken ct)
+        {
+            if (client.Telnet != null)
+            {
+                await client.Telnet.WriteAsync(text + "\r\n", ct);
+            }
+            else if (client.JsonWriter != null)
+            {
+                var payload = JsonSerializer.Serialize(new { type = "log", text }, _jsonOptions);
+                await client.JsonWriter.WriteLineAsync(payload);
+            }
+        }
+
+        private async Task SendStateAsync(ConnectedClient client, CancellationToken ct)
+        {
+            if (client.PlayerName == null || client.JsonWriter == null)
+            {
+                return;
+            }
+
+            var snap = _world.BuildSnapshot(client.PlayerName);
+            var payload = JsonSerializer.Serialize(new { type = "state", state = snap }, _jsonOptions);
+            await client.JsonWriter.WriteLineAsync(payload);
+        }
+
+        private async Task BroadcastStatesAsync(CancellationToken ct)
+        {
+            List<ConnectedClient> jsonClients;
+            lock (_clientSync)
+            {
+                jsonClients = _clients.Where(c => c.JsonWriter != null && c.PlayerName != null).ToList();
+            }
+
+            foreach (var c in jsonClients)
+            {
+                await SendStateAsync(c, ct);
+            }
+        }
+
+        private async Task DisconnectAsync(ConnectedClient client)
+        {
+            if (client.PlayerName != null)
+            {
+                var leave = _world.Leave(client.PlayerName);
+                SaveNamed(client.PlayerName);
+                try
+                {
+                    await DeliverAsync(leave, CancellationToken.None);
+                }
+                catch (IOException)
+                {
+                }
+
+                client.PlayerName = null;
+            }
+
+            RemoveClient(client);
+        }
+
+        private void SaveOnline()
+        {
+            foreach (var name in _world.OnlineNames())
+            {
+                SaveNamed(name);
+            }
+        }
+
+        private void SaveNamed(string name)
+        {
+            var c = _world.ExportCharacter(name);
+            if (c != null)
+            {
+                _store.SaveCharacter(c);
+            }
+        }
+
+        private void AddClient(ConnectedClient client)
+        {
+            lock (_clientSync) _clients.Add(client);
+        }
+
+        private void RemoveClient(ConnectedClient client)
+        {
+            lock (_clientSync) _clients.Remove(client);
+        }
+
+        private static async Task<string?> PromptAsync(TelnetProtocol telnet, string prompt, bool echo, CancellationToken ct)
+        {
+            await telnet.WriteAsync(prompt, ct);
+            return await telnet.ReadLineAsync(echo, ct);
+        }
+
+        private static string WelcomeBanner()
+        {
+            return
+                "========================================\r\n" +
+                "  地城戰棋 MUD  ·  伺服器權威  ·  UTF-8\r\n" +
+                "  新名稱會自動建立角色。密碼至少 4 碼。\r\n" +
+                "  輸入「說明」查看指令。禁止客戶端作弊。\r\n" +
+                "========================================\r\n";
+        }
+
+        private sealed class ConnectedClient
+        {
+            public string? PlayerName { get; set; }
+            public TelnetProtocol? Telnet { get; set; }
+            public StreamWriter? JsonWriter { get; set; }
+        }
+    }
+}

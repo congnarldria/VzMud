@@ -1,0 +1,107 @@
+using Game.Core;
+
+namespace Game.Tests;
+
+public class MovementAndPartyTests
+{
+    [Fact]
+    public void Compass_and_facing_movement_are_server_resolved()
+    {
+        var world = new GameWorld(1);
+        world.Join(Character.CreateNew("甲"));
+        world.ExecuteText("甲", "進入地城");
+        var p = world.GetPlayer("甲")!;
+        Assert.Equal(AreaKind.Dungeon, p.Character.Area);
+        Assert.Equal(1, p.Character.X);
+        Assert.Equal(1, p.Character.Y);
+        Assert.Equal(Direction.East, p.Character.Facing);
+
+        world.ExecuteText("甲", "前進");
+        Assert.Equal(2, p.Character.X);
+        Assert.Equal(1, p.Character.Y);
+
+        world.ExecuteText("甲", "左轉");
+        Assert.Equal(Direction.North, p.Character.Facing);
+        var blocked = world.ExecuteText("甲", "前進");
+        Assert.Contains(blocked.Messages, m => m.Text.Contains("牆"));
+        Assert.Equal(2, p.Character.X);
+        Assert.Equal(1, p.Character.Y);
+
+        world.ExecuteText("甲", "西");
+        Assert.Equal(1, p.Character.X);
+        Assert.Equal(Direction.West, p.Character.Facing);
+    }
+
+    [Fact]
+    public void Party_moves_together_on_the_same_tile()
+    {
+        var world = new GameWorld(2);
+        world.Join(Character.CreateNew("甲"));
+        world.Join(Character.CreateNew("乙"));
+        world.ExecuteText("甲", "邀請 乙");
+        world.ExecuteText("乙", "接受");
+        world.ExecuteText("甲", "進入地城");
+        world.ExecuteText("甲", "東");
+
+        Assert.Equal(2, world.GetPlayer("甲")!.Character.X);
+        Assert.Equal(2, world.GetPlayer("乙")!.Character.X);
+        Assert.Equal(1, world.GetPlayer("乙")!.Character.Y);
+    }
+
+    [Fact]
+    public void Tile_holds_at_most_four_characters()
+    {
+        var world = new GameWorld(3);
+        foreach (var name in new[] { "甲", "乙", "丙", "丁" })
+        {
+            world.Join(Character.CreateNew(name));
+            var entered = world.ExecuteText(name, "進入地城");
+            Assert.True(entered.Ok);
+        }
+
+        world.Join(Character.CreateNew("戊"));
+        var blocked = world.ExecuteText("戊", "進入地城");
+        Assert.False(blocked.Ok);
+        Assert.Contains(blocked.Messages, m => m.Text.Contains("擠") || m.Text.Contains("最多"));
+        Assert.Equal(AreaKind.Town, world.GetPlayer("戊")!.Character.Area);
+    }
+
+    [Fact]
+    public void Party_cannot_enter_tile_that_would_exceed_four()
+    {
+        var world = new GameWorld(4);
+        foreach (var name in new[] { "甲", "乙", "丙", "丁" })
+        {
+            world.Join(Character.CreateNew(name));
+            world.ExecuteText(name, "進入地城");
+        }
+
+        world.ExecuteText("甲", "邀請 乙");
+        world.ExecuteText("乙", "接受");
+        world.ExecuteText("丙", "邀請 丁");
+        world.ExecuteText("丁", "接受");
+
+        world.ExecuteText("甲", "東");
+        world.ExecuteText("丙", "東");
+        Assert.Equal(2, world.GetPlayer("丙")!.Character.X);
+        Assert.Equal(2, world.GetPlayer("丁")!.Character.X);
+
+        world.Join(Character.CreateNew("戊"));
+        world.ExecuteText("戊", "進入地城");
+        var blocked = world.ExecuteText("戊", "東");
+        Assert.False(blocked.Ok);
+        Assert.Contains(blocked.Messages, m => m.Text.Contains("最多"));
+        Assert.Equal(1, world.GetPlayer("戊")!.Character.X);
+    }
+
+    [Fact]
+    public void Client_cannot_pick_arbitrary_coordinates_outside_engine()
+    {
+        var world = new GameWorld(5);
+        world.Join(Character.CreateNew("甲"));
+        world.ExecuteText("甲", "進入地城");
+        var beforeX = world.GetPlayer("甲")!.Character.X;
+        world.ExecuteText("甲", "移動 9 9");
+        Assert.Equal(beforeX, world.GetPlayer("甲")!.Character.X);
+    }
+}
