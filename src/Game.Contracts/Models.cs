@@ -317,6 +317,8 @@ namespace Game.Core
         public int MoveRange { get; set; } = 2;
         public int AttackRange { get; set; } = 1;
         public int Depth { get; set; } = 1;
+        /// <summary>Level chosen by an administrator when spawning; zero for naturally placed monsters.</summary>
+        public int Level { get; set; } = 0;
         /// <summary>When the server aggro switch is on, this monster starts a fight on sight.</summary>
         public bool Aggressive { get; set; } = true;
         public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();

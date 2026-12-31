@@ -84,19 +84,34 @@ namespace Game.Core
             }
         }
 
-        private void RecordBattleDamage(CommandResult result, BattleState battle, int damage)
+        private void RecordBattleDamage(CommandResult result, BattleState battle, int damage, BattleUnit source)
         {
             if (!battle.IsArena && damage > 0)
             {
-                RecordTileDamage(result, battle.TileX, battle.TileY, damage);
+                if (source.OwnerPlayerName != null && !source.IsMonster)
+                {
+                    var p = Find(source.OwnerPlayerName);
+                    RecordAttributedDamage(result, battle.TileX, battle.TileY, damage,
+                        "player:" + source.OwnerPlayerName,
+                        p != null ? p.Name : source.OwnerPlayerName,
+                        p != null ? p.Name : source.OwnerPlayerName);
+                }
+                else
+                {
+                    RecordAttributedDamage(result, battle.TileX, battle.TileY, damage,
+                        "battle:" + battle.Id + ":" + source.Id,
+                        ColorMarkup.Strip(BattleEngine.Display(source, "en")),
+                        ColorMarkup.Strip(BattleEngine.Display(source, "zh-TW")));
+                }
             }
         }
 
-        private void AfterPlayerDamage(CommandResult result, PlayerState player, int damage, bool affectsRift = true)
+        private void AfterPlayerDamage(CommandResult result, PlayerState player, int damage, bool affectsRift = true,
+            string? caster = null)
         {
             if (affectsRift && damage > 0 && player.Character.Area == AreaKind.Dungeon)
             {
-                RecordTileDamage(result, player.Character.X, player.Character.Y, damage);
+                RecordEnvironmentDamage(result, player.Character.X, player.Character.Y, damage, caster);
             }
 
             RestoreGod(player);
@@ -109,11 +124,16 @@ namespace Game.Core
 
             var god = string.Equals(parts[0], "godmode", StringComparison.OrdinalIgnoreCase);
             var info = string.Equals(parts[0], "riftinfo", StringComparison.OrdinalIgnoreCase);
-            if (!god && !info) return false;
+            var spawn = string.Equals(parts[0], "spawn", StringComparison.OrdinalIgnoreCase);
+            if (!god && !info && !spawn) return false;
 
             if (!RequireAdmin(result, player)) return true;
             var argument = parts.Length > 1 ? parts[1].Trim().ToLowerInvariant() : "";
-            if (god)
+            if (spawn)
+            {
+                HandleAdminSpawn(result, player, argument);
+            }
+            else if (god)
             {
                 HandleGodMode(result, player, argument);
             }
@@ -183,13 +203,17 @@ namespace Game.Core
             var now = _state.Clock.NowMs;
             var cutoff = now - cfg.RollingWindowMs;
             var total = _tileDamageLog.TryGetValue(DungeonMap.Key(c.X, c.Y), out var samples)
-                ? samples.Where(s => s.AtMs >= cutoff).Sum(s => s.Amount)
+                ? samples.Where(s => s.AtMs >= cutoff).Sum(s => (long)s.Amount)
                 : 0;
             var depth = Map[c.X, c.Y].Depth;
-            var threshold = cfg.BaseOverloadThreshold + depth * cfg.PerDepthThreshold;
+            var threshold = GetRiftThreshold(c.X, c.Y, cfg);
 
             var sb = new StringBuilder();
             sb.Append(Loc.F(lang, "debug.riftinfo.summary", c.X, c.Y, depth, total, threshold, cfg.RollingWindowMs / 1000.0));
+            sb.AppendLine();
+            sb.Append(Loc.F(lang, "debug.riftinfo.threshold", threshold, Math.Max(0L, threshold - total),
+                cfg.BaseOverloadThreshold, cfg.PerDepthThreshold));
+            AppendRiftContributors(sb, c.X, c.Y, cutoff, lang);
             var count = 0;
             foreach (var rift in _rifts.Values
                 .OrderBy(r => Math.Abs(r.CenterX - c.X) + Math.Abs(r.CenterY - c.Y)))

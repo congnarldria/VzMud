@@ -22,8 +22,10 @@ namespace Game.Core
     public sealed class SpatialRiftConfig
     {
         public int RollingWindowMs { get; set; } = 6000;
-        public int BaseOverloadThreshold { get; set; } = 60;
-        public int PerDepthThreshold { get; set; } = 15;
+        // Calibrated to the sustained six-second output of a fully geared level-60 attacker.
+        // See docs/spatial-rifts.md. No level gate: every source of recorded damage counts.
+        public int BaseOverloadThreshold { get; set; } = 2000;
+        public int PerDepthThreshold { get; set; } = 0;
         public double BaseMaxHpDamageFraction { get; set; } = 0.08;
         public int BaseDurationMs { get; set; } = 15000;
         public int Radius1SizeThreshold { get; set; } = 2;

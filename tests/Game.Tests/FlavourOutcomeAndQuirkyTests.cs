@@ -131,7 +131,7 @@ namespace Game.Tests
             world.ExecuteText("QuirkyA", "enter");
             a.Hp = 40; a.MaxHp = 100;
             world.ApplyQuirkyStatus(pa, "rift-touched");
-            world.RecordTileDamage(new CommandResult(), 1, 1, 100);
+            world.RecordTileDamage(new CommandResult(), 1, 1, 2000);
             world.TickCombat();
             Assert.True(a.Hp > 40);
         }

@@ -235,14 +235,14 @@ namespace Game.Core
                                     ? baseDmg * 2 : baseDmg;
                                 var monsterBefore = m.Hp;
                                 m.Hp = Math.Max(0, m.Hp - dmg);
-                                RecordTileDamage(result, x, y, Math.Max(0, monsterBefore - m.Hp));
+                                RecordEnvironmentDamage(result, x, y, Math.Max(0, monsterBefore - m.Hp), eff.Caster);
                             }
                             if (def.FriendlyFire)
                             {
                                 foreach (var p in _state.Players.Values.Where(p => p.Online && p.Character.Area == AreaKind.Dungeon && p.Character.X == x && p.Character.Y == y))
                                 {
                                     p.Character.Hp = Math.Max(1, p.Character.Hp - baseDmg);
-                                    AfterPlayerDamage(result, p, baseDmg);
+                                    AfterPlayerDamage(result, p, baseDmg, caster: eff.Caster);
                                 }
                             }
                         }
@@ -302,7 +302,7 @@ namespace Game.Core
                 var def = EffectCatalog.SpatialSkills.Find(trap.SkillId);
                 var dmg = def != null ? Math.Max(1, (int)Math.Round(def.Magnitude)) : 10;
                 player.Character.Hp = Math.Max(1, player.Character.Hp - dmg);
-                AfterPlayerDamage(result, player, dmg);
+                AfterPlayerDamage(result, player, dmg, caster: trap.Caster);
                 tile.TileEffects.Remove(trap);
                 var lang = Lang(player);
                 result.Add(player.Name, ColorMarkup.Wrap("negative", Loc.IsChinese(lang)

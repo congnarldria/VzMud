@@ -106,9 +106,11 @@ namespace Game.Tests
 
             // Overload (1,1) twice -> creates rift and grows it to Size 2 (radius 1!)
             var rRes = new CommandResult();
-            world.RecordTileDamage(rRes, 1, 1, 90);
+            var cfg = world.Content.World!.SpatialRift;
+            var threshold = cfg.BaseOverloadThreshold + world.Map[1, 1].Depth * cfg.PerDepthThreshold;
+            world.RecordTileDamage(rRes, 1, 1, threshold);
             Assert.Single(world.ActiveRifts);
-            world.RecordTileDamage(rRes, 1, 1, 90);
+            world.RecordTileDamage(rRes, 1, 1, threshold);
             Assert.Equal(2, world.ActiveRifts["1,1"].Size);
 
             // Tick damages EVERYONE (players AND monsters!), and Rift Ward reduces damage for p2!

@@ -452,7 +452,7 @@ namespace Game.Core
                     EffectRuntime.TickStatuses(ticking.Statuses, now, ref hp, ticking.MaxHp);
                     if (hp < ticking.Hp)
                     {
-                        RecordBattleDamage(result, battle, ticking.Hp - hp);
+                        RecordBattleDamage(result, battle, ticking.Hp - hp, ticking);
                     }
                     ticking.Hp = hp;
                     RestoreGodUnit(ticking);
@@ -525,7 +525,7 @@ namespace Game.Core
                 attacker.Hp = Math.Max(0, dodgeCtx.TargetHp);
                 RecordBattleDamage(result, battle,
                     Math.Max(0, dodgeDefenderHp - Math.Max(0, Math.Min(defender.MaxHp, dodgeCtx.Hp))) +
-                    Math.Max(0, dodgeAttackerHp - attacker.Hp));
+                    Math.Max(0, dodgeAttackerHp - attacker.Hp), defender);
                 RestoreGodUnit(defender);
                 RestoreGodUnit(attacker);
                 foreach (var name in CombatViewers(battle))
@@ -542,14 +542,16 @@ namespace Game.Core
             BattleEngine.ResolveAttack(battle, attacker, defender, "en", defenderGod, out var dealt);
             // Preserve the displayed hit amount while recording the full incoming damage to a god player.
             var dmg = defenderGod ? Math.Min(Math.Max(0, before), dealt) : dealt;
-            RecordBattleDamage(result, battle, dealt);
+            RecordBattleDamage(result, battle, dealt, attacker);
 
             var defenderBeforeExtra = defender.Hp;
             var attackerBeforeExtra = attacker.Hp;
             var extra = EffectRuntime.ApplyOnHit(attacker, defender, attackerPlayer != null ? attackerPlayer.Character : null, ref dmg);
-            RecordBattleDamage(result, battle,
-                Math.Max(0, defenderBeforeExtra - defender.Hp) +
-                (ReferenceEquals(attacker, defender) ? 0 : Math.Max(0, attackerBeforeExtra - attacker.Hp)));
+            RecordBattleDamage(result, battle, Math.Max(0, defenderBeforeExtra - defender.Hp), attacker);
+            if (!ReferenceEquals(attacker, defender))
+            {
+                RecordBattleDamage(result, battle, Math.Max(0, attackerBeforeExtra - attacker.Hp), defender);
+            }
             RestoreGodUnit(defender);
             RestoreGodUnit(attacker);
 
@@ -566,7 +568,7 @@ namespace Game.Core
                 var defenderBeforeCrit = defender.Hp;
                 defender.Hp = Math.Max(0, defender.Hp - bonus);
                 dmg += bonus;
-                RecordBattleDamage(result, battle, defenderGod ? bonus : Math.Max(0, defenderBeforeCrit - defender.Hp));
+                RecordBattleDamage(result, battle, defenderGod ? bonus : Math.Max(0, defenderBeforeCrit - defender.Hp), attacker);
                 RestoreGodUnit(defender);
             }
 
@@ -631,7 +633,7 @@ namespace Game.Core
                 damage += Math.Max(0, otherBefore - other.Hp);
             }
 
-            RecordBattleDamage(result, battle, damage);
+            RecordBattleDamage(result, battle, damage, unit);
             RestoreGodUnit(unit);
             RestoreGodUnit(other);
             if (player != null && !string.IsNullOrWhiteSpace(ctx.Log.ToString()))

@@ -953,8 +953,8 @@
   },
   "spatialRift": {
     "rollingWindowMs": 6000,
-    "baseOverloadThreshold": 60,
-    "perDepthThreshold": 15,
+    "baseOverloadThreshold": 2000,
+    "perDepthThreshold": 0,
     "baseMaxHpDamageFraction": 0.08,
     "baseDurationMs": 15000,
     "radius1SizeThreshold": 2,

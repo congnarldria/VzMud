@@ -151,8 +151,8 @@ namespace Game.Core
             var cutoff = now - cfg.RollingWindowMs;
             samples.RemoveAll(s => s.AtMs < cutoff);
 
-            var rollingTotal = samples.Sum(s => s.Amount);
-            var threshold = cfg.BaseOverloadThreshold + Map[x, y].Depth * cfg.PerDepthThreshold;
+            var rollingTotal = samples.Sum(s => (long)s.Amount);
+            var threshold = GetRiftThreshold(x, y, cfg);
             if (rollingTotal < threshold) return;
 
             if (_rifts.TryGetValue(key, out var existing))
@@ -235,6 +235,11 @@ namespace Game.Core
                 }
             }
             foreach (var k in expired) _rifts.Remove(k);
+            foreach (var k in _riftContributors.Keys.ToList())
+            {
+                _riftContributors[k].RemoveAll(c => c.AtMs < now - cfg.RollingWindowMs);
+                if (_riftContributors[k].Count == 0) _riftContributors.Remove(k);
+            }
             if (_rifts.Count == 0) return;
 
             // 1. Damage players & companions in any active rift field
