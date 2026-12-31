@@ -6,25 +6,48 @@ namespace Game.Core
 {
     public sealed partial class GameWorld
     {
-        private ContentPack _content = ContentPack.CreateBuiltIn();
-        private readonly List<MonsterSpawn> _liveNpcs = new List<MonsterSpawn>();
-        private readonly Dictionary<string, NpcPlacement> _livePlacement =
-            new Dictionary<string, NpcPlacement>(StringComparer.OrdinalIgnoreCase);
+        public HashSet<string> Admins
+        {
+            get { return _state.Admins; }
+        }
 
-        public HashSet<string> Admins { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        public HashSet<string> BotPlayers { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        public IContentStore? ContentStore { get; set; }
-        public IAssistantBridge? Bridge { get; set; }
-        public Action<string>? AdminNotice { get; set; }
+        public HashSet<string> BotPlayers
+        {
+            get { return _state.BotPlayers; }
+        }
+
+        public IContentStore? ContentStore
+        {
+            get { return _state.ContentStore; }
+            set { _state.ContentStore = value; }
+        }
+
+        public IAssistantBridge? Bridge
+        {
+            get { return _state.Bridge; }
+            set { _state.Bridge = value; }
+        }
+
+        public Action<string>? AdminNotice
+        {
+            get { return _state.AdminNotice; }
+            set { _state.AdminNotice = value; }
+        }
+
+        public Func<string?>? CodeReload
+        {
+            get { return _state.CodeReload; }
+            set { _state.CodeReload = value; }
+        }
 
         public ContentPack Content
         {
-            get { return _content; }
+            get { return _state.Content; }
         }
 
         public string? ApplyContent(ContentPack pack)
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
                 return ApplyContentUnlocked(pack);
             }
@@ -32,7 +55,7 @@ namespace Game.Core
 
         public string? ReloadContent()
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
                 return ReloadContentUnlocked();
             }
@@ -70,8 +93,9 @@ namespace Game.Core
                 return error;
             }
 
-            _content = pack;
+            _state.Content = pack;
             Loc.SetOverrides(pack.Help);
+            ColorMarkup.SetScheme(pack.Colors);
             RebuildPlacementsUnlocked();
             return null;
         }
@@ -87,9 +111,9 @@ namespace Game.Core
                 }
             }
 
-            _liveNpcs.Clear();
-            _livePlacement.Clear();
-            foreach (var placement in _content.Placements)
+            _state.LiveNpcs.Clear();
+            _state.LivePlacement.Clear();
+            foreach (var placement in _state.Content.Placements)
             {
                 var depth = 1;
                 if (string.Equals(placement.MapId, MapIds.Dungeon(1), StringComparison.OrdinalIgnoreCase) &&
@@ -98,9 +122,9 @@ namespace Game.Core
                     depth = Map[placement.X, placement.Y].Depth;
                 }
 
-                var spawn = _content.Spawn(placement, depth);
-                _liveNpcs.Add(spawn);
-                _livePlacement[placement.Id] = placement;
+                var spawn = _state.Content.Spawn(placement, depth);
+                _state.LiveNpcs.Add(spawn);
+                _state.LivePlacement[placement.Id] = placement;
 
                 if (string.Equals(placement.MapId, MapIds.Dungeon(1), StringComparison.OrdinalIgnoreCase) &&
                     Map.InBounds(placement.X, placement.Y) && Map[placement.X, placement.Y].Walkable)
@@ -113,6 +137,30 @@ namespace Game.Core
                     {
                         Map[placement.X, placement.Y].Monsters.Add(spawn);
                     }
+                }
+            }
+
+            foreach (var deadId in _state.DeadPlacements.ToList())
+            {
+                if (!_state.LivePlacement.ContainsKey(deadId))
+                {
+                    _state.DeadPlacements.Remove(deadId);
+                    _state.RespawnAt.Remove(deadId);
+                    continue;
+                }
+
+                RemovePlacementFromMapUnlocked(deadId);
+            }
+        }
+
+        private void RemovePlacementFromMapUnlocked(string placementId)
+        {
+            for (var y = 0; y < Map.Height; y++)
+            {
+                for (var x = 0; x < Map.Width; x++)
+                {
+                    Map[x, y].Monsters.RemoveAll(m => string.Equals(m.PlacementId, placementId, StringComparison.OrdinalIgnoreCase));
+                    Map[x, y].Npcs.RemoveAll(m => string.Equals(m.PlacementId, placementId, StringComparison.OrdinalIgnoreCase));
                 }
             }
         }
@@ -138,10 +186,16 @@ namespace Game.Core
             result.Add(player.Name, Loc.F(Lang(player), "ok.here", CurrentMapId(player), player.Character.X, player.Character.Y));
         }
 
-        private void HandleReload(CommandResult result, PlayerState player)
+        private void HandleReload(CommandResult result, PlayerState player, string argument)
         {
             if (!RequireAdmin(result, player))
             {
+                return;
+            }
+
+            if (string.Equals((argument ?? "").Trim(), "code", StringComparison.OrdinalIgnoreCase))
+            {
+                HandleReloadCode(result, player);
                 return;
             }
 
@@ -155,6 +209,54 @@ namespace Game.Core
             }
 
             result.Add(player.Name, Loc.T(Lang(player), "ok.reload"));
+        }
+
+        private void HandleReloadCode(CommandResult result, PlayerState player)
+        {
+            var reload = CodeReload;
+            if (reload == null)
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.codeReloadOff"));
+                result.Ok = false;
+                return;
+            }
+
+            var error = reload();
+            if (!string.IsNullOrEmpty(error))
+            {
+                result.Add(player.Name, Loc.F(Lang(player), "error.codeReload", error));
+                result.Ok = false;
+                NotifyAdmins(Loc.F("en", "error.codeReload", error));
+                return;
+            }
+
+            result.Add(player.Name, Loc.T(Lang(player), "ok.codeReload"));
+        }
+
+        private void HandleColor(CommandResult result, PlayerState player, string argument)
+        {
+            var value = (argument ?? "").Trim().ToLowerInvariant();
+            if (value == "on" || value == "1" || value == "true")
+            {
+                player.Character.ColorEnabled = true;
+            }
+            else if (value == "off" || value == "0" || value == "false")
+            {
+                player.Character.ColorEnabled = false;
+            }
+            else if (value.Length == 0)
+            {
+                result.Add(player.Name, Loc.F(Lang(player), "ok.color", player.Character.ColorEnabled ? "on" : "off"));
+                return;
+            }
+            else
+            {
+                result.Add(player.Name, Loc.T(Lang(player), "error.colorSyntax"));
+                result.Ok = false;
+                return;
+            }
+
+            result.Add(player.Name, Loc.F(Lang(player), "ok.color", player.Character.ColorEnabled ? "on" : "off"));
         }
 
         private void HandleNpc(CommandResult result, PlayerState player, string argument)
@@ -209,7 +311,7 @@ namespace Game.Core
             SyncMapPosition(player);
             var mapId = CurrentMapId(player);
             RoomOverride? found = null;
-            foreach (var room in _content.Rooms)
+            foreach (var room in _state.Content.Rooms)
             {
                 if (!string.Equals(room.MapId, mapId, StringComparison.OrdinalIgnoreCase))
                 {
@@ -243,7 +345,7 @@ namespace Game.Core
                     found.Y = player.Character.Y;
                 }
 
-                _content.Rooms.Add(found);
+                _state.Content.Rooms.Add(found);
             }
 
             found.Description = text.Trim();
@@ -268,7 +370,7 @@ namespace Game.Core
                 return;
             }
 
-            var now = _clock.NowMs;
+            var now = _state.Clock.NowMs;
             if (player.LastAskMs > 0 && now - player.LastAskMs < 5000)
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.askRate"));
@@ -325,7 +427,7 @@ namespace Game.Core
                 return;
             }
 
-            if (_content.FindTemplate(templateId) == null)
+            if (_state.Content.FindTemplate(templateId) == null)
             {
                 result.Add(player.Name, Loc.F(Lang(player), "error.npcTemplate", templateId));
                 result.Ok = false;
@@ -342,7 +444,7 @@ namespace Game.Core
                 X = player.Character.X,
                 Y = player.Character.Y
             };
-            _content.Placements.Add(placement);
+            _state.Content.Placements.Add(placement);
             PersistPlacements(result, player);
             RebuildPlacementsUnlocked();
             result.Add(player.Name, Loc.F(Lang(player), "ok.npcAdd", placement.Id, placement.MapId, placement.X, placement.Y));
@@ -357,7 +459,7 @@ namespace Game.Core
                 return;
             }
 
-            var match = _content.Placements.FirstOrDefault(p =>
+            var match = _state.Content.Placements.FirstOrDefault(p =>
                 string.Equals(p.Id, id.Trim(), StringComparison.OrdinalIgnoreCase) ||
                 p.Id.StartsWith(id.Trim(), StringComparison.OrdinalIgnoreCase));
             if (match == null)
@@ -367,7 +469,7 @@ namespace Game.Core
                 return;
             }
 
-            _content.Placements.Remove(match);
+            _state.Content.Placements.Remove(match);
             PersistPlacements(result, player);
             RebuildPlacementsUnlocked();
             result.Add(player.Name, Loc.F(Lang(player), "ok.npcRemove", match.Id));
@@ -382,7 +484,7 @@ namespace Game.Core
 
             try
             {
-                ContentStore.SavePlacements(_content.Placements);
+                ContentStore.SavePlacements(_state.Content.Placements);
             }
             catch (Exception ex)
             {
@@ -400,7 +502,7 @@ namespace Game.Core
 
             try
             {
-                ContentStore.SaveRooms(_content.Rooms);
+                ContentStore.SaveRooms(_state.Content.Rooms);
             }
             catch (Exception ex)
             {
@@ -435,10 +537,10 @@ namespace Game.Core
             SyncMapPosition(player);
             var mapId = CurrentMapId(player);
             var list = new List<MonsterSpawn>();
-            foreach (var spawn in _liveNpcs)
+            foreach (var spawn in _state.LiveNpcs)
             {
                 NpcPlacement placement;
-                if (!_livePlacement.TryGetValue(spawn.PlacementId, out placement))
+                if (!_state.LivePlacement.TryGetValue(spawn.PlacementId, out placement))
                 {
                     continue;
                 }
@@ -456,7 +558,7 @@ namespace Game.Core
         private RoomOverride? FindRoomOverride(PlayerState player)
         {
             var mapId = CurrentMapId(player);
-            foreach (var room in _content.Rooms)
+            foreach (var room in _state.Content.Rooms)
             {
                 if (!string.Equals(room.MapId, mapId, StringComparison.OrdinalIgnoreCase))
                 {

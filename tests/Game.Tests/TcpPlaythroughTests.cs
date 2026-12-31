@@ -22,31 +22,32 @@ public class TcpPlaythroughTests
         await a.LoginAsync("測試甲", "pass-a");
         await b.LoginAsync("測試乙", "pass-b");
 
-        await a.SendAsync("邀請 測試乙");
+        await a.SendAsync("invite 測試乙");
         await b.WaitForAsync("invited");
-        await b.SendAsync("接受");
+        await b.SendAsync("accept");
         await a.WaitForAsync("joined");
 
-        await a.SendAsync("進入地城");
+        await a.SendAsync("enter");
         await a.WaitForAsync("dark dungeon");
-        await a.SendAsync("東");
+        await a.SendAsync("e");
         await a.WaitForAsync("(2,1)");
-        await a.SendAsync("東");
+        await a.SendAsync("e");
         var room = await a.WaitForAsync("Goblin");
         Assert.DoesNotContain("Combat begins", room);
+        Assert.Contains("(goblin)", room);
         await a.SendAsync("kill g");
         var battleText = await a.WaitForAsync("[Combat]");
         Assert.Contains("[Combat]", battleText);
 
-        await a.SendAsync("自動");
-        await b.SendAsync("自動");
+        await a.SendAsync("auto");
+        await b.SendAsync("auto");
         var victory = await a.WaitForAsync("Victory", TimeSpan.FromSeconds(25));
-        Assert.Contains("Loot", victory);
+        Assert.Contains("corpse", victory);
 
-        await a.SendAsync("手動");
-        await b.SendAsync("手動");
-        await a.SendAsync("撿起");
-        await a.SendAsync("狀態");
+        await a.SendAsync("manual");
+        await b.SendAsync("manual");
+        await a.SendAsync("get all");
+        await a.SendAsync("score");
         var after = await a.WaitForAsync("Gold");
         Assert.Contains("Gold", after);
     }

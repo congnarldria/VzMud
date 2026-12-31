@@ -18,6 +18,7 @@ namespace Game.Core
         public List<MinimapTile> Tiles { get; set; } = new List<MinimapTile>();
         public List<PartyMemberSnapshot> Party { get; set; } = new List<PartyMemberSnapshot>();
         public List<OccupantSnapshot> Occupants { get; set; } = new List<OccupantSnapshot>();
+        public List<EntitySnapshot> Entities { get; set; } = new List<EntitySnapshot>();
         public BattleSnapshot? Battle { get; set; }
         public int Hp { get; set; }
         public int MaxHp { get; set; }
@@ -37,6 +38,7 @@ namespace Game.Core
         public bool HasLoot { get; set; }
         public int OccupantCount { get; set; }
         public int Depth { get; set; }
+        public string EntityType { get; set; } = "";
     }
 
     public sealed class PartyMemberSnapshot
@@ -54,6 +56,16 @@ namespace Game.Core
         public int X { get; set; }
         public int Y { get; set; }
         public string Facing { get; set; } = "N";
+        public string EntityType { get; set; } = "player";
+    }
+
+    public sealed class EntitySnapshot
+    {
+        public string Name { get; set; } = "";
+        public string Id { get; set; } = "";
+        public string EntityType { get; set; } = "";
+        public int X { get; set; }
+        public int Y { get; set; }
     }
 
     public sealed class BattleSnapshot
@@ -79,6 +91,8 @@ namespace Game.Core
         public int MaxHp { get; set; }
         public bool Acted { get; set; }
         public string? Owner { get; set; }
+        public string EntityType { get; set; } = "player";
+        public string TargetId { get; set; } = "";
     }
 
     public sealed class BattleCellSnapshot

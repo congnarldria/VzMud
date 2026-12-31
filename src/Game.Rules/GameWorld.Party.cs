@@ -68,14 +68,14 @@ namespace Game.Core
                 return;
             }
 
-            if (player.PendingInvitePartyId == null || !_parties.ContainsKey(player.PendingInvitePartyId))
+            if (player.PendingInvitePartyId == null || !_state.Parties.ContainsKey(player.PendingInvitePartyId))
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.noInvite"));
                 result.Ok = false;
                 return;
             }
 
-            var party = _parties[player.PendingInvitePartyId];
+            var party = _state.Parties[player.PendingInvitePartyId];
             var leader = Find(party.LeaderName);
             if (leader == null || !leader.Online || !SamePlace(leader, player))
             {
@@ -122,7 +122,7 @@ namespace Game.Core
             }
 
             Party party;
-            if (_parties.TryGetValue(player.PendingInvitePartyId, out party))
+            if (_state.Parties.TryGetValue(player.PendingInvitePartyId, out party))
             {
                 var leader = Find(party.LeaderName);
                 result.Add(party.LeaderName, Loc.F(leader != null ? Lang(leader) : "en", "ok.inviteDeclined", player.Name));
@@ -145,7 +145,7 @@ namespace Game.Core
 
         private void DisbandParty(CommandResult result, PlayerState player)
         {
-            if (player.PartyId == null || !_parties.ContainsKey(player.PartyId))
+            if (player.PartyId == null || !_state.Parties.ContainsKey(player.PartyId))
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.noParty"));
                 result.Ok = false;
@@ -159,7 +159,7 @@ namespace Game.Core
                 return;
             }
 
-            var party = _parties[player.PartyId];
+            var party = _state.Parties[player.PartyId];
             foreach (var name in party.MemberNames.ToList())
             {
                 var member = Find(name);
@@ -170,40 +170,40 @@ namespace Game.Core
                 }
             }
 
-            _parties.Remove(party.Id);
+            _state.Parties.Remove(party.Id);
         }
 
         private void ShowParty(CommandResult result, PlayerState player)
         {
             var members = PartyMembers(player);
             var lines = members.Select(m =>
-                (IsLeader(m) ? "* " : "- ") + m.Name + " HP " + m.Character.Hp + "/" + m.Character.MaxHp);
+                (IsLeader(m) ? "* " : "- ") + EntityLabel.Player(m.Name) + " HP " + m.Character.Hp + "/" + m.Character.MaxHp);
             result.Add(player.Name, Loc.T(Lang(player), "party.title") + "\n" + string.Join("\n", lines));
         }
 
         private Party EnsureParty(PlayerState player)
         {
-            if (player.PartyId != null && _parties.ContainsKey(player.PartyId))
+            if (player.PartyId != null && _state.Parties.ContainsKey(player.PartyId))
             {
-                return _parties[player.PartyId];
+                return _state.Parties[player.PartyId];
             }
 
             var party = new Party { LeaderName = player.Name };
             party.MemberNames.Add(player.Name);
-            _parties[party.Id] = party;
+            _state.Parties[party.Id] = party;
             player.PartyId = party.Id;
             return party;
         }
 
         private void RemoveFromParty(CommandResult result, PlayerState player, bool offline)
         {
-            if (player.PartyId == null || !_parties.ContainsKey(player.PartyId))
+            if (player.PartyId == null || !_state.Parties.ContainsKey(player.PartyId))
             {
                 player.PartyId = null;
                 return;
             }
 
-            var party = _parties[player.PartyId];
+            var party = _state.Parties[player.PartyId];
             party.MemberNames.RemoveAll(n => string.Equals(n, player.Name, StringComparison.OrdinalIgnoreCase));
             player.PartyId = null;
             if (!offline)
@@ -230,7 +230,7 @@ namespace Game.Core
                     }
                 }
 
-                _parties.Remove(party.Id);
+                _state.Parties.Remove(party.Id);
                 return;
             }
 
@@ -245,9 +245,9 @@ namespace Game.Core
         private List<PlayerState> PartyMembers(PlayerState player)
         {
             var list = new List<PlayerState>();
-            if (player.PartyId != null && _parties.ContainsKey(player.PartyId))
+            if (player.PartyId != null && _state.Parties.ContainsKey(player.PartyId))
             {
-                foreach (var name in _parties[player.PartyId].MemberNames)
+                foreach (var name in _state.Parties[player.PartyId].MemberNames)
                 {
                     var m = Find(name);
                     if (m != null)
@@ -267,12 +267,12 @@ namespace Game.Core
 
         private bool IsLeader(PlayerState player)
         {
-            if (player.PartyId == null || !_parties.ContainsKey(player.PartyId))
+            if (player.PartyId == null || !_state.Parties.ContainsKey(player.PartyId))
             {
                 return true;
             }
 
-            return string.Equals(_parties[player.PartyId].LeaderName, player.Name, StringComparison.OrdinalIgnoreCase);
+            return string.Equals(_state.Parties[player.PartyId].LeaderName, player.Name, StringComparison.OrdinalIgnoreCase);
         }
 
         private bool CanLeadExploration(PlayerState player)

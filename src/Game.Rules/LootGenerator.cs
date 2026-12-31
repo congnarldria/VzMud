@@ -126,6 +126,97 @@ namespace Game.Core
             }
         }
 
+        public static Item FromTemplate(ItemTemplate template, int depth)
+        {
+            if (template == null)
+            {
+                throw new ArgumentNullException(nameof(template));
+            }
+
+            var kind = ItemKind.Misc;
+            if (string.Equals(template.Kind, "weapon", StringComparison.OrdinalIgnoreCase))
+            {
+                kind = ItemKind.Weapon;
+            }
+            else if (string.Equals(template.Kind, "armor", StringComparison.OrdinalIgnoreCase))
+            {
+                kind = ItemKind.Armor;
+            }
+            else if (string.Equals(template.Kind, "potion", StringComparison.OrdinalIgnoreCase))
+            {
+                kind = ItemKind.Potion;
+            }
+
+            var item = new Item
+            {
+                Name = template.Name,
+                ShortId = template.Id,
+                Kind = kind,
+                AtkBonus = template.AtkBonus,
+                DefBonus = template.DefBonus,
+                HealAmount = template.HealAmount,
+                Depth = Math.Max(1, depth),
+                Source = "drop"
+            };
+            ClampToDepth(item);
+            return item;
+        }
+
+        public static void RollMonsterLoot(Random rng, ContentPack pack, NpcTemplate? template, int depth, Corpse corpse)
+        {
+            if (rng == null)
+            {
+                throw new ArgumentNullException(nameof(rng));
+            }
+
+            if (corpse == null)
+            {
+                throw new ArgumentNullException(nameof(corpse));
+            }
+
+            if (template == null)
+            {
+                corpse.Gold += 4 + rng.Next(6);
+                corpse.Items.Add(RollDrop(rng, depth));
+                return;
+            }
+
+            if (template.GoldChance > 0 && rng.NextDouble() < template.GoldChance)
+            {
+                var min = Math.Max(0, template.GoldMin);
+                var max = Math.Max(min, template.GoldMax);
+                corpse.Gold += min + (max > min ? rng.Next(max - min + 1) : 0);
+            }
+
+            if (template.Drops == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < template.Drops.Count; i++)
+            {
+                var drop = template.Drops[i];
+                if (drop.Chance <= 0 || rng.NextDouble() >= drop.Chance)
+                {
+                    continue;
+                }
+
+                var itemTemplate = pack != null ? pack.FindItem(drop.ItemId) : null;
+                if (itemTemplate == null)
+                {
+                    continue;
+                }
+
+                var min = drop.MinCount < 1 ? 1 : drop.MinCount;
+                var max = drop.MaxCount < min ? min : drop.MaxCount;
+                var count = min + (max > min ? rng.Next(max - min + 1) : 0);
+                for (var n = 0; n < count; n++)
+                {
+                    corpse.Items.Add(FromTemplate(itemTemplate, depth));
+                }
+            }
+        }
+
         public static Item RollDrop(Random rng, int depth)
         {
             if (rng.Next(100) < 35)
@@ -160,6 +251,12 @@ namespace Game.Core
             {
                 item.HealAmount = Clamp(item.HealAmount, 1, HealCap(depth));
             }
+            else if (item.Kind == ItemKind.Misc)
+            {
+                item.AtkBonus = 0;
+                item.DefBonus = 0;
+                item.HealAmount = 0;
+            }
         }
 
         public static void EnsureIds(Item item)
@@ -182,6 +279,10 @@ namespace Game.Core
                 else if (item.Kind == ItemKind.Armor)
                 {
                     item.ShortId = "armor";
+                }
+                else
+                {
+                    item.ShortId = "item";
                 }
             }
         }

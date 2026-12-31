@@ -5,7 +5,7 @@ namespace Game.Core
 {
     /// <summary>
     /// Player-facing strings. Default language is English. Traditional Chinese is optional via lang zh-TW.
-    /// Command aliases stay bilingual regardless of the display language.
+    /// Command verbs and target ids are English. Display language can still switch.
     /// </summary>
     public static class Loc
     {
@@ -134,9 +134,9 @@ namespace Game.Core
         {
             switch (templateId)
             {
-                case "slime": return new[] { "Slime", "史萊姆" };
-                case "skeleton": return new[] { "Skeleton", "骷髏兵", "骷髅兵" };
-                default: return new[] { "Goblin", "哥布林" };
+                case "slime": return new[] { "Slime", "slime" };
+                case "skeleton": return new[] { "Skeleton", "skeleton" };
+                default: return new[] { "Goblin", "goblin" };
             }
         }
 
@@ -218,6 +218,15 @@ namespace Game.Core
             ["error.bridgeMissing"] = "The bridge isn't configured.",
             ["ok.here"] = "Map {0}  position ({1},{2})",
             ["ok.reload"] = "Content reloaded.",
+            ["ok.codeReload"] = "Game code reloaded.",
+            ["error.codeReload"] = "Code reload failed: {0}. Keeping the previous code.",
+            ["error.codeReloadOff"] = "Code reload is not available.",
+            ["ok.color"] = "Color is {0}.",
+            ["error.colorSyntax"] = "Use color on or color off.",
+            ["error.debugSyntax"] = "Use debug drops.",
+            ["ok.respawn"] = "Something stirs and returns.",
+            ["look.corpses"] = "Corpses: {0}",
+            ["look.corpseLoot"] = "On the corpse: {0}",
             ["ok.npcNone"] = "No NPCs here.",
             ["ok.npcList"] = "NPCs here:\n{0}",
             ["ok.npcAdd"] = "Placed {0} at {1} ({2},{3}).",
@@ -256,7 +265,7 @@ namespace Game.Core
             ["ok.say"] = "{0}: \"{1}\"",
             ["ok.exp"] = "Gained {0} experience.",
             ["ok.level"] = "Level up! You are now Lv{0}.",
-            ["ok.victory"] = "Victory! Loot is on the ground. Type get.",
+            ["ok.victory"] = "Victory! A corpse remains. Type get.",
             ["ok.defeat"] = "You were defeated and sent back to the tavern to recover.",
             ["ok.arenaWinA"] = "The challenger wins! HP is restored in the arena.",
             ["ok.arenaWinB"] = "The defender wins! HP is restored in the arena.",
@@ -363,9 +372,9 @@ namespace Game.Core
             ["battle.unit"] = "  {0} HP {1}/{2}  target: {3}",
             ["battle.actedMark"] = "",
             ["battle.noTargetShort"] = "none",
-            ["help"] = "======== Commands ========\nTopics: help movement | look | items | combat | party | shop | social | battle | match\nMove: n s e w ne nw se sw u d | go <dir> | forward back left right\nLook: l / look [id]    Items: i / inventory | sc / score | hp\nLoot: get <id|all> | drop <id> | give <id|amount> to <player>\nGear: wield <id> | unwield | wear <id> | remove <id|all>\nFight: kill <id> | hit <id> | flee    Combat is real-time; attacks continue on their own\nParty: party | party invite <id> | party join | party leave | party disband | follow <id>\nShop: list | buy <id>     Talk: say <msg> | 'msg | tell <id> <msg> | reply <msg> | chat <msg> | emote <text> | who\nOther: alias | alias <name> <command $*> | alias -d <name> | h | lang en | lang zh-TW | help | quit\nAliases are saved on the character. Self-aliases and loops are rejected.\nmap shows the explored tiles of the current map, including town, dungeon, and arena.\nAdmins: here | npc list | npc add <templateId> [name] | npc remove <id> | desc here <text> | reload\nBot players: ask <text>\nTargets: any prefix of the id works, case-insensitive. kill g, kill gob, and kill goblin all match.\nIf several things match, the first in room/list order wins. Add a number for the Nth match: kill g 2, potion 3.\nCommands, aliases, ids, and player names are all case-insensitive, including login.\nTraditional Chinese aliases still work, for example 北 and 攻擊哥布林.\nThe server validates every action.",
+            ["help"] = "======== Commands ========\nTopics: help movement | look | items | combat | party | shop | social | battle | match\nMove: n s e w ne nw se sw u d | go <dir> | forward back left right\nLook: l / look [id]    Items: i / inventory | sc / score | hp\nLoot: get <id|all> | drop <id> | give <id|amount> to <player>\nGear: wield <id> | unwield | wear <id> | remove <id|all>\nFight: kill <id> | hit <id> | flee    Combat is real-time; attacks continue on their own\nParty: party | party invite <id> | party join | party leave | party disband | follow <id>\nShop: list | buy <id>     Talk: say <msg> | 'msg | tell <id> <msg> | reply <msg> | chat <msg> | emote <text> | who\nOther: alias | alias <name> <command $*> | alias -d <name> | h | lang en | lang zh-TW | color on|off | help | quit\nAliases are saved on the character. Self-aliases and loops are rejected.\nmap shows the explored tiles of the current map, including town, dungeon, and arena.\nAdmins: here | npc list | npc add <templateId> [name] | npc remove <id> | desc here <text> | reload | reload code\nBot players: ask <text>\nTargets: any prefix of the id works, case-insensitive. kill g, kill gob, and kill goblin all match.\nIf several things match, the first in room/list order wins. Add a number for the Nth match: kill g 2, potion 3.\nShown names include the English id in parentheses, for example Goblin (goblin).\nCommands, aliases, ids, and player names are all case-insensitive, including login.\nCommands and target ids are English only. color on|off toggles ANSI colours.\nThe server validates every action.",
             ["help.movement"] = "Movement: n s e w ne nw se sw u d, or go <dir>. Dungeon crawl also accepts forward, back, left, right. At the dungeon entrance, u returns to town.",
-            ["help.look"] = "l or look shows the room. look <id> examines a player, monster, or item. map shows the tiles you have explored on the current map, including town, dungeon, and arena.",
+            ["help.look"] = "l or look shows the room. look <id> examines a player, monster, item, or corpse. Names show the English id in parentheses. map shows the tiles you have explored on the current map, including town, dungeon, and arena.",
             ["help.items"] = "i / inventory lists items. get <id> or get all picks up loot. drop <id> puts an item down. give <id|amount> to <player> transfers an item or gold. wield/unwield weapons; wear/remove armor.",
             ["help.combat"] = "Monsters in a room do not attack until you kill <id> or hit <id>. That starts a real-time fight and the target fights back. The server heartbeat resolves attacks. flee tries to escape. You can use, wield, look, and say at any time.",
             ["help.party"] = "party shows the group. party invite <id>, party join, party leave, party disband. follow <id> walks with another player. A tile holds at most 4 characters.",
@@ -431,7 +440,7 @@ namespace Game.Core
 
         private static readonly Dictionary<string, string> Zh = new Dictionary<string, string>
         {
-            ["login.banner"] = "========================================\r\n  VzMud  ·  伺服器權威  ·  UTF-8\r\n  新名稱會自動建立角色。密碼至少 4 碼。\r\n  輸入 help 或「說明」查看指令。禁止客戶端作弊。\r\n========================================\r\n",
+            ["login.banner"] = "========================================\r\n  VzMud  ·  伺服器權威  ·  UTF-8\r\n  新名稱會自動建立角色。密碼至少 4 碼。\r\n  輸入 help 查看指令。指令只用英文。禁止客戶端作弊。\r\n========================================\r\n",
             ["login.name"] = "角色名稱：",
             ["login.password"] = "密碼：",
             ["login.failed"] = "登入失敗，連線結束。",
@@ -507,6 +516,15 @@ namespace Game.Core
             ["error.bridgeMissing"] = "橋接尚未設定。",
             ["ok.here"] = "地圖 {0}  位置({1},{2})",
             ["ok.reload"] = "內容已重載。",
+            ["ok.codeReload"] = "遊戲程式已重載。",
+            ["error.codeReload"] = "程式重載失敗：{0}。繼續使用先前的程式。",
+            ["error.codeReloadOff"] = "目前無法重載程式。",
+            ["ok.color"] = "顏色為 {0}。",
+            ["error.colorSyntax"] = "請用 color on 或 color off。",
+            ["error.debugSyntax"] = "請用 debug drops。",
+            ["ok.respawn"] = "有東西重新出現了。",
+            ["look.corpses"] = "屍體：{0}",
+            ["look.corpseLoot"] = "屍體上：{0}",
             ["ok.npcNone"] = "這裡沒有 NPC。",
             ["ok.npcList"] = "這裡的 NPC：\n{0}",
             ["ok.npcAdd"] = "已放置 {0} 於 {1} ({2},{3})。",
@@ -545,7 +563,7 @@ namespace Game.Core
             ["ok.say"] = "{0}：「{1}」",
             ["ok.exp"] = "獲得經驗 {0}。",
             ["ok.level"] = "升級！現在是 Lv{0}。",
-            ["ok.victory"] = "戰鬥勝利！地上留下戰利品，輸入 get。",
+            ["ok.victory"] = "戰鬥勝利！留下一具屍體，輸入 get。",
             ["ok.defeat"] = "你們被打敗，被送回酒館休養。",
             ["ok.arenaWinA"] = "挑戰方獲勝！雙方 HP 已在競技場回復。",
             ["ok.arenaWinB"] = "應戰方獲勝！雙方 HP 已在競技場回復。",
@@ -652,7 +670,7 @@ namespace Game.Core
             ["battle.unit"] = "  {0} HP {1}/{2}  目標：{3}",
             ["battle.actedMark"] = "",
             ["battle.noTargetShort"] = "無",
-            ["help"] = "======== 指令說明 ========\n主題：help movement | look | items | combat | party | shop | social | battle | match\n移動：n s e w ne nw se sw u d｜go <方向>｜forward back left right\n觀察：l / look [id]　物品：i / inventory｜sc / score｜hp\n撿取：get <id|all>｜drop <id>｜give <id|數量> to <玩家>\n裝備：wield <id>｜unwield｜wear <id>｜remove <id|all>\n戰鬥：kill <id>｜hit <id>｜flee　戰鬥即時進行，攻擊會自動繼續\n隊伍：party｜party invite <id>｜party join｜party leave｜party disband｜follow <id>\n商店：list｜buy <id>　交談：say｜'｜tell｜reply｜chat｜emote｜who\n其他：alias｜alias <名稱> <指令 $*>｜alias -d <名稱>｜h｜lang en｜lang zh-TW｜help｜quit\n別名會存到角色上。指向自己或形成循環的別名會被拒絕。\nmap 顯示目前地圖上你已探索的格子，城鎮、地城、競技場都可以。\n管理員：here｜npc list｜npc add <模板id> [名稱]｜npc remove <id>｜desc here <文字>｜reload\nBot 角色：ask <文字>\n目標可用 id 的任意前綴，不分大小寫。kill g、kill gob、kill goblin 都可以。\n多個符合時取房間／列表中的第一個。加數字可選第 N 個：kill g 2、potion 3。\n指令、別名、id、玩家名稱（含登入）都不分大小寫。\n繁中別名仍可用，例如 北、攻擊哥布林。",
+            ["help"] = "======== 指令說明 ========\n主題：help movement | look | items | combat | party | shop | social | battle | match\n移動：n s e w ne nw se sw u d｜go <方向>｜forward back left right\n觀察：l / look [id]　物品：i / inventory｜sc / score｜hp\n撿取：get <id|all>｜drop <id>｜give <id|數量> to <玩家>\n裝備：wield <id>｜unwield｜wear <id>｜remove <id|all>\n戰鬥：kill <id>｜hit <id>｜flee　戰鬥即時進行，攻擊會自動繼續\n隊伍：party｜party invite <id>｜party join｜party leave｜party disband｜follow <id>\n商店：list｜buy <id>　交談：say｜'｜tell｜reply｜chat｜emote｜who\n其他：alias｜alias <名稱> <指令 $*>｜alias -d <名稱>｜h｜lang en｜lang zh-TW｜color on|off｜help｜quit\n別名會存到角色上。指向自己或形成循環的別名會被拒絕。\nmap 顯示目前地圖上你已探索的格子，城鎮、地城、競技場都可以。\n管理員：here｜npc list｜npc add <模板id> [名稱]｜npc remove <id>｜desc here <文字>｜reload\nBot 角色：ask <文字>\n目標可用 id 的任意前綴，不分大小寫。kill g、kill gob、kill goblin 都可以。\n多個符合時取房間／列表中的第一個。加數字可選第 N 個：kill g 2、potion 3。\n指令、別名、id、玩家名稱（含登入）都不分大小寫。\n指令與目標 id 只用英文。color on|off 開關顏色。顯示語言仍可用 lang zh-TW。",
             ["help.movement"] = "移動：n s e w ne nw se sw u d，或 go <方向>。地城也可 forward、back、left、right。在入口輸入 u 可回城。",
             ["help.look"] = "l 或 look 查看房間。look <id> 查看玩家、怪物或物品。map 顯示目前地圖上你已探索的格子，城鎮、地城、競技場都可以。",
             ["help.items"] = "i 查看背包。get <id> 或 get all 撿取。drop <id> 丟下。give <id|數量> to <玩家> 給予物品或金幣。wield/unwield 武器；wear/remove 防具。",

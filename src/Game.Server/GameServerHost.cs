@@ -12,7 +12,11 @@ namespace Game.Server
     /// </summary>
     public sealed class GameServerHost : IAsyncDisposable
     {
-        private readonly GameWorld _world;
+        private IGameWorld _world;
+        private readonly WorldState _state;
+        private readonly RulesLoader _rules;
+        private readonly object _worldSync = new object();
+        private int _codeReloadPending;
         private readonly AccountStore _store;
         private readonly TcpListener _telnet;
         private readonly TcpListener _json;
@@ -29,11 +33,14 @@ namespace Game.Server
         private readonly HashSet<string> _localTrusted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private ContentWatcher? _contentWatcher;
         private BridgeService? _bridge;
+        private RulesWatcher? _rulesWatcher;
 
-        public GameServerHost(int telnetPort, int jsonPort, string dataDir, int seed = 20261231, int combatIntervalMs = GameWorld.DefaultCombatIntervalMs, bool aggro = false, ServerLaunchOptions? launch = null)
+        public GameServerHost(int telnetPort, int jsonPort, string dataDir, int seed = 20261231, int combatIntervalMs = GameConstants.DefaultCombatIntervalMs, bool aggro = false, ServerLaunchOptions? launch = null)
         {
             _launch = launch;
-            _world = new GameWorld(seed, combatIntervalMs: combatIntervalMs, aggro: aggro);
+            _state = new WorldState(seed, combatIntervalMs: combatIntervalMs, aggro: aggro);
+            _rules = new RulesLoader();
+            _world = _rules.Load(_state);
             _store = new AccountStore(dataDir);
             _telnet = new TcpListener(IPAddress.Any, telnetPort);
             _json = new TcpListener(IPAddress.Any, jsonPort);
@@ -43,7 +50,8 @@ namespace Game.Server
             var baseUrl = Environment.GetEnvironmentVariable("MUD_AI_BASE_URL");
             var model = Environment.GetEnvironmentVariable("MUD_AI_MODEL");
             var ai = new AiByokDecisionProvider(http, key, baseUrl, model);
-            _world.AiProvider = new FallbackDecisionProvider(ai, new LocalAutoDecisionProvider());
+            _world.AiProvider = ai;
+            _world.CodeReload = ReloadCodeNow;
 
             if (launch != null)
             {
@@ -64,16 +72,23 @@ namespace Game.Server
                     Console.WriteLine("Content load failed: " + error + ". Using built-in content.");
                 }
 
-                _contentWatcher = new ContentWatcher(content, _world, Console.WriteLine);
+                _contentWatcher = new ContentWatcher(content, () => _world, Console.WriteLine);
                 _bridge = new BridgeService(launch.BridgeDir, launch.BotWebhook, Console.WriteLine);
                 _world.Bridge = _bridge;
                 _world.AdminNotice = text => _ = BroadcastAdminsAsync(text);
+            }
+
+            if (_rules.PluginPath != null)
+            {
+                _rulesWatcher = new RulesWatcher(_rules.PluginPath, () => Interlocked.Exchange(ref _codeReloadPending, 1));
             }
         }
 
         public int TelnetPort => ((IPEndPoint)_telnet.LocalEndpoint).Port;
         public int JsonPort => ((IPEndPoint)_json.LocalEndpoint).Port;
-        public GameWorld World => _world;
+        public IGameWorld World => _world;
+        public WorldState State => _state;
+        public int RulesLoadCount => _rules.LoadCount;
 
         public Task StartAsync()
         {
@@ -91,13 +106,61 @@ namespace Game.Server
             SaveOnline();
             _cts.Cancel();
             _contentWatcher?.Dispose();
+            _rulesWatcher?.Dispose();
+            _rules.Dispose();
             _bridge?.Dispose();
             _telnet.Stop();
             _json.Stop();
             await Task.CompletedTask;
         }
 
-        public int OnlineCount => _world.OnlineNames().Count;
+        public int OnlineCount
+        {
+            get
+            {
+                lock (_worldSync)
+                {
+                    return _world.OnlineNames().Count;
+                }
+            }
+        }
+
+        public string? ReloadCodeNow()
+        {
+            lock (_worldSync)
+            {
+                IGameWorld? next;
+                var error = _rules.Reload(_state, out next);
+                if (error != null || next == null)
+                {
+                    var message = "Code reload failed: " + (error ?? "unknown") + ". Keeping the previous code.";
+                    Console.WriteLine(message);
+                    return error ?? "reload failed";
+                }
+
+                _world = next;
+                Console.WriteLine("Game code reloaded.");
+                return null;
+            }
+        }
+
+        private void ApplyPendingCodeReload()
+        {
+            if (Interlocked.Exchange(ref _codeReloadPending, 0) != 1)
+            {
+                return;
+            }
+
+            var error = ReloadCodeNow();
+            if (error != null)
+            {
+                _ = BroadcastAdminsAsync("Code reload failed: " + error + ". Keeping the previous code.");
+            }
+            else
+            {
+                _ = BroadcastAdminsAsync("Game code reloaded.");
+            }
+        }
 
         public async ValueTask DisposeAsync()
         {
@@ -286,7 +349,11 @@ namespace Game.Server
                 Console.WriteLine("Trusted local login: " + character.Name + " from " + (remote?.ToString() ?? "unknown") + ".");
             }
 
-            var join = _world.Join(character);
+            CommandResult join;
+            lock (_worldSync)
+            {
+                join = _world.Join(character);
+            }
             if (!join.Ok)
             {
                 await DeliverAsync(join, ct);
@@ -308,13 +375,21 @@ namespace Game.Server
                 return true;
             }
 
-            var result = _world.ExecuteText(client.PlayerName, line);
+            CommandResult result;
+            lock (_worldSync)
+            {
+                result = _world.ExecuteText(client.PlayerName, line);
+            }
             SaveOnline();
             await DeliverAsync(result, ct);
             await BroadcastStatesAsync(ct);
             if (result.Disconnect)
             {
-                var leave = _world.Leave(client.PlayerName);
+                CommandResult leave;
+                lock (_worldSync)
+                {
+                    leave = _world.Leave(client.PlayerName);
+                }
                 SaveNamed(client.PlayerName);
                 await DeliverAsync(leave, ct);
                 client.PlayerName = null;
@@ -332,7 +407,12 @@ namespace Game.Server
                 try
                 {
                     await Task.Delay(250, ct);
-                    var combat = _world.TickCombat();
+                    ApplyPendingCodeReload();
+                    CommandResult combat;
+                    lock (_worldSync)
+                    {
+                        combat = _world.TickCombat();
+                    }
                     if (combat.Messages.Count > 0)
                     {
                         SaveOnline();
@@ -343,7 +423,11 @@ namespace Game.Server
                     if ((DateTime.UtcNow - lastAuto).TotalMilliseconds >= 1200)
                     {
                         lastAuto = DateTime.UtcNow;
-                        var tick = _world.TickAuto();
+                        CommandResult tick;
+                        lock (_worldSync)
+                        {
+                            tick = _world.TickAuto();
+                        }
                         if (tick.Messages.Count > 0)
                         {
                             SaveOnline();
@@ -365,9 +449,15 @@ namespace Game.Server
         {
             foreach (var msg in result.Messages)
             {
+                var text = msg.Text;
+                if (!result.Ok && msg.Scope == MessageScope.Self && text.IndexOf(ColorMarkup.Start) < 0)
+                {
+                    text = ColorMarkup.Wrap("error", text);
+                }
+
                 foreach (var target in ResolveTargets(msg))
                 {
-                    await SendToAsync(target, msg.Text, ct);
+                    await SendToAsync(target, text, ct);
                 }
             }
         }
@@ -429,11 +519,23 @@ namespace Game.Server
         {
             if (client.Telnet != null)
             {
-                await client.Telnet.WriteAsync(text + "\r\n", ct);
+                var colored = text;
+                if (client.PlayerName != null)
+                {
+                    var player = _world.GetPlayer(client.PlayerName);
+                    var enabled = player == null || player.Character.ColorEnabled;
+                    colored = ColorMarkup.ToAnsi(text, enabled);
+                }
+                else
+                {
+                    colored = ColorMarkup.ToAnsi(text, true);
+                }
+
+                await client.Telnet.WriteAsync(colored + "\r\n", ct);
             }
             else if (client.JsonWriter != null)
             {
-                var payload = JsonSerializer.Serialize(new { type = "log", text }, _jsonOptions);
+                var payload = JsonSerializer.Serialize(new { type = "log", text = ColorMarkup.Strip(text) }, _jsonOptions);
                 await client.JsonWriter.WriteLineAsync(payload);
             }
         }
@@ -468,7 +570,11 @@ namespace Game.Server
         {
             if (client.PlayerName != null)
             {
-                var leave = _world.Leave(client.PlayerName);
+                CommandResult leave;
+                lock (_worldSync)
+                {
+                    leave = _world.Leave(client.PlayerName);
+                }
                 SaveNamed(client.PlayerName);
                 try
                 {
@@ -495,7 +601,7 @@ namespace Game.Server
             var ready = _bridge.TakeDeliverable(name => online.Contains(name));
             foreach (var msg in ready)
             {
-                await SendToPlayerAsync(msg.Player, "[VzGame] " + msg.Text, ct);
+                await SendToPlayerAsync(msg.Player, ColorMarkup.Wrap("bridge", "[VzGame] " + msg.Text), ct);
             }
         }
 
@@ -508,7 +614,7 @@ namespace Game.Server
 
             foreach (var msg in _bridge.TakeForPlayer(player))
             {
-                await SendToPlayerAsync(player, "[VzGame] " + msg.Text, ct);
+                await SendToPlayerAsync(player, ColorMarkup.Wrap("bridge", "[VzGame] " + msg.Text), ct);
             }
         }
 

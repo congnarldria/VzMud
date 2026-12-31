@@ -11,7 +11,19 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Game.Core\Game.Core.csproj" />
+    <ProjectReference Include="..\Game.Contracts\Game.Contracts.csproj" />
   </ItemGroup>
+
+  <Target Name="CopyRulesPlugin" AfterTargets="Build">
+    <PropertyGroup>
+      <_RulesDll>$(MSBuildThisFileDirectory)..\Game.Rules\bin\$(Configuration)\net8.0\Game.Rules.dll</_RulesDll>
+    </PropertyGroup>
+    <ItemGroup>
+      <_RulesFiles Include="$(MSBuildThisFileDirectory)..\Game.Rules\bin\$(Configuration)\net8.0\Game.Rules.dll" Condition="Exists('$(_RulesDll)')" />
+      <_RulesFiles Include="$(MSBuildThisFileDirectory)..\Game.Rules\bin\$(Configuration)\net8.0\Game.Rules.pdb" Condition="Exists('$(MSBuildThisFileDirectory)..\Game.Rules\bin\$(Configuration)\net8.0\Game.Rules.pdb')" />
+      <_RulesFiles Include="$(MSBuildThisFileDirectory)..\Game.Rules\bin\$(Configuration)\net8.0\Game.Rules.deps.json" Condition="Exists('$(MSBuildThisFileDirectory)..\Game.Rules\bin\$(Configuration)\net8.0\Game.Rules.deps.json')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_RulesFiles)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" Condition="'@(_RulesFiles)' != ''" />
+  </Target>
 
 </Project>

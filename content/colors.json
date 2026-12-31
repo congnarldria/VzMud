@@ -1,0 +1,14 @@
+{
+  "codes": {
+    "monster": "31",
+    "npc": "33",
+    "item": "32",
+    "player": "97",
+    "exit": "34",
+    "title": "1",
+    "system": "96",
+    "error": "91",
+    "bridge": "95",
+    "reset": "0"
+  }
+}

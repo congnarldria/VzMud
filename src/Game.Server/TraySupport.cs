@@ -9,7 +9,7 @@ namespace Game.Server
         public int TelnetPort { get; set; } = 4000;
         public int JsonPort { get; set; } = 4001;
         public string DataDir { get; set; } = DefaultDataDir();
-        public int CombatIntervalMs { get; set; } = Game.Core.GameWorld.DefaultCombatIntervalMs;
+        public int CombatIntervalMs { get; set; } = Game.Core.GameConstants.DefaultCombatIntervalMs;
         public bool Aggro { get; set; }
         public string LogPath { get; set; } = DefaultLogPath();
         public string ContentDir { get; set; } = "";

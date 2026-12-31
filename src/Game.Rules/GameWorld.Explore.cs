@@ -11,7 +11,7 @@ namespace Game.Core
         {
             SyncMapPosition(player);
             Reveal(player);
-            result.Add(player.Name, TextRenderer.MiniMap(this, player, _players.Values, Lang(player)));
+            result.Add(player.Name, TextRenderer.MiniMap(this, player, _state.Players.Values, Lang(player)));
         }
 
         private void HandleSay(CommandResult result, PlayerState player, string text)
@@ -346,22 +346,16 @@ namespace Game.Core
             }
 
             tile.ChestOpened = true;
-            var gold = 8 + _rng.Next(10) + tile.Depth * 3;
+            var gold = 8 + _state.Rng.Next(10) + tile.Depth * 3;
             tile.GroundGold += gold;
-            tile.GroundItems.Add(LootGenerator.RollDrop(_rng, tile.Depth));
+            tile.GroundItems.Add(LootGenerator.RollDrop(_state.Rng, tile.Depth));
             result.Add(player.Name, Loc.T(Lang(player), "ok.chest"), MessageScope.Tile);
         }
 
         private void Pickup(CommandResult result, PlayerState player, string argument)
         {
-            List<Item> ground;
-            int gold;
-            if (!TryGround(player, out ground, out gold))
-            {
-                result.Add(player.Name, Loc.T(Lang(player), "error.nothingPickup"));
-                return;
-            }
-
+            var ground = CollectLootItems(player);
+            var gold = CollectLootGold(player);
             if (ground.Count == 0 && gold <= 0)
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.nothingGround"));
@@ -370,20 +364,23 @@ namespace Game.Core
             }
 
             var wantAll = string.IsNullOrWhiteSpace(argument) ||
-                          string.Equals(argument.Trim(), "all", StringComparison.OrdinalIgnoreCase) ||
-                          argument.Trim() == "全部";
+                          string.Equals(argument.Trim(), "all", StringComparison.OrdinalIgnoreCase);
 
-            if (gold > 0 && (wantAll || string.Equals(argument.Trim(), "gold", StringComparison.OrdinalIgnoreCase) ||
-                             argument.Contains("金")))
+            if (gold > 0 && (wantAll || string.Equals(argument.Trim(), "gold", StringComparison.OrdinalIgnoreCase)))
             {
                 player.Character.Gold += gold;
                 result.Add(player.Name, Loc.F(Lang(player), "ok.gold", gold));
-                SetGroundGold(player, 0);
+                TakeLootGold(player);
                 gold = 0;
             }
 
             if (!wantAll)
             {
+                if (string.Equals((argument ?? "").Trim(), "gold", StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
                 var match = TargetResolver.Resolve(ground, TargetResolver.ItemIds, argument, Lang(player));
                 if (!match.Success)
                 {
@@ -393,7 +390,7 @@ namespace Game.Core
                 }
 
                 var item = match.Value!;
-                ground.Remove(item);
+                RemoveLootItem(player, item);
                 LootGenerator.ClampToDepth(item);
                 player.Character.Inventory.Add(item);
                 result.Add(player.Name, Loc.F(Lang(player), "ok.item", item.Describe(Lang(player))));
@@ -402,12 +399,11 @@ namespace Game.Core
 
             foreach (var item in ground.ToList())
             {
+                RemoveLootItem(player, item);
                 LootGenerator.ClampToDepth(item);
                 player.Character.Inventory.Add(item);
                 result.Add(player.Name, Loc.F(Lang(player), "ok.item", item.Describe(Lang(player))));
             }
-
-            ground.Clear();
         }
 
         private void Equip(CommandResult result, PlayerState player, string argument)
@@ -477,9 +473,9 @@ namespace Game.Core
             player.Character.Inventory.Remove(item);
             var before = player.Character.Hp;
             player.Character.Hp = Math.Min(player.Character.MaxHp, player.Character.Hp + item.HealAmount);
-            if (player.BattleId != null && _battles.ContainsKey(player.BattleId))
+            if (player.BattleId != null && _state.Battles.ContainsKey(player.BattleId))
             {
-                var unit = _battles[player.BattleId].FindUnit(player.Name);
+                var unit = _state.Battles[player.BattleId].FindUnit(player.Name);
                 if (unit != null)
                 {
                     unit.Hp = player.Character.Hp;
@@ -542,8 +538,7 @@ namespace Game.Core
                 var entry = Content.Shop.First(e => string.Equals(e.ItemId, itemId, StringComparison.OrdinalIgnoreCase));
                 price = entry.Price;
             }
-            else if (!string.IsNullOrWhiteSpace(argument) &&
-                     !string.Equals(argument.Trim(), "藥水", StringComparison.OrdinalIgnoreCase))
+            else if (!string.IsNullOrWhiteSpace(argument))
             {
                 var goods = new List<Item> { LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth)) };
                 var match = TargetResolver.Resolve(goods, TargetResolver.ItemIds, argument, Lang(player));
@@ -638,9 +633,9 @@ namespace Game.Core
             var c = player.Character;
             var lang = Lang(player);
             var sb = new StringBuilder();
-            if (player.BattleId != null && _battles.ContainsKey(player.BattleId))
+            if (player.BattleId != null && _state.Battles.ContainsKey(player.BattleId))
             {
-                sb.AppendLine(BattleEngine.Render(_battles[player.BattleId], lang));
+                sb.AppendLine(BattleEngine.Render(_state.Battles[player.BattleId], lang));
                 sb.Append(Loc.T(lang, "look.battleHint"));
                 return sb.ToString();
             }
@@ -648,17 +643,17 @@ namespace Game.Core
             Reveal(player);
             if (c.Area == AreaKind.Town)
             {
-                sb.AppendLine(Loc.F(lang, "look.town", TownNameLive(player, c.TownRoom), TownDescriptionLive(player, c.TownRoom), TownExitsLive(player, c.TownRoom)));
+                sb.AppendLine(ColorMarkup.Wrap("title", Loc.F(lang, "look.town", TownNameLive(player, c.TownRoom), TownDescriptionLive(player, c.TownRoom), ColorMarkup.Wrap("exit", TownExitsLive(player, c.TownRoom)))));
                 var npcs = NpcsHere(player);
                 if (npcs.Count > 0)
                 {
-                    sb.AppendLine(Loc.F(lang, "look.npcs", string.Join(", ", npcs.Select(n => n.Name))));
+                    sb.AppendLine(Loc.F(lang, "look.npcs", EntityLabel.JoinCreatures(npcs, lang)));
                 }
 
                 var people = PeopleHere(player);
                 if (people.Count > 0)
                 {
-                    sb.AppendLine(Loc.F(lang, "look.people", string.Join(", ", people)));
+                    sb.AppendLine(Loc.F(lang, "look.people", string.Join(", ", people.Select(EntityLabel.Player))));
                 }
 
                 AppendGround(sb, player);
@@ -666,18 +661,18 @@ namespace Game.Core
             }
 
             var tile = Map[c.X, c.Y];
-            sb.AppendLine(Loc.F(lang, "look.dungeon", c.X, c.Y, tile.Depth, Loc.DirectionName(lang, c.Facing)));
+            sb.AppendLine(ColorMarkup.Wrap("title", Loc.F(lang, "look.dungeon", c.X, c.Y, tile.Depth, Loc.DirectionName(lang, c.Facing))));
             sb.AppendLine(TileDescription(player, tile));
             var exits = Map.Exits(c.X, c.Y).Select(d => Loc.DirectionName(lang, d));
-            sb.AppendLine(Loc.F(lang, "look.exits", string.Join(", ", exits)));
+            sb.AppendLine(Loc.F(lang, "look.exits", ColorMarkup.Wrap("exit", string.Join(", ", exits))));
             if (tile.HasMonsters)
             {
-                sb.AppendLine(Loc.F(lang, "look.monsters", string.Join(", ", tile.Monsters.Select(m => string.IsNullOrWhiteSpace(m.Name) ? Loc.MonsterName(lang, m.TemplateId) : m.Name))));
+                sb.AppendLine(Loc.F(lang, "look.monsters", EntityLabel.JoinCreatures(tile.Monsters, lang)));
             }
 
             if (tile.Npcs.Count > 0)
             {
-                sb.AppendLine(Loc.F(lang, "look.npcs", string.Join(", ", tile.Npcs.Select(n => n.Name))));
+                sb.AppendLine(Loc.F(lang, "look.npcs", EntityLabel.JoinCreatures(tile.Npcs, lang)));
             }
 
             if (tile.Kind == TileKind.Chest && !tile.ChestOpened)
@@ -685,12 +680,13 @@ namespace Game.Core
                 sb.AppendLine(Loc.T(lang, "look.chest"));
             }
 
+            AppendCorpses(sb, player);
             AppendGround(sb, player);
 
             var here = PeopleHere(player);
             if (here.Count > 0)
             {
-                sb.AppendLine(Loc.F(lang, "look.people", string.Join(", ", here)));
+                sb.AppendLine(Loc.F(lang, "look.people", string.Join(", ", here.Select(EntityLabel.Player))));
             }
 
             sb.Append(Loc.F(lang, "look.party", PartyMembers(player).Count, CountOnTile(c.X, c.Y), DungeonMap.MaxOccupantsPerTile));
@@ -717,9 +713,9 @@ namespace Game.Core
                 bits.Add(Loc.F(Lang(player), "look.gold", gold));
             }
 
-            foreach (var item in ground)
+            if (ground.Count > 0)
             {
-                bits.Add(string.IsNullOrEmpty(item.ShortId) ? item.Name : item.ShortId);
+                bits.Add(EntityLabel.JoinItems(ground, Lang(player)));
             }
 
             sb.AppendLine(Loc.F(Lang(player), "look.ground", string.Join(", ", bits)));
@@ -728,15 +724,15 @@ namespace Game.Core
         private string DescribeTarget(PlayerState player, string argument)
         {
             var lang = Lang(player);
-            if (player.BattleId != null && _battles.ContainsKey(player.BattleId))
+            if (player.BattleId != null && _state.Battles.ContainsKey(player.BattleId))
             {
-                var battle = _battles[player.BattleId];
+                var battle = _state.Battles[player.BattleId];
                 var units = battle.Units.Where(u => u.Alive).ToList();
                 var unitMatch = TargetResolver.Resolve(units, TargetResolver.UnitIds, argument, lang);
                 if (unitMatch.Success && unitMatch.Value != null)
                 {
                     var u = unitMatch.Value;
-                    return BattleEngine.Display(u, lang) + " HP " + u.Hp + "/" + u.MaxHp;
+                    return ColorMarkup.Strip(BattleEngine.Display(u, lang)) + " HP " + u.Hp + "/" + u.MaxHp;
                 }
             }
 
@@ -745,7 +741,7 @@ namespace Game.Core
             if (person.Success && person.Value != null)
             {
                 var t = person.Value;
-                return t.Name + "  HP " + t.Character.Hp + "/" + t.Character.MaxHp;
+                return EntityLabel.Player(t.Name) + "  HP " + t.Character.Hp + "/" + t.Character.MaxHp;
             }
 
             if (player.Character.Area == AreaKind.Dungeon)
@@ -754,25 +750,43 @@ namespace Game.Core
                 var monster = TargetResolver.Resolve(tile.Monsters, TargetResolver.MonsterIds, argument, lang);
                 if (monster.Success && monster.Value != null)
                 {
-                    return Loc.MonsterName(lang, monster.Value.TemplateId) + "  HP " + monster.Value.Hp + "/" + monster.Value.MaxHp;
+                    return ColorMarkup.Strip(EntityLabel.Creature(monster.Value, lang, 1, 1)) + "  HP " + monster.Value.Hp + "/" + monster.Value.MaxHp;
                 }
             }
 
-            List<Item> ground;
-            int gold;
-            if (TryGround(player, out ground, out gold))
+            if (player.Character.Area == AreaKind.Dungeon)
             {
-                var loot = TargetResolver.Resolve(ground, TargetResolver.ItemIds, argument, lang);
-                if (loot.Success && loot.Value != null)
+                var corpses = Map[player.Character.X, player.Character.Y].Corpses;
+                var corpse = TargetResolver.Resolve(corpses, TargetResolver.CorpseIds, argument, lang);
+                if (corpse.Success && corpse.Value != null)
                 {
-                    return loot.Value.Describe(lang);
+                    var bits = new List<string>();
+                    if (corpse.Value.Gold > 0)
+                    {
+                        bits.Add(Loc.F(lang, "look.gold", corpse.Value.Gold));
+                    }
+
+                    if (corpse.Value.Items.Count > 0)
+                    {
+                        bits.Add(ColorMarkup.Strip(EntityLabel.JoinItems(corpse.Value.Items, lang)));
+                    }
+
+                    var body = ColorMarkup.Strip(EntityLabel.Corpse(corpse.Value, lang, 1, 1));
+                    return bits.Count == 0 ? body : body + "  " + string.Join(", ", bits);
                 }
+            }
+
+            var lootItems = CollectLootItems(player);
+            var loot = TargetResolver.Resolve(lootItems, TargetResolver.ItemIds, argument, lang);
+            if (loot.Success && loot.Value != null)
+            {
+                return ColorMarkup.Strip(EntityLabel.Item(loot.Value, lang, 1, 1));
             }
 
             var inv = TargetResolver.Resolve(player.Character.Inventory, TargetResolver.ItemIds, argument, lang);
             if (inv.Success && inv.Value != null)
             {
-                return inv.Value.Describe(lang);
+                return ColorMarkup.Strip(EntityLabel.Item(inv.Value, lang, 1, 1));
             }
 
             if (person.MatchCount == 0 && !string.IsNullOrEmpty(person.Error) && person.Error.Contains(argument.Trim().Split(' ')[0]))
@@ -831,7 +845,7 @@ namespace Game.Core
 
         private List<string> PeopleHere(PlayerState player)
         {
-            return _players.Values
+            return _state.Players.Values
                 .Where(p => p.Online && !string.Equals(p.Name, player.Name, StringComparison.OrdinalIgnoreCase) && SamePlace(p, player))
                 .Select(p => p.Name)
                 .ToList();
@@ -854,7 +868,7 @@ namespace Game.Core
 
         private int CountOnTile(int x, int y)
         {
-            return _players.Values.Count(p =>
+            return _state.Players.Values.Count(p =>
                 p.Online && p.Character.Area == AreaKind.Dungeon && p.Character.X == x && p.Character.Y == y);
         }
 
@@ -891,8 +905,8 @@ namespace Game.Core
                 return true;
             }
 
-            items = _townGround[player.Character.TownRoom];
-            gold = _townGold[player.Character.TownRoom];
+            items = _state.TownGround[player.Character.TownRoom];
+            gold = _state.TownGold[player.Character.TownRoom];
             return true;
         }
 
@@ -904,7 +918,7 @@ namespace Game.Core
             }
             else
             {
-                _townGold[player.Character.TownRoom] = gold;
+                _state.TownGold[player.Character.TownRoom] = gold;
             }
         }
 

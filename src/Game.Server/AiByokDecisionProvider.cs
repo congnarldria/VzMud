@@ -44,7 +44,7 @@ namespace Game.Server
                 temperature = 0.2,
                 messages = new object[]
                 {
-                    new { role = "system", content = "你是地城戰棋助手。只回傳 JSON：{\"type\":\"攻擊\",\"target\":\"哥布林\"}。type 必須是遊戲指令動詞。" },
+                    new { role = "system", content = "You are a dungeon tactics assistant. Return only JSON: {\"type\":\"kill\",\"target\":\"goblin\"}. type must be an English game command verb." },
                     new { role = "user", content = prompt }
                 }
             };
@@ -68,10 +68,13 @@ namespace Game.Server
                 .Append(" 戰鬥中=").Append(ctx.InBattle);
             if (ctx.InBattle && ctx.Battle != null)
             {
-                sb.Append('\n').Append(BattleEngine.Render(ctx.Battle));
+                foreach (var unit in ctx.Battle.Units)
+                {
+                    sb.Append('\n').Append(unit.DisplayName).Append(" HP ").Append(unit.Hp).Append('/').Append(unit.MaxHp);
+                }
             }
 
-            sb.Append("\n請選一個合法指令。");
+            sb.Append("\nChoose one legal English command.");
             return sb.ToString();
         }
 

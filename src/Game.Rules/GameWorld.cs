@@ -8,57 +8,75 @@ namespace Game.Core
     /// Server-authoritative world. Movement, parties, combat, and loot are validated here.
     /// Client-supplied numbers are never trusted.
     /// </summary>
-    public sealed partial class GameWorld
+    public sealed partial class GameWorld : IGameWorld
     {
         public const int PotionPrice = 10;
 
-        private readonly object _sync = new object();
-        private readonly Random _rng;
-        private readonly Dictionary<string, PlayerState> _players =
-            new Dictionary<string, PlayerState>(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, Party> _parties = new Dictionary<string, Party>();
-        private readonly Dictionary<string, BattleState> _battles = new Dictionary<string, BattleState>();
-        private readonly Dictionary<TownRoom, List<Item>> _townGround = new Dictionary<TownRoom, List<Item>>();
-        private readonly Dictionary<TownRoom, int> _townGold = new Dictionary<TownRoom, int>();
+        private readonly WorldState _state;
         private readonly LocalAutoDecisionProvider _localAuto = new LocalAutoDecisionProvider();
-        private readonly IGameClock _clock;
 
         public GameWorld(int seed = 20261231, IGameClock? clock = null, int combatIntervalMs = DefaultCombatIntervalMs, bool aggro = false)
+            : this(new WorldState(seed, clock, combatIntervalMs, aggro))
         {
-            _rng = new Random(seed);
-            _clock = clock ?? new SystemGameClock();
-            CombatIntervalMs = combatIntervalMs < 200 ? 200 : combatIntervalMs;
-            AggroEnabled = aggro;
-            Map = DungeonMap.CreateDefault();
-            Town = AreaMap.CreateTown();
-            Arena = AreaMap.CreateArena();
-            foreach (TownRoom room in Enum.GetValues(typeof(TownRoom)))
-            {
-                _townGround[room] = new List<Item>();
-                _townGold[room] = 0;
-            }
-
-            ApplyContentUnlocked(ContentPack.CreateBuiltIn());
         }
 
-        public DungeonMap Map { get; }
+        public GameWorld(WorldState state)
+        {
+            _state = state ?? throw new ArgumentNullException(nameof(state));
+            if (!_state.ContentApplied)
+            {
+                ApplyContentUnlocked(_state.Content ?? ContentPack.CreateBuiltIn());
+                _state.ContentApplied = true;
+            }
+            else
+            {
+                Loc.SetOverrides(_state.Content.Help);
+                ColorMarkup.SetScheme(_state.Content.Colors);
+            }
+        }
 
-        public AreaMap Town { get; }
+        public WorldState State
+        {
+            get { return _state; }
+        }
 
-        public AreaMap Arena { get; }
+        public DungeonMap Map
+        {
+            get { return _state.Map; }
+        }
 
-        public int CombatIntervalMs { get; }
+        public AreaMap Town
+        {
+            get { return _state.Town; }
+        }
+
+        public AreaMap Arena
+        {
+            get { return _state.Arena; }
+        }
+
+        public int CombatIntervalMs
+        {
+            get { return _state.CombatIntervalMs; }
+        }
 
         /// <summary>Global aggression switch. Default off: monsters wait until a player uses kill or hit.</summary>
-        public bool AggroEnabled { get; }
+        public bool AggroEnabled
+        {
+            get { return _state.AggroEnabled; }
+        }
 
         public IGameClock Clock
         {
-            get { return _clock; }
+            get { return _state.Clock; }
         }
 
         /// <summary>Optional AI_BYOK provider. Without it, advisor mode falls back to LocalAuto.</summary>
-        public IDecisionProvider? AiProvider { get; set; }
+        public IDecisionProvider? AiProvider
+        {
+            get { return _state.AiProvider; }
+            set { _state.AiProvider = value; }
+        }
 
         public CommandResult Join(Character character)
         {
@@ -67,11 +85,11 @@ namespace Game.Core
                 throw new ArgumentNullException(nameof(character));
             }
 
-            lock (_sync)
+            lock (_state.Sync)
             {
                 var result = new CommandResult();
                 PlayerState existing;
-                if (_players.TryGetValue(character.Name, out existing) && existing.Online)
+                if (_state.Players.TryGetValue(character.Name, out existing) && existing.Online)
                 {
                     result.Ok = false;
                     result.Add(character.Name, Loc.T(character.Lang, "login.alreadyOnline"));
@@ -90,7 +108,7 @@ namespace Game.Core
                 state.Explored = new HashSet<string>(character.ExploredKeys ?? new List<string>());
                 SyncMapPosition(state);
                 Reveal(state);
-                _players[character.Name] = state;
+                _state.Players[character.Name] = state;
 
                 result.Add(character.Name, Loc.F(Lang(state), "login.welcome", character.Name));
                 AppendLook(result, state);
@@ -101,7 +119,7 @@ namespace Game.Core
 
         public CommandResult Leave(string name)
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
                 var result = new CommandResult();
                 var player = Find(name);
@@ -131,7 +149,7 @@ namespace Game.Core
 
         public CommandResult ExecuteText(string name, string line)
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
                 var result = new CommandResult();
                 var player = Find(name);
@@ -152,7 +170,7 @@ namespace Game.Core
 
         public CommandResult Execute(string name, ActionCommand command)
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
                 var result = new CommandResult();
                 var player = Find(name);
@@ -177,10 +195,10 @@ namespace Game.Core
         /// <summary>Advance every LocalAuto / AI_BYOK player one step. The server calls this on a timer.</summary>
         public CommandResult TickAuto()
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
                 var result = new CommandResult();
-                var snapshot = _players.Values.Where(p => p.Online).Select(p => p.Name).ToList();
+                var snapshot = _state.Players.Values.Where(p => p.Online).Select(p => p.Name).ToList();
                 foreach (var name in snapshot)
                 {
                     var player = Find(name);
@@ -237,7 +255,7 @@ namespace Game.Core
 
         public PlayerState? GetPlayer(string name)
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
                 return Find(name);
             }
@@ -245,7 +263,7 @@ namespace Game.Core
 
         public Character? ExportCharacter(string name)
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
                 var p = Find(name);
                 if (p == null)
@@ -262,15 +280,15 @@ namespace Game.Core
 
         public List<string> OnlineNames()
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
-                return _players.Values.Where(p => p.Online).Select(p => p.Name).ToList();
+                return _state.Players.Values.Where(p => p.Online).Select(p => p.Name).ToList();
             }
         }
 
         public MinimapSnapshot BuildSnapshot(string name)
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
                 var player = Find(name);
                 var snap = new MinimapSnapshot { PlayerName = name };
@@ -307,7 +325,7 @@ namespace Game.Core
                     }
                 }
 
-                foreach (var other in _players.Values)
+                foreach (var other in _state.Players.Values)
                 {
                     if (other.Online && SameMap(player, other) &&
                         HasExplored(player, mapId, other.Character.X, other.Character.Y))
@@ -317,10 +335,24 @@ namespace Game.Core
                             Name = other.Name,
                             X = other.Character.X,
                             Y = other.Character.Y,
-                            Facing = Directions.ToGlyph(other.Character.Facing)
+                            Facing = Directions.ToGlyph(other.Character.Facing),
+                            EntityType = "player"
                         });
+                        if (other.Character.X == c.X && other.Character.Y == c.Y)
+                        {
+                            snap.Entities.Add(new EntitySnapshot
+                            {
+                                Name = other.Name,
+                                Id = other.Name,
+                                EntityType = "player",
+                                X = other.Character.X,
+                                Y = other.Character.Y
+                            });
+                        }
                     }
                 }
+
+                AppendVisibleEntities(snap, player);
 
                 foreach (var member in PartyMembers(player))
                 {
@@ -334,9 +366,9 @@ namespace Game.Core
                     });
                 }
 
-                if (player.BattleId != null && _battles.ContainsKey(player.BattleId))
+                if (player.BattleId != null && _state.Battles.ContainsKey(player.BattleId))
                 {
-                    snap.Battle = ToBattleSnapshot(_battles[player.BattleId]);
+                    snap.Battle = ToBattleSnapshot(_state.Battles[player.BattleId]);
                 }
 
                 return snap;
@@ -367,7 +399,8 @@ namespace Game.Core
             {
                 var tile = Map[c.X, c.Y];
                 ctx.TileHasChest = tile.Kind == TileKind.Chest && !tile.ChestOpened;
-                ctx.TileHasLoot = tile.GroundItems.Count > 0 || tile.GroundGold > 0;
+                ctx.TileHasLoot = tile.GroundItems.Count > 0 || tile.GroundGold > 0 ||
+                    tile.Corpses.Any(c => c.Items.Count > 0 || c.Gold > 0);
                 ctx.TileHasMonsters = tile.HasMonsters;
                 foreach (var d in Map.Exits(c.X, c.Y))
                 {
@@ -387,9 +420,9 @@ namespace Game.Core
                 }
             }
 
-            if (player.BattleId != null && _battles.ContainsKey(player.BattleId))
+            if (player.BattleId != null && _state.Battles.ContainsKey(player.BattleId))
             {
-                ctx.Battle = _battles[player.BattleId];
+                ctx.Battle = _state.Battles[player.BattleId];
             }
 
             return ctx;
@@ -417,9 +450,9 @@ namespace Game.Core
                 return;
             }
 
-            if (cmd.Type == ActionType.Attack && player.BattleId != null && _battles.ContainsKey(player.BattleId))
+            if (cmd.Type == ActionType.Attack && player.BattleId != null && _state.Battles.ContainsKey(player.BattleId))
             {
-                var battle = _battles[player.BattleId];
+                var battle = _state.Battles[player.BattleId];
                 var unit = battle.FindUnit(player.Name);
                 if (unit == null || !unit.Alive)
                 {
@@ -471,7 +504,7 @@ namespace Game.Core
                     result.Add(player.Name, TextRenderer.Inventory(player.Character, Lang(player)));
                     break;
                 case ActionType.Who:
-                    result.Add(player.Name, Loc.F(Lang(player), "ok.who", string.Join(", ", OnlineNamesUnlocked())));
+                    result.Add(player.Name, Loc.F(Lang(player), "ok.who", string.Join(", ", OnlineNamesUnlocked().Select(EntityLabel.Player))));
                     break;
                 case ActionType.Map:
                     HandleMap(result, player);
@@ -613,14 +646,20 @@ namespace Game.Core
                     HandleDesc(result, player, command.Argument);
                     break;
                 case ActionType.Reload:
-                    HandleReload(result, player);
+                    HandleReload(result, player, command.Argument);
+                    break;
+                case ActionType.Color:
+                    HandleColor(result, player, command.Argument);
+                    break;
+                case ActionType.Debug:
+                    HandleDebug(result, player, command.Argument);
                     break;
                 case ActionType.Ask:
                     HandleAsk(result, player, command.Argument);
                     break;
                 case ActionType.SetAuto:
                     SetMode(result, player, string.Equals(command.Argument, "ai", StringComparison.OrdinalIgnoreCase) ||
-                                           command.Argument.Contains("軍師")
+                                           false
                         ? ControlMode.AiByok
                         : ControlMode.LocalAuto);
                     break;
@@ -681,17 +720,17 @@ namespace Game.Core
             }
 
             PlayerState state;
-            return _players.TryGetValue(name, out state) ? state : null;
+            return _state.Players.TryGetValue(name, out state) ? state : null;
         }
 
         private List<string> OnlineNamesUnlocked()
         {
-            return _players.Values.Where(p => p.Online).Select(p => p.Name).ToList();
+            return _state.Players.Values.Where(p => p.Online).Select(p => p.Name).ToList();
         }
 
         private List<PlayerState> OnlinePlayers()
         {
-            return _players.Values.Where(p => p.Online).ToList();
+            return _state.Players.Values.Where(p => p.Online).ToList();
         }
 
         private static string Lang(PlayerState player)
@@ -910,8 +949,22 @@ namespace Game.Core
                 tile.Kind = KindName(dungeon);
                 tile.HasMonster = visible && dungeon.HasMonsters;
                 tile.HasChest = visible && dungeon.Kind == TileKind.Chest && !dungeon.ChestOpened;
-                tile.HasLoot = visible && (dungeon.GroundItems.Count > 0 || dungeon.GroundGold > 0);
+                tile.HasLoot = visible && (dungeon.GroundItems.Count > 0 || dungeon.GroundGold > 0 ||
+                    dungeon.Corpses.Any(c => c.Items.Count > 0 || c.Gold > 0));
                 tile.Depth = dungeon.Depth;
+                if (visible && dungeon.HasMonsters)
+                {
+                    tile.EntityType = "monster";
+                }
+                else if (visible && dungeon.Npcs.Count > 0)
+                {
+                    tile.EntityType = "npc";
+                }
+                else if (visible && dungeon.GroundItems.Count > 0)
+                {
+                    tile.EntityType = "item";
+                }
+
                 return tile;
             }
 
@@ -921,7 +974,7 @@ namespace Game.Core
                 TownRoom room;
                 if (TryTownRoomAt(x, y, out room))
                 {
-                    tile.HasLoot = _townGround[room].Count > 0 || _townGold[room] > 0;
+                    tile.HasLoot = _state.TownGround[room].Count > 0 || _state.TownGold[room] > 0;
                 }
             }
 
@@ -952,6 +1005,87 @@ namespace Game.Core
             return false;
         }
 
+        private void AppendVisibleEntities(MinimapSnapshot snap, PlayerState player)
+        {
+            var c = player.Character;
+            if (c.Area == AreaKind.Dungeon)
+            {
+                var tile = Map[c.X, c.Y];
+                foreach (var monster in tile.Monsters)
+                {
+                    snap.Entities.Add(new EntitySnapshot
+                    {
+                        Name = string.IsNullOrWhiteSpace(monster.Name) ? monster.TemplateId : monster.Name,
+                        Id = EntityLabel.CreatureId(monster),
+                        EntityType = "monster",
+                        X = c.X,
+                        Y = c.Y
+                    });
+                }
+
+                foreach (var npc in tile.Npcs)
+                {
+                    snap.Entities.Add(new EntitySnapshot
+                    {
+                        Name = npc.Name,
+                        Id = EntityLabel.CreatureId(npc),
+                        EntityType = "npc",
+                        X = c.X,
+                        Y = c.Y
+                    });
+                }
+
+                foreach (var item in tile.GroundItems)
+                {
+                    snap.Entities.Add(new EntitySnapshot
+                    {
+                        Name = item.Name,
+                        Id = EntityLabel.ItemId(item),
+                        EntityType = "item",
+                        X = c.X,
+                        Y = c.Y
+                    });
+                }
+
+                foreach (var corpse in tile.Corpses)
+                {
+                    snap.Entities.Add(new EntitySnapshot
+                    {
+                        Name = corpse.Name,
+                        Id = string.IsNullOrWhiteSpace(corpse.TemplateId) ? "corpse" : corpse.TemplateId,
+                        EntityType = "corpse",
+                        X = c.X,
+                        Y = c.Y
+                    });
+                    foreach (var item in corpse.Items)
+                    {
+                        snap.Entities.Add(new EntitySnapshot
+                        {
+                            Name = item.Name,
+                            Id = EntityLabel.ItemId(item),
+                            EntityType = "item",
+                            X = c.X,
+                            Y = c.Y
+                        });
+                    }
+                }
+
+                return;
+            }
+
+            foreach (var npc in NpcsHere(player))
+            {
+                snap.Entities.Add(new EntitySnapshot
+                {
+                    Name = npc.Name,
+                    Id = EntityLabel.CreatureId(npc),
+                    EntityType = "npc",
+                    X = c.X,
+                    Y = c.Y
+                });
+            }
+        }
+
         private int CountOnCurrentMap(PlayerState player, int x, int y)
         {
             if (player.Character.Area == AreaKind.Dungeon)
@@ -959,7 +1093,7 @@ namespace Game.Core
                 return CountOnTile(x, y);
             }
 
-            return _players.Values.Count(p =>
+            return _state.Players.Values.Count(p =>
                 p.Online && SameMap(player, p) && p.Character.X == x && p.Character.Y == y);
         }
 
@@ -997,8 +1131,10 @@ namespace Game.Core
                     Y = u.Y,
                     Hp = u.Hp,
                     MaxHp = u.MaxHp,
-                    Acted = _clock.NowMs < u.NextAttackMs,
-                    Owner = u.OwnerPlayerName
+                    Acted = _state.Clock.NowMs < u.NextAttackMs,
+                    Owner = u.OwnerPlayerName,
+                    EntityType = u.IsMonster ? "monster" : "player",
+                    TargetId = u.IsMonster ? (string.IsNullOrEmpty(u.TemplateId) ? "goblin" : u.TemplateId) : (u.OwnerPlayerName ?? u.DisplayName)
                 });
             }
 

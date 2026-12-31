@@ -33,6 +33,8 @@ namespace Game.Server
             pack.Rooms = ReadList<RoomFile>("rooms.json").Rooms ?? new List<RoomOverride>();
             pack.Shop = ReadList<ShopFile>("shop.json").Shop ?? new List<ShopEntry>();
             pack.Help = ReadHelp();
+            pack.Colors = ReadColors();
+            pack.World = ReadWorld();
             return pack;
         }
 
@@ -71,6 +73,16 @@ namespace Game.Server
             if (!File.Exists(Path.Combine(Dir, "shop.json")))
             {
                 Write("shop.json", new ShopFile { Shop = pack.Shop });
+            }
+
+            if (!File.Exists(Path.Combine(Dir, "colors.json")))
+            {
+                Write("colors.json", ColorScheme.CreateDefault());
+            }
+
+            if (!File.Exists(Path.Combine(Dir, "world.json")))
+            {
+                Write("world.json", pack.World ?? new WorldSettings());
             }
 
             if (!File.Exists(Path.Combine(Dir, "help.json")))
@@ -120,6 +132,40 @@ namespace Game.Server
             }
 
             return value;
+        }
+
+        private WorldSettings ReadWorld()
+        {
+            var path = Path.Combine(Dir, "world.json");
+            if (!File.Exists(path))
+            {
+                return new WorldSettings();
+            }
+
+            var settings = JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(path, Utf8), JsonOptions);
+            if (settings == null)
+            {
+                throw new InvalidOperationException("world.json is empty or invalid.");
+            }
+
+            return settings;
+        }
+
+        private ColorScheme ReadColors()
+        {
+            var path = Path.Combine(Dir, "colors.json");
+            if (!File.Exists(path))
+            {
+                return ColorScheme.CreateDefault();
+            }
+
+            var scheme = JsonSerializer.Deserialize<ColorScheme>(File.ReadAllText(path, Utf8), JsonOptions);
+            if (scheme == null || scheme.Codes == null || scheme.Codes.Count == 0)
+            {
+                throw new InvalidOperationException("colors.json is empty or invalid.");
+            }
+
+            return scheme;
         }
 
         private Dictionary<string, Dictionary<string, string>> ReadHelp()
@@ -191,7 +237,7 @@ namespace Game.Server
     public sealed class ContentWatcher : IDisposable
     {
         private readonly ContentFolderStore _store;
-        private readonly GameWorld _world;
+        private readonly Func<IGameWorld> _world;
         private readonly Action<string> _log;
         private readonly FileSystemWatcher _watcher;
         private readonly Timer _debounce;
@@ -200,7 +246,12 @@ namespace Game.Server
         private string _stamp;
         private bool _disposed;
 
-        public ContentWatcher(ContentFolderStore store, GameWorld world, Action<string> log)
+        public ContentWatcher(ContentFolderStore store, IGameWorld world, Action<string> log)
+            : this(store, () => world, log)
+        {
+        }
+
+        public ContentWatcher(ContentFolderStore store, Func<IGameWorld> world, Action<string> log)
         {
             _store = store;
             _world = world;
@@ -229,14 +280,14 @@ namespace Game.Server
                 try
                 {
                     var pack = _store.Load();
-                    var error = pack.Validate() ?? _world.ApplyContent(pack);
+                    var error = pack.Validate() ?? _world().ApplyContent(pack);
                     _stamp = _store.Stamp();
                     if (error != null)
                     {
                         LastError = error;
                         var message = "Content reload failed (" + reason + "): " + error + ". Keeping the last good content.";
                         _log(message);
-                        _world.AdminNotice?.Invoke(message);
+                        _world().AdminNotice?.Invoke(message);
                         return false;
                     }
 
@@ -249,7 +300,7 @@ namespace Game.Server
                     LastError = ex.Message;
                     var message = "Content reload failed (" + reason + "): " + ex.Message + ". Keeping the last good content.";
                     _log(message);
-                    _world.AdminNotice?.Invoke(message);
+                    _world().AdminNotice?.Invoke(message);
                     return false;
                 }
             }

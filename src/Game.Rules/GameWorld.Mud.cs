@@ -204,8 +204,7 @@ namespace Game.Core
 
         private void RemoveGear(CommandResult result, PlayerState player, string argument)
         {
-            if (string.Equals((argument ?? "").Trim(), "all", StringComparison.OrdinalIgnoreCase) ||
-                (argument ?? "").Trim() == "全部")
+            if (string.Equals((argument ?? "").Trim(), "all", StringComparison.OrdinalIgnoreCase))
             {
                 if (player.Character.Weapon != null)
                 {
@@ -265,13 +264,13 @@ namespace Game.Core
             foreach (var entry in Content.Shop)
             {
                 var item = CreateShopItem(entry.ItemId, player);
-                lines.Add(entry.ItemId + "  " + item.Describe(Lang(player)) + "  " + entry.Price + " gold");
+                lines.Add(EntityLabel.Item(item, Lang(player), 1, 1) + "  " + entry.Price + " gold");
             }
 
             if (lines.Count == 0)
             {
                 var potion = LootGenerator.CreatePotion(Math.Max(1, player.Character.DeepestDepth));
-                lines.Add("potion  " + potion.Describe(Lang(player)) + "  " + PotionPrice + " gold");
+                lines.Add(EntityLabel.Item(potion, Lang(player), 1, 1) + "  " + PotionPrice + " gold");
             }
 
             result.Add(player.Name, Loc.F(Lang(player), "ok.shop", string.Join("\n", lines)));
@@ -374,7 +373,7 @@ namespace Game.Core
             {
                 if (player.PartyId != null && !IsLeader(player))
                 {
-                    var party = _parties[player.PartyId];
+                    var party = _state.Parties[player.PartyId];
                     argument = party.LeaderName;
                 }
                 else if (player.FollowTarget == null)
@@ -540,9 +539,9 @@ namespace Game.Core
                     }
 
                     StartMonsterBattle(result, PartyMembers(player).Where(p => p.Online).ToList(), tile);
-                    if (!string.IsNullOrWhiteSpace(argument) && player.BattleId != null && _battles.ContainsKey(player.BattleId))
+                    if (!string.IsNullOrWhiteSpace(argument) && player.BattleId != null && _state.Battles.ContainsKey(player.BattleId))
                     {
-                        var battle = _battles[player.BattleId];
+                        var battle = _state.Battles[player.BattleId];
                         var unit = battle.FindUnit(player.Name);
                         if (unit != null)
                         {

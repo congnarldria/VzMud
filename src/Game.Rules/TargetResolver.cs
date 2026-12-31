@@ -149,19 +149,33 @@ namespace Game.Core
             if (item.Kind == ItemKind.Potion)
             {
                 yield return "potion";
-                yield return "藥水";
-                yield return "治疗药水";
-                yield return "治療藥水";
             }
             else if (item.Kind == ItemKind.Weapon)
             {
                 yield return "weapon";
-                yield return "武器";
             }
             else if (item.Kind == ItemKind.Armor)
             {
                 yield return "armor";
-                yield return "防具";
+            }
+            else if (item.Kind == ItemKind.Misc)
+            {
+                yield return "misc";
+            }
+        }
+
+        public static IEnumerable<string> CorpseIds(Corpse corpse)
+        {
+            if (corpse == null)
+            {
+                yield break;
+            }
+
+            yield return "corpse";
+            if (!string.IsNullOrEmpty(corpse.TemplateId))
+            {
+                yield return corpse.TemplateId;
+                yield return corpse.TemplateId + "-corpse";
             }
         }
 
@@ -177,14 +191,17 @@ namespace Game.Core
                 yield return monster.TemplateId;
             }
 
-            if (!string.IsNullOrEmpty(monster.Name))
+            if (IsEnglishId(monster.Name))
             {
                 yield return monster.Name;
             }
 
             foreach (var alias in Loc.MonsterAliases(monster.TemplateId))
             {
-                yield return alias;
+                if (IsEnglishId(alias))
+                {
+                    yield return alias;
+                }
             }
         }
 
@@ -219,9 +236,30 @@ namespace Game.Core
             {
                 foreach (var alias in Loc.MonsterAliases(unit.TemplateId))
                 {
-                    yield return alias;
+                    if (IsEnglishId(alias))
+                    {
+                        yield return alias;
+                    }
                 }
             }
+        }
+
+        public static bool IsEnglishId(string? text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return false;
+            }
+
+            for (var i = 0; i < text.Length; i++)
+            {
+                if (text[i] > 127)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         public static IEnumerable<string> PlayerIds(PlayerState player)

@@ -47,6 +47,8 @@ namespace Game.Core
                     return Loc.F(lang, "item.armor", Name, DefBonus);
                 case ItemKind.Potion:
                     return Loc.F(lang, "item.potionDesc", Name, HealAmount);
+                case ItemKind.Misc:
+                    return Name;
                 default:
                     return Name;
             }
@@ -54,10 +56,20 @@ namespace Game.Core
 
         public bool Matches(string argument)
         {
-            string prefix;
-            int index;
-            TargetResolver.ParseArgument(argument, out prefix, out index);
-            return TargetResolver.MatchesAny(TargetResolver.ItemIds(this), prefix);
+            var text = (argument ?? "").Trim();
+            if (text.Length == 0)
+            {
+                return false;
+            }
+
+            var parts = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var prefix = parts.Length >= 2 ? string.Join(" ", parts, 0, parts.Length - 1) : text;
+            if (!string.IsNullOrEmpty(ShortId) && ShortId.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            return !string.IsNullOrEmpty(Name) && Name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
         }
     }
 
@@ -89,6 +101,7 @@ namespace Game.Core
         public int DeepestDepth { get; set; } = 1;
         public List<string> ExploredKeys { get; set; } = new List<string>();
         public string Lang { get; set; } = "en";
+        public bool ColorEnabled { get; set; } = true;
         public Dictionary<string, string> Aliases { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public int TotalAtk
@@ -104,8 +117,24 @@ namespace Game.Core
         public static Character CreateNew(string name)
         {
             var c = new Character { Name = name, Lang = "en" };
-            c.Inventory.Add(LootGenerator.CreatePotion(1));
-            c.Inventory.Add(LootGenerator.CreatePotion(1));
+            c.Inventory.Add(new Item
+            {
+                Name = Loc.T("en", "item.potion"),
+                ShortId = "potion",
+                Kind = ItemKind.Potion,
+                HealAmount = 12,
+                Depth = 1,
+                Source = "local"
+            });
+            c.Inventory.Add(new Item
+            {
+                Name = Loc.T("en", "item.potion"),
+                ShortId = "potion",
+                Kind = ItemKind.Potion,
+                HealAmount = 12,
+                Depth = 1,
+                Source = "local"
+            });
             var starter = new Item
             {
                 Name = Loc.T("en", "item.starter"),
@@ -155,6 +184,7 @@ namespace Game.Core
         public List<MonsterSpawn> Monsters { get; set; } = new List<MonsterSpawn>();
         public List<Item> GroundItems { get; set; } = new List<Item>();
         public int GroundGold { get; set; }
+        public List<Corpse> Corpses { get; set; } = new List<Corpse>();
         public string Description { get; set; } = "";
 
         public bool Walkable
@@ -181,6 +211,18 @@ namespace Game.Core
         }
     }
 
+    /// <summary>Monster corpse left after a kill. Loot is rolled on the server and decays later.</summary>
+    public sealed class Corpse
+    {
+        public string Id { get; set; } = Guid.NewGuid().ToString("N");
+        public string TemplateId { get; set; } = "";
+        public string PlacementId { get; set; } = "";
+        public string Name { get; set; } = "";
+        public List<Item> Items { get; set; } = new List<Item>();
+        public int Gold { get; set; }
+        public long DecayAtMs { get; set; }
+    }
+
     /// <summary>隊伍。成員必須站在同一格，且一格最多 4 人。</summary>
     public sealed class Party
     {
@@ -196,6 +238,7 @@ namespace Game.Core
         public string DisplayName { get; set; } = "";
         public string Glyph { get; set; } = "?";
         public string TemplateId { get; set; } = "";
+        public string PlacementId { get; set; } = "";
         public BattleSide Side { get; set; }
         public string? OwnerPlayerName { get; set; }
         public int X { get; set; }

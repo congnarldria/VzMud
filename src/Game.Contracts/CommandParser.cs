@@ -6,74 +6,57 @@ namespace Game.Core
 {
     /// <summary>
     /// Parses telnet and JSON text into an ActionCommand.
-    /// English classic MUD-style verbs are primary. Traditional Chinese aliases still parse,
-    /// including glued forms such as 攻擊哥布林.
+    /// Command verbs and targets are English. Display language is separate.
     /// </summary>
     public static class CommandParser
     {
         private static readonly Dictionary<string, ActionType> Exact =
             new Dictionary<string, ActionType>(StringComparer.OrdinalIgnoreCase)
             {
-                ["look"] = ActionType.Look, ["l"] = ActionType.Look, ["看"] = ActionType.Look, ["查看"] = ActionType.Look, ["觀察"] = ActionType.Look,
-                ["help"] = ActionType.Help, ["?"] = ActionType.Help, ["說明"] = ActionType.Help, ["幫助"] = ActionType.Help, ["指令"] = ActionType.Help,
-                ["score"] = ActionType.Score, ["sc"] = ActionType.Score, ["status"] = ActionType.Status, ["st"] = ActionType.Status, ["狀態"] = ActionType.Status, ["屬性"] = ActionType.Status,
+                ["look"] = ActionType.Look, ["l"] = ActionType.Look,
+                ["help"] = ActionType.Help, ["?"] = ActionType.Help,
+                ["score"] = ActionType.Score, ["sc"] = ActionType.Score, ["status"] = ActionType.Status, ["st"] = ActionType.Status,
                 ["hp"] = ActionType.Hp,
-                ["inventory"] = ActionType.Inventory, ["inv"] = ActionType.Inventory, ["i"] = ActionType.Inventory, ["背包"] = ActionType.Inventory, ["物品"] = ActionType.Inventory,
-                ["who"] = ActionType.Who, ["在線"] = ActionType.Who, ["線上"] = ActionType.Who, ["誰"] = ActionType.Who,
-                ["map"] = ActionType.Map, ["地圖"] = ActionType.Map, ["小地圖"] = ActionType.Map,
-                ["quit"] = ActionType.Quit, ["exit"] = ActionType.Quit, ["離開遊戲"] = ActionType.Quit, ["離線"] = ActionType.Quit,
-                ["forward"] = ActionType.Forward, ["fwd"] = ActionType.Forward, ["前進"] = ActionType.Forward, ["前"] = ActionType.Forward,
-                ["back"] = ActionType.Back, ["backward"] = ActionType.Back, ["後退"] = ActionType.Back, ["後"] = ActionType.Back,
-                ["left"] = ActionType.TurnLeft, ["turnleft"] = ActionType.TurnLeft, ["左轉"] = ActionType.TurnLeft, ["左"] = ActionType.TurnLeft,
-                ["right"] = ActionType.TurnRight, ["turnright"] = ActionType.TurnRight, ["右轉"] = ActionType.TurnRight, ["右"] = ActionType.TurnRight,
-                ["enter"] = ActionType.EnterDungeon, ["dungeon"] = ActionType.EnterDungeon, ["進入地城"] = ActionType.EnterDungeon, ["進地城"] = ActionType.EnterDungeon, ["地城"] = ActionType.EnterDungeon,
-                ["leave"] = ActionType.LeaveDungeon, ["town"] = ActionType.LeaveDungeon, ["回城"] = ActionType.LeaveDungeon, ["離開地城"] = ActionType.LeaveDungeon,
-                ["open"] = ActionType.OpenChest, ["打開"] = ActionType.OpenChest, ["開箱"] = ActionType.OpenChest,
-                ["get"] = ActionType.Pickup, ["pickup"] = ActionType.Pickup, ["take"] = ActionType.Pickup, ["撿起"] = ActionType.Pickup, ["拾取"] = ActionType.Pickup, ["撿"] = ActionType.Pickup,
-                ["drop"] = ActionType.Drop, ["丟"] = ActionType.Drop, ["丟下"] = ActionType.Drop,
-                ["rest"] = ActionType.Rest, ["休息"] = ActionType.Rest,
+                ["inventory"] = ActionType.Inventory, ["inv"] = ActionType.Inventory, ["i"] = ActionType.Inventory,
+                ["who"] = ActionType.Who,
+                ["map"] = ActionType.Map,
+                ["quit"] = ActionType.Quit, ["exit"] = ActionType.Quit,
+                ["forward"] = ActionType.Forward, ["fwd"] = ActionType.Forward,
+                ["back"] = ActionType.Back, ["backward"] = ActionType.Back,
+                ["left"] = ActionType.TurnLeft, ["turnleft"] = ActionType.TurnLeft,
+                ["right"] = ActionType.TurnRight, ["turnright"] = ActionType.TurnRight,
+                ["enter"] = ActionType.EnterDungeon, ["dungeon"] = ActionType.EnterDungeon,
+                ["leave"] = ActionType.LeaveDungeon, ["town"] = ActionType.LeaveDungeon,
+                ["open"] = ActionType.OpenChest,
+                ["get"] = ActionType.Pickup, ["pickup"] = ActionType.Pickup, ["take"] = ActionType.Pickup,
+                ["drop"] = ActionType.Drop,
+                ["rest"] = ActionType.Rest,
                 ["list"] = ActionType.ShopList, ["shop"] = ActionType.ShopList,
-                ["buy"] = ActionType.BuyPotion, ["購買"] = ActionType.BuyPotion, ["買藥水"] = ActionType.BuyPotion,
-                ["accept"] = ActionType.PartyAccept, ["join"] = ActionType.PartyJoin, ["接受"] = ActionType.PartyAccept, ["同意"] = ActionType.PartyAccept,
-                ["decline"] = ActionType.PartyDecline, ["拒絕"] = ActionType.PartyDecline,
-                ["party"] = ActionType.PartyStatus, ["隊伍"] = ActionType.PartyStatus, ["組隊"] = ActionType.PartyStatus,
-                ["disband"] = ActionType.PartyDisband, ["leaveparty"] = ActionType.PartyLeave, ["離隊"] = ActionType.PartyLeave,
-                ["wait"] = ActionType.BattleWait, ["待機"] = ActionType.BattleWait, ["end"] = ActionType.BattleWait,
-                ["flee"] = ActionType.Flee, ["escape"] = ActionType.Flee, ["逃跑"] = ActionType.Flee, ["逃"] = ActionType.Flee, ["逃走"] = ActionType.Flee,
-                ["auto"] = ActionType.SetAuto, ["自動"] = ActionType.SetAuto, ["掛機"] = ActionType.SetAuto,
-                ["manual"] = ActionType.SetManual, ["手動"] = ActionType.SetManual,
-                ["ai"] = ActionType.SetAi, ["軍師"] = ActionType.SetAi,
-                ["lang"] = ActionType.SetLang, ["語言"] = ActionType.SetLang,
+                ["buy"] = ActionType.BuyPotion,
+                ["accept"] = ActionType.PartyAccept, ["join"] = ActionType.PartyJoin,
+                ["decline"] = ActionType.PartyDecline,
+                ["party"] = ActionType.PartyStatus,
+                ["disband"] = ActionType.PartyDisband, ["leaveparty"] = ActionType.PartyLeave,
+                ["wait"] = ActionType.BattleWait, ["end"] = ActionType.BattleWait,
+                ["flee"] = ActionType.Flee, ["escape"] = ActionType.Flee,
+                ["auto"] = ActionType.SetAuto,
+                ["manual"] = ActionType.SetManual,
+                ["ai"] = ActionType.SetAi,
+                ["lang"] = ActionType.SetLang,
                 ["unwield"] = ActionType.Unwield,
                 ["alias"] = ActionType.Alias, ["h"] = ActionType.History, ["history"] = ActionType.History,
                 ["reply"] = ActionType.Reply,
                 ["chat"] = ActionType.Chat,
-                ["follow"] = ActionType.Follow, ["跟隨"] = ActionType.Follow,
+                ["follow"] = ActionType.Follow,
                 ["n"] = ActionType.Go, ["s"] = ActionType.Go, ["e"] = ActionType.Go, ["w"] = ActionType.Go,
                 ["ne"] = ActionType.Go, ["nw"] = ActionType.Go, ["se"] = ActionType.Go, ["sw"] = ActionType.Go,
                 ["u"] = ActionType.Go, ["d"] = ActionType.Go, ["up"] = ActionType.Go, ["down"] = ActionType.Go,
                 ["north"] = ActionType.Go, ["south"] = ActionType.Go, ["east"] = ActionType.Go, ["west"] = ActionType.Go,
                 ["northeast"] = ActionType.Go, ["northwest"] = ActionType.Go, ["southeast"] = ActionType.Go, ["southwest"] = ActionType.Go,
-                ["北"] = ActionType.Go, ["南"] = ActionType.Go, ["東"] = ActionType.Go, ["西"] = ActionType.Go, ["东"] = ActionType.Go,
-                ["here"] = ActionType.Here, ["reload"] = ActionType.Reload
+                ["here"] = ActionType.Here, ["reload"] = ActionType.Reload,
+                ["debug"] = ActionType.Debug,
+                ["color"] = ActionType.Color, ["colour"] = ActionType.Color
             };
-
-        private static readonly string[] PrefixVerbs =
-        {
-            "攻擊", "attack", "kill", "hit", "打",
-            "邀請", "invite",
-            "挑戰", "challenge",
-            "裝備", "equip", "wield", "wear",
-            "使用", "use",
-            "說", "say",
-            "移動", "move",
-            "撿起", "拾取", "pickup", "get", "take",
-            "打開", "open",
-            "購買", "buy",
-            "丟下", "drop",
-            "告訴", "tell",
-            "跟隨", "follow"
-        };
 
         public static ActionCommand Parse(string? line)
         {
@@ -137,7 +120,7 @@ namespace Game.Core
         {
             var v = verb.ToLowerInvariant();
 
-            if (v == "go" || v == "走" || v == "前往")
+            if (v == "go")
             {
                 if (TryDir(rest, cmd))
                 {
@@ -145,14 +128,14 @@ namespace Game.Core
                 }
             }
 
-            if (v == "look" || v == "l" || v == "看")
+            if (v == "look" || v == "l")
             {
                 cmd.Type = ActionType.Look;
                 cmd.Argument = StripAt(rest);
                 return cmd;
             }
 
-            if (v == "kill" || v == "hit" || v == "attack" || v == "攻擊" || v == "打")
+            if (v == "kill" || v == "hit" || v == "attack")
             {
                 cmd.Type = ActionType.Attack;
                 cmd.Argument = rest;
@@ -160,28 +143,28 @@ namespace Game.Core
                 return cmd;
             }
 
-            if (v == "get" || v == "take" || v == "pickup" || v == "撿起" || v == "拾取" || v == "撿")
+            if (v == "get" || v == "take" || v == "pickup")
             {
                 cmd.Type = ActionType.Pickup;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "drop" || v == "丟" || v == "丟下")
+            if (v == "drop")
             {
                 cmd.Type = ActionType.Drop;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "give" || v == "給" || v == "給予")
+            if (v == "give")
             {
                 cmd.Type = ActionType.Give;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "wield" || v == "equip" || v == "裝備")
+            if (v == "wield" || v == "equip")
             {
                 cmd.Type = v == "wield" ? ActionType.Wield : ActionType.Equip;
                 cmd.Argument = rest;
@@ -208,21 +191,21 @@ namespace Game.Core
                 return cmd;
             }
 
-            if (v == "use" || v == "使用")
+            if (v == "use")
             {
                 cmd.Type = ActionType.UseItem;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "say" || v == "說")
+            if (v == "say")
             {
                 cmd.Type = ActionType.Say;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "tell" || v == "告訴")
+            if (v == "tell")
             {
                 cmd.Type = ActionType.Tell;
                 cmd.Argument = rest;
@@ -250,33 +233,33 @@ namespace Game.Core
                 return cmd;
             }
 
-            if (v == "follow" || v == "跟隨")
+            if (v == "follow")
             {
                 cmd.Type = ActionType.Follow;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "invite" || v == "邀請")
+            if (v == "invite")
             {
                 cmd.Type = ActionType.PartyInvite;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "party" || v == "隊伍")
+            if (v == "party")
             {
                 return ParseParty(cmd, rest);
             }
 
-            if (v == "challenge" || v == "pk" || v == "挑戰")
+            if (v == "challenge" || v == "pk")
             {
                 cmd.Type = ActionType.ArenaChallenge;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "move" || v == "goto" || v == "移動")
+            if (v == "move" || v == "goto")
             {
                 cmd.Type = ActionType.BattleMove;
                 cmd.Argument = rest;
@@ -289,21 +272,21 @@ namespace Game.Core
                 return cmd;
             }
 
-            if (v == "buy" || v == "購買")
+            if (v == "buy")
             {
                 cmd.Type = ActionType.BuyPotion;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "help" || v == "說明")
+            if (v == "help")
             {
                 cmd.Type = ActionType.Help;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "lang" || v == "語言")
+            if (v == "lang")
             {
                 cmd.Type = ActionType.SetLang;
                 cmd.Argument = rest;
@@ -347,43 +330,43 @@ namespace Game.Core
             if (v == "reload")
             {
                 cmd.Type = ActionType.Reload;
+                cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "open" || v == "打開")
+            if (v == "debug")
+            {
+                cmd.Type = ActionType.Debug;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "color" || v == "colour")
+            {
+                cmd.Type = ActionType.Color;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "open")
             {
                 cmd.Type = ActionType.OpenChest;
                 cmd.Argument = rest;
                 return cmd;
             }
 
-            if (v == "enter" && (rest.IndexOf("dungeon", StringComparison.OrdinalIgnoreCase) >= 0 || rest.Contains("地城")))
+            if (v == "enter" && rest.IndexOf("dungeon", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 cmd.Type = ActionType.EnterDungeon;
                 return cmd;
             }
 
-            if ((v == "進入") && (rest.Contains("地城") || rest.Equals("dungeon", StringComparison.OrdinalIgnoreCase)))
+            if (v == "leave")
             {
-                cmd.Type = ActionType.EnterDungeon;
-                return cmd;
-            }
-
-            if (v == "leave" || v == "離開")
-            {
-                cmd.Type = rest.Contains("隊伍") || rest.IndexOf("party", StringComparison.OrdinalIgnoreCase) >= 0
+                cmd.Type = rest.IndexOf("party", StringComparison.OrdinalIgnoreCase) >= 0
                     ? ActionType.PartyLeave
                     : ActionType.LeaveDungeon;
                 return cmd;
-            }
-
-            foreach (var prefix in PrefixVerbs)
-            {
-                if (text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && text.Length > prefix.Length && text.IndexOf(' ') < 0)
-                {
-                    var glued = text.Substring(prefix.Length).Trim();
-                    return ParseVerb(cmd, prefix, glued, text);
-                }
             }
 
             cmd.Type = ActionType.Unknown;
@@ -403,33 +386,33 @@ namespace Game.Core
             string arg;
             SplitVerb(rest, out sub, out arg);
             var s = sub.ToLowerInvariant();
-            if (s == "invite" || s == "邀請")
+            if (s == "invite")
             {
                 cmd.Type = ActionType.PartyInvite;
                 cmd.Argument = arg;
                 return cmd;
             }
 
-            if (s == "join" || s == "accept" || s == "接受")
+            if (s == "join" || s == "accept")
             {
                 cmd.Type = ActionType.PartyJoin;
                 cmd.Argument = arg;
                 return cmd;
             }
 
-            if (s == "leave" || s == "離隊")
+            if (s == "leave")
             {
                 cmd.Type = ActionType.PartyLeave;
                 return cmd;
             }
 
-            if (s == "disband" || s == "解散")
+            if (s == "disband")
             {
                 cmd.Type = ActionType.PartyDisband;
                 return cmd;
             }
 
-            if (s == "follow" || s == "跟隨")
+            if (s == "follow")
             {
                 cmd.Type = ActionType.Follow;
                 cmd.Argument = arg;
@@ -475,10 +458,10 @@ namespace Game.Core
 
             switch (text.Trim().ToLowerInvariant())
             {
-                case "n": case "north": case "北": dx = 0; dy = -1; token = "n"; return true;
-                case "s": case "south": case "南": dx = 0; dy = 1; token = "s"; return true;
-                case "e": case "east": case "東": case "东": dx = 1; dy = 0; token = "e"; return true;
-                case "w": case "west": case "西": dx = -1; dy = 0; token = "w"; return true;
+                case "n": case "north": dx = 0; dy = -1; token = "n"; return true;
+                case "s": case "south": dx = 0; dy = 1; token = "s"; return true;
+                case "e": case "east": dx = 1; dy = 0; token = "e"; return true;
+                case "w": case "west": dx = -1; dy = 0; token = "w"; return true;
                 case "ne": case "northeast": dx = 1; dy = -1; token = "ne"; return true;
                 case "nw": case "northwest": dx = -1; dy = -1; token = "nw"; return true;
                 case "se": case "southeast": dx = 1; dy = 1; token = "se"; return true;
@@ -532,7 +515,7 @@ namespace Game.Core
                 return;
             }
 
-            var parts = rest.Split(new[] { ' ', ',', '，' }, StringSplitOptions.RemoveEmptyEntries);
+            var parts = rest.Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries);
             int x, y;
             if (parts.Length >= 2 && int.TryParse(parts[0], out x) && int.TryParse(parts[1], out y))
             {

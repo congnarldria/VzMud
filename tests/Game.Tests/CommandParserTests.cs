@@ -5,16 +5,14 @@ namespace Game.Tests;
 public class CommandParserTests
 {
     [Theory]
-    [InlineData("北", ActionType.MoveCompass)]
     [InlineData("n", ActionType.MoveCompass)]
     [InlineData("N", ActionType.MoveCompass)]
     [InlineData("south", ActionType.MoveCompass)]
-    [InlineData("前進", ActionType.Forward)]
-    [InlineData("左轉", ActionType.TurnLeft)]
-    [InlineData("撿起", ActionType.Pickup)]
-    [InlineData("打開", ActionType.OpenChest)]
-    [InlineData("說明", ActionType.Help)]
-    [InlineData("自動", ActionType.SetAuto)]
+    [InlineData("forward", ActionType.Forward)]
+    [InlineData("left", ActionType.TurnLeft)]
+    [InlineData("open", ActionType.OpenChest)]
+    [InlineData("help", ActionType.Help)]
+    [InlineData("auto", ActionType.SetAuto)]
     [InlineData("l", ActionType.Look)]
     [InlineData("i", ActionType.Inventory)]
     [InlineData("sc", ActionType.Score)]
@@ -27,22 +25,31 @@ public class CommandParserTests
     [InlineData("list", ActionType.ShopList)]
     [InlineData("h", ActionType.History)]
     [InlineData("who", ActionType.Who)]
+    [InlineData("color", ActionType.Color)]
+    [InlineData("reload", ActionType.Reload)]
     public void Parses_basic_aliases(string text, ActionType expected)
     {
         var cmd = CommandParser.Parse(text);
         Assert.Equal(expected, cmd.Type);
     }
 
-    [Fact]
-    public void Parses_chinese_attack_with_and_without_space()
+    [Theory]
+    [InlineData("北")]
+    [InlineData("前進")]
+    [InlineData("左轉")]
+    [InlineData("撿起")]
+    [InlineData("打開")]
+    [InlineData("說明")]
+    [InlineData("自動")]
+    [InlineData("攻擊 哥布林")]
+    [InlineData("攻擊哥布林")]
+    [InlineData("邀請 小華")]
+    [InlineData("移動 3 2")]
+    [InlineData("進入地城")]
+    public void Chinese_command_verbs_are_unknown(string text)
     {
-        var spaced = CommandParser.Parse("攻擊 哥布林");
-        Assert.Equal(ActionType.Attack, spaced.Type);
-        Assert.Equal("哥布林", spaced.Argument);
-
-        var glued = CommandParser.Parse("攻擊哥布林");
-        Assert.Equal(ActionType.Attack, glued.Type);
-        Assert.Equal("哥布林", glued.Argument);
+        var cmd = CommandParser.Parse(text);
+        Assert.Equal(ActionType.Unknown, cmd.Type);
     }
 
     [Fact]
@@ -52,23 +59,30 @@ public class CommandParserTests
         Assert.Equal(ActionType.Attack, attack.Type);
         Assert.Equal("goblin", attack.Argument);
 
-        var invite = CommandParser.Parse("邀請 小華");
+        var invite = CommandParser.Parse("invite Ann");
         Assert.Equal(ActionType.PartyInvite, invite.Type);
-        Assert.Equal("小華", invite.Argument);
+        Assert.Equal("Ann", invite.Argument);
     }
 
     [Fact]
     public void Parses_battle_move_coordinates()
     {
-        var cmd = CommandParser.Parse("移動 3 2");
-        Assert.Equal(ActionType.BattleMove, cmd.Type);
-        Assert.Equal(3, cmd.TargetX);
-        Assert.Equal(2, cmd.TargetY);
-
         var english = CommandParser.Parse("move 3 2");
         Assert.Equal(ActionType.BattleMove, english.Type);
         Assert.Equal(3, english.TargetX);
         Assert.Equal(2, english.TargetY);
+    }
+
+    [Fact]
+    public void Parses_reload_code_and_color()
+    {
+        var reload = CommandParser.Parse("reload code");
+        Assert.Equal(ActionType.Reload, reload.Type);
+        Assert.Equal("code", reload.Argument);
+
+        var color = CommandParser.Parse("color off");
+        Assert.Equal(ActionType.Color, color.Type);
+        Assert.Equal("off", color.Argument);
     }
 
     [Fact]

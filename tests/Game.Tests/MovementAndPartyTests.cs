@@ -9,25 +9,25 @@ public class MovementAndPartyTests
     {
         var world = new GameWorld(1);
         world.Join(Character.CreateNew("甲"));
-        world.ExecuteText("甲", "進入地城");
+        world.ExecuteText("甲", "enter");
         var p = world.GetPlayer("甲")!;
         Assert.Equal(AreaKind.Dungeon, p.Character.Area);
         Assert.Equal(1, p.Character.X);
         Assert.Equal(1, p.Character.Y);
         Assert.Equal(Direction.East, p.Character.Facing);
 
-        world.ExecuteText("甲", "前進");
+        world.ExecuteText("甲", "forward");
         Assert.Equal(2, p.Character.X);
         Assert.Equal(1, p.Character.Y);
 
-        world.ExecuteText("甲", "左轉");
+        world.ExecuteText("甲", "left");
         Assert.Equal(Direction.North, p.Character.Facing);
-        var blocked = world.ExecuteText("甲", "前進");
+        var blocked = world.ExecuteText("甲", "forward");
         Assert.Contains(blocked.Messages, m => m.Text.Contains("wall") || m.Text.Contains("Wall"));
         Assert.Equal(2, p.Character.X);
         Assert.Equal(1, p.Character.Y);
 
-        world.ExecuteText("甲", "西");
+        world.ExecuteText("甲", "west");
         Assert.Equal(1, p.Character.X);
         Assert.Equal(Direction.West, p.Character.Facing);
     }
@@ -38,10 +38,10 @@ public class MovementAndPartyTests
         var world = new GameWorld(2);
         world.Join(Character.CreateNew("甲"));
         world.Join(Character.CreateNew("乙"));
-        world.ExecuteText("甲", "邀請 乙");
-        world.ExecuteText("乙", "接受");
-        world.ExecuteText("甲", "進入地城");
-        world.ExecuteText("甲", "東");
+        world.ExecuteText("甲", "invite 乙");
+        world.ExecuteText("乙", "accept");
+        world.ExecuteText("甲", "enter");
+        world.ExecuteText("甲", "e");
 
         Assert.Equal(2, world.GetPlayer("甲")!.Character.X);
         Assert.Equal(2, world.GetPlayer("乙")!.Character.X);
@@ -55,12 +55,12 @@ public class MovementAndPartyTests
         foreach (var name in new[] { "甲", "乙", "丙", "丁" })
         {
             world.Join(Character.CreateNew(name));
-            var entered = world.ExecuteText(name, "進入地城");
+            var entered = world.ExecuteText(name, "enter");
             Assert.True(entered.Ok);
         }
 
         world.Join(Character.CreateNew("戊"));
-        var blocked = world.ExecuteText("戊", "進入地城");
+        var blocked = world.ExecuteText("戊", "enter");
         Assert.False(blocked.Ok);
         Assert.Contains(blocked.Messages, m => m.Text.Contains("crowded") || m.Text.Contains("at most"));
         Assert.Equal(AreaKind.Town, world.GetPlayer("戊")!.Character.Area);
@@ -73,22 +73,22 @@ public class MovementAndPartyTests
         foreach (var name in new[] { "甲", "乙", "丙", "丁" })
         {
             world.Join(Character.CreateNew(name));
-            world.ExecuteText(name, "進入地城");
+            world.ExecuteText(name, "enter");
         }
 
-        world.ExecuteText("甲", "邀請 乙");
-        world.ExecuteText("乙", "接受");
-        world.ExecuteText("丙", "邀請 丁");
-        world.ExecuteText("丁", "接受");
+        world.ExecuteText("甲", "invite 乙");
+        world.ExecuteText("乙", "accept");
+        world.ExecuteText("丙", "invite 丁");
+        world.ExecuteText("丁", "accept");
 
-        world.ExecuteText("甲", "東");
-        world.ExecuteText("丙", "東");
+        world.ExecuteText("甲", "e");
+        world.ExecuteText("丙", "e");
         Assert.Equal(2, world.GetPlayer("丙")!.Character.X);
         Assert.Equal(2, world.GetPlayer("丁")!.Character.X);
 
         world.Join(Character.CreateNew("戊"));
-        world.ExecuteText("戊", "進入地城");
-        var blocked = world.ExecuteText("戊", "東");
+        world.ExecuteText("戊", "enter");
+        var blocked = world.ExecuteText("戊", "e");
         Assert.False(blocked.Ok);
         Assert.Contains(blocked.Messages, m => m.Text.Contains("at most"));
         Assert.Equal(1, world.GetPlayer("戊")!.Character.X);
@@ -99,9 +99,9 @@ public class MovementAndPartyTests
     {
         var world = new GameWorld(5);
         world.Join(Character.CreateNew("甲"));
-        world.ExecuteText("甲", "進入地城");
+        world.ExecuteText("甲", "enter");
         var beforeX = world.GetPlayer("甲")!.Character.X;
-        world.ExecuteText("甲", "移動 9 9");
+        world.ExecuteText("甲", "move 9 9");
         Assert.Equal(beforeX, world.GetPlayer("甲")!.Character.X);
     }
 

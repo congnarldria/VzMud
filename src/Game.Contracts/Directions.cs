@@ -77,23 +77,18 @@ namespace Game.Core
             {
                 case "n":
                 case "north":
-                case "北":
                     direction = Direction.North;
                     return true;
                 case "e":
                 case "east":
-                case "東":
-                case "东":
                     direction = Direction.East;
                     return true;
                 case "s":
                 case "south":
-                case "南":
                     direction = Direction.South;
                     return true;
                 case "w":
                 case "west":
-                case "西":
                     direction = Direction.West;
                     return true;
                 default:

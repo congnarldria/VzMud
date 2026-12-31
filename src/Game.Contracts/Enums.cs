@@ -80,7 +80,10 @@ namespace Game.Core
         Npc,
         Desc,
         Reload,
-        Ask
+        Ask,
+        Color,
+        ReloadCode,
+        Debug
     }
 
     public enum AreaKind
@@ -110,7 +113,8 @@ namespace Game.Core
     {
         Weapon = 0,
         Armor = 1,
-        Potion = 2
+        Potion = 2,
+        Misc = 3
     }
 
     public enum BattlePhase

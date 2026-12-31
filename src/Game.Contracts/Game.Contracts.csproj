@@ -1,11 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>9.0</LangVersion>
     <Nullable>enable</Nullable>
     <RootNamespace>Game.Core</RootNamespace>
-    <Description>伺服器與未來 Unity 客戶端共用的遊戲核心（資料模型、地圖、戰鬥、指令）。</Description>
+    <Description>Host-owned state types and contracts shared by the server and the hot-swappable rules plugin.</Description>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
   </PropertyGroup>
 

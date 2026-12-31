@@ -1,6 +1,16 @@
 {
   "items": [
     { "id": "potion", "name": "Potion", "kind": "potion", "atkBonus": 0, "defBonus": 0, "healAmount": 12 },
-    { "id": "sword", "name": "Shortsword", "kind": "weapon", "atkBonus": 2, "defBonus": 0, "healAmount": 0 }
+    { "id": "sword", "name": "Shortsword", "kind": "weapon", "atkBonus": 2, "defBonus": 0, "healAmount": 0 },
+    { "id": "rag", "name": "Torn Rag", "kind": "misc", "atkBonus": 0, "defBonus": 0, "healAmount": 0 },
+    { "id": "slime-gel", "name": "Slime Gel", "kind": "misc", "atkBonus": 0, "defBonus": 0, "healAmount": 0 },
+    { "id": "bone", "name": "Bone Shard", "kind": "misc", "atkBonus": 0, "defBonus": 0, "healAmount": 0 },
+    { "id": "goblin-ear", "name": "Goblin Ear", "kind": "misc", "atkBonus": 0, "defBonus": 0, "healAmount": 0 },
+    { "id": "rusty-dagger", "name": "Rusty Dagger", "kind": "weapon", "atkBonus": 1, "defBonus": 0, "healAmount": 0 },
+    { "id": "leather-cap", "name": "Leather Cap", "kind": "armor", "atkBonus": 0, "defBonus": 1, "healAmount": 0 },
+    { "id": "mana-draught", "name": "Mana Draught", "kind": "potion", "atkBonus": 0, "defBonus": 0, "healAmount": 18 },
+    { "id": "silver-ring", "name": "Silver Ring", "kind": "misc", "atkBonus": 0, "defBonus": 0, "healAmount": 0 },
+    { "id": "bone-charm", "name": "Bone Charm", "kind": "armor", "atkBonus": 0, "defBonus": 2, "healAmount": 0 },
+    { "id": "emerald", "name": "Cloudy Emerald", "kind": "misc", "atkBonus": 0, "defBonus": 0, "healAmount": 0 }
   ]
 }

@@ -6,7 +6,7 @@ namespace Game.Core
 {
     public sealed partial class GameWorld
     {
-        public const int DefaultCombatIntervalMs = 1800;
+        public const int DefaultCombatIntervalMs = GameConstants.DefaultCombatIntervalMs;
         public const int PotionCooldownMs = 3000;
         public const int FleeCooldownMs = 4000;
         public const int GearCooldownMs = 1500;
@@ -34,8 +34,8 @@ namespace Game.Core
             var fighters = CollectRoomFighters(members);
             var chars = fighters.Select(m => m.Character).ToList();
             var battle = BattleEngine.CreatePartyVsMonsters(chars, tile.Monsters, tile.X, tile.Y, tile.Depth);
-            BattleEngine.ArmHeartbeat(battle, _clock.NowMs, CombatIntervalMs);
-            _battles[battle.Id] = battle;
+            BattleEngine.ArmHeartbeat(battle, _state.Clock.NowMs, CombatIntervalMs);
+            _state.Battles[battle.Id] = battle;
             foreach (var m in fighters)
             {
                 m.BattleId = battle.Id;
@@ -134,8 +134,8 @@ namespace Game.Core
             var sideA = PartyMembers(player).Where(p => p.Online && SamePlace(p, player)).Select(p => p.Character).ToList();
             var sideB = PartyMembers(target).Where(p => p.Online && SamePlace(p, target)).Select(p => p.Character).ToList();
             var battle = BattleEngine.CreateArena(sideA, sideB);
-            BattleEngine.ArmHeartbeat(battle, _clock.NowMs, CombatIntervalMs);
-            _battles[battle.Id] = battle;
+            BattleEngine.ArmHeartbeat(battle, _state.Clock.NowMs, CombatIntervalMs);
+            _state.Battles[battle.Id] = battle;
             foreach (var p in PartyMembers(player).Concat(PartyMembers(target)).Where(p => p.Online && (SamePlace(p, player) || SamePlace(p, target))).Distinct())
             {
                 p.BattleId = battle.Id;
@@ -146,13 +146,13 @@ namespace Game.Core
 
         private void EngageOrSwitch(CommandResult result, PlayerState player, string argument)
         {
-            if (player.BattleId == null || !_battles.ContainsKey(player.BattleId))
+            if (player.BattleId == null || !_state.Battles.ContainsKey(player.BattleId))
             {
                 StartOrRefuseCombat(result, player, argument);
                 return;
             }
 
-            var battle = _battles[player.BattleId];
+            var battle = _state.Battles[player.BattleId];
             if (battle.Phase == BattlePhase.Ended)
             {
                 FinishBattle(result, battle);
@@ -257,7 +257,7 @@ namespace Game.Core
                 Spd = c.Spd,
                 MoveRange = c.MoveRange,
                 AttackRange = c.AttackRange,
-                NextAttackMs = _clock.NowMs + CombatIntervalMs,
+                NextAttackMs = _state.Clock.NowMs + CombatIntervalMs,
                 IsMonster = false
             });
             player.BattleId = battle.Id;
@@ -274,14 +274,14 @@ namespace Game.Core
 
         private void TryFlee(CommandResult result, PlayerState player)
         {
-            if (player.BattleId == null || !_battles.ContainsKey(player.BattleId))
+            if (player.BattleId == null || !_state.Battles.ContainsKey(player.BattleId))
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.notInBattleShort"));
                 result.Ok = false;
                 return;
             }
 
-            var battle = _battles[player.BattleId];
+            var battle = _state.Battles[player.BattleId];
             var unit = battle.FindUnit(player.Name);
             if (unit == null || !unit.Alive)
             {
@@ -290,7 +290,7 @@ namespace Game.Core
                 return;
             }
 
-            var now = _clock.NowMs;
+            var now = _state.Clock.NowMs;
             if (now < unit.NextFleeMs)
             {
                 result.Add(player.Name, Loc.T(Lang(player), "error.fleeWait"));
@@ -300,7 +300,7 @@ namespace Game.Core
 
             unit.NextFleeMs = now + FleeCooldownMs;
             var chance = BattleEngine.FleeChance(unit);
-            if (_rng.Next(100) >= chance)
+            if (_state.Rng.Next(100) >= chance)
             {
                 BroadcastBattleLocalized(result, battle, "ok.fleeFail", player.Name);
                 return;
@@ -366,7 +366,7 @@ namespace Game.Core
                 return;
             }
 
-            var dir = exits[_rng.Next(exits.Count)];
+            var dir = exits[_state.Rng.Next(exits.Count)];
             int dx, dy;
             Directions.Offset(dir, out dx, out dy);
             var nx = player.Character.X + dx;
@@ -401,15 +401,16 @@ namespace Game.Core
                 result.Add(name, Loc.T(Lang(p), "ok.combatEnded"));
             }
 
-            _battles.Remove(battle.Id);
+            _state.Battles.Remove(battle.Id);
         }
 
         /// <summary>Advance every active fight. The server calls this on a short poll; tests advance a manual clock.</summary>
         public CommandResult TickCombat()
         {
-            lock (_sync)
+            lock (_state.Sync)
             {
                 var result = new CommandResult();
+                TickWorldUnlocked(result);
                 TickCombatUnlocked(result);
                 return result;
             }
@@ -417,8 +418,8 @@ namespace Game.Core
 
         private void TickCombatUnlocked(CommandResult result)
         {
-            var now = _clock.NowMs;
-            foreach (var battle in _battles.Values.ToList())
+            var now = _state.Clock.NowMs;
+            foreach (var battle in _state.Battles.Values.ToList())
             {
                 if (battle.Phase == BattlePhase.Ended)
                 {
@@ -433,7 +434,7 @@ namespace Game.Core
                         continue;
                     }
 
-                    var target = BattleEngine.ChooseTarget(battle, unit, _rng, unit.IsMonster || IsAutoFighter(unit));
+                    var target = BattleEngine.ChooseTarget(battle, unit, _state.Rng, unit.IsMonster || IsAutoFighter(unit));
                     if (target == null)
                     {
                         unit.NextAttackMs = now + CombatIntervalMs;
@@ -513,7 +514,7 @@ namespace Game.Core
 
             if (fledOrGone)
             {
-                _battles.Remove(battle.Id);
+                _state.Battles.Remove(battle.Id);
                 return;
             }
 
@@ -535,10 +536,9 @@ namespace Game.Core
                 var tile = Map[battle.TileX, battle.TileY];
                 if (partyWon)
                 {
+                    var fallen = tile.Monsters.ToList();
                     tile.Monsters.Clear();
-                    var gold = 6 + _rng.Next(8) + battle.Depth * 2;
-                    tile.GroundGold += gold;
-                    tile.GroundItems.Add(LootGenerator.RollDrop(_rng, battle.Depth));
+                    LeaveCorpsesUnlocked(tile, fallen);
                     foreach (var name in battle.PartyNames)
                     {
                         var p = Find(name);
@@ -565,18 +565,18 @@ namespace Game.Core
                 }
             }
 
-            _battles.Remove(battle.Id);
+            _state.Battles.Remove(battle.Id);
         }
 
         private void ForfeitBattle(CommandResult result, PlayerState player)
         {
-            if (player.BattleId == null || !_battles.ContainsKey(player.BattleId))
+            if (player.BattleId == null || !_state.Battles.ContainsKey(player.BattleId))
             {
                 player.BattleId = null;
                 return;
             }
 
-            var battle = _battles[player.BattleId];
+            var battle = _state.Battles[player.BattleId];
             var unit = battle.FindUnit(player.Name);
             if (unit != null)
             {
@@ -651,12 +651,12 @@ namespace Game.Core
 
         private void SyncBattleHp(PlayerState player)
         {
-            if (player.BattleId == null || !_battles.ContainsKey(player.BattleId))
+            if (player.BattleId == null || !_state.Battles.ContainsKey(player.BattleId))
             {
                 return;
             }
 
-            var unit = _battles[player.BattleId].FindUnit(player.Name);
+            var unit = _state.Battles[player.BattleId].FindUnit(player.Name);
             if (unit != null)
             {
                 player.Character.Hp = Math.Max(0, unit.Hp);
@@ -681,12 +681,12 @@ namespace Game.Core
 
         private void SyncBattleGear(PlayerState player)
         {
-            if (player.BattleId == null || !_battles.ContainsKey(player.BattleId))
+            if (player.BattleId == null || !_state.Battles.ContainsKey(player.BattleId))
             {
                 return;
             }
 
-            var unit = _battles[player.BattleId].FindUnit(player.Name);
+            var unit = _state.Battles[player.BattleId].FindUnit(player.Name);
             if (unit == null)
             {
                 return;
@@ -710,18 +710,18 @@ namespace Game.Core
 
         private bool TryCombatCooldown(CommandResult result, PlayerState player, bool item)
         {
-            if (player.BattleId == null || !_battles.ContainsKey(player.BattleId))
+            if (player.BattleId == null || !_state.Battles.ContainsKey(player.BattleId))
             {
                 return true;
             }
 
-            var unit = _battles[player.BattleId].FindUnit(player.Name);
+            var unit = _state.Battles[player.BattleId].FindUnit(player.Name);
             if (unit == null)
             {
                 return true;
             }
 
-            var now = _clock.NowMs;
+            var now = _state.Clock.NowMs;
             if (item)
             {
                 if (now < unit.NextItemMs)

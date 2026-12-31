@@ -7,7 +7,7 @@ Design rules:
 - Clients cannot cheat by rewriting coordinates, HP, or loot.
 - The game is fully playable without an API key (manual or local auto).
 - BYOK AI is an optional decision provider and falls back to local auto on failure.
-- Player-facing text defaults to English. Traditional Chinese command aliases still work. `lang zh-TW` switches display language.
+- Player-facing text defaults to English. Commands and target ids are English only. `lang zh-TW` switches display language.
 
 Public source: [https://github.com/congnarldria/VzMud](https://github.com/congnarldria/VzMud)
 
@@ -61,10 +61,12 @@ Stop the server with `Ctrl+C`.
 
 World content lives in `content/` and can change while the server is running:
 
-- `content/monsters.json` NPC and monster templates
+- `content/monsters.json` NPC and monster templates, including respawn timing
 - `content/placements.json` placements (`mapId`, `x`, `y`)
 - `content/items.json` item templates
 - `content/rooms.json` room and tile description overrides
+- `content/colors.json` ANSI colour scheme
+- `content/world.json` corpse decay and default respawn timing
 - `content/shop.json` shop lists
 - `content/help.json` help text
 
@@ -238,39 +240,55 @@ Commands, aliases, target ids, and player names (including login) are all case-i
 
 ## Command list
 
-Input follows classic MUD-style commands: English verbs, short abbreviations, and English ids. Traditional Chinese aliases remain accepted.
+Input follows classic MUD-style commands: English verbs, short abbreviations, and English ids. Shown creature and item names include the English id in parentheses, for example `Goblin (goblin)`.
 
 | Group | Commands |
 | --- | --- |
-| Help | `help [topic]`, `?`, `說明` |
-| Look | `l`, `look [id]`, `看` |
-| Move | `n s e w ne nw se sw u d`, `go <dir>`, `forward`/`back`/`left`/`right`, `北南東西` |
-| Map | `map`, `地圖` (explored tiles of the current map: town, dungeon, arena) |
-| Dungeon | `enter`, `leave`, `u` at the entrance, `進入地城`, `回城` |
-| Loot | `get <id\|all>`, `drop <id>`, `give <id\|amount> to <player>`, `撿起` |
+| Help | `help [topic]`, `?` |
+| Look | `l`, `look [id]` |
+| Move | `n s e w ne nw se sw u d`, `go <dir>`, `forward`/`back`/`left`/`right` |
+| Map | `map` (explored tiles of the current map: town, dungeon, arena) |
+| Dungeon | `enter`, `leave`, `u` at the entrance |
+| Loot | `get <id\|all>`, `drop <id>`, `give <id\|amount> to <player>` |
 | Character | `sc`/`score`, `hp`, `i`/`inventory`, `wield <id>`, `unwield`, `wear <id>`, `remove <id\|all>`, `use <id>` |
 | Shop | `list`, `buy <id>`, `rest` |
 | Party | `party`, `party invite <id>`, `party join`, `party leave`, `party disband`, `party follow`, `follow <id>` |
 | Combat | `kill <id>`, `hit <id>`, `flee` / `escape`; combat is real-time |
-| Arena | `challenge <name>`, `挑戰` |
+| Arena | `challenge <name>` |
 | Mode | `auto`, `manual`, `ai` |
 | Talk | `say <msg>`, `'msg`, `tell <player> <msg>`, `reply <msg>`, `chat <msg>`, `emote <text>`, `who` |
-| Other | `alias`, `alias <name> <command $*>`, `alias -d <name>`, `h`, `lang en`, `lang zh-TW`, `quit` |
+| Other | `alias`, `alias <name> <command $*>`, `alias -d <name>`, `h`, `lang en`, `lang zh-TW`, `color on\|off`, `quit` |
 
 Aliases are saved on the character. `alias -d <name>` deletes one alias; the name is case-insensitive. Setting an alias that expands to itself, or that would loop with other aliases, is rejected.
 
-Chinese verbs may be glued to their object, for example `攻擊哥布林`.
+Telnet output uses ANSI colours by default: monsters red, NPCs yellow, items green, players bright white, exits blue, room titles bold, system cyan, errors bright red, and `[VzGame]` bridge lines magenta. `color off` disables colours for that character. JSON logs stay colour-free and include entity type fields.
+
+Killing a monster leaves a corpse. Loot is rolled on the server into that corpse. Corpses decay after the time in `content/world.json` (default 180 seconds). A killed monster returns at its original placement after its `respawnSeconds` (default 60 seconds; tougher monsters wait longer), and only if that placement is not already present.
 
 ## Architecture
 
 ```
-src/Game.Core     netstandard2.1 library (Unity can reference it)
-  models, dungeon grid, party, real-time combat, command parser, target resolver, LocalAuto, minimap snapshot
-src/Game.Server   .NET 8 console
-  telnet, JSON Lines, password hashing, JSON saves, AI_BYOK HTTP stub
-src/Game.Tray     Windows tray launcher (builds on Linux with EnableWindowsTargeting)
-tests/Game.Tests  core unit tests + live TCP tests
+src/Game.Contracts  netstandard2.1 library (Unity can reference it)
+  host-owned state, models, dungeon grid, snapshots, colour markup
+src/Game.Rules      .NET 8 plugin loaded by a collectible AssemblyLoadContext
+  command handlers, combat, movement, items, shop, party, rendering
+src/Game.Server     .NET 8 console
+  telnet, JSON Lines, sessions, persistence, heartbeat, content watch, bridge, plugin loader
+src/Game.Tray       Windows tray launcher (builds on Linux with EnableWindowsTargeting)
+tests/Game.Tests    core unit tests + live TCP tests
 ```
+
+### Code hot-swap
+
+Edit rules code, then:
+
+```bat
+dotnet build src\Game.Rules
+```
+
+The running server shadow-copies the new `Game.Rules` DLL and swaps it between heartbeats. Telnet sessions and world state stay up. Admins can also type `reload code`. If the new plugin fails to load or its self-check fails, the previous plugin stays active and admins see the error in game and in the log.
+
+A real server restart is still required after changes to `Game.Server`, `Game.Contracts`, `Game.Tray`, the telnet/JSON protocol, or save formats.
 
 ### Server authority
 
@@ -327,9 +345,10 @@ Main `state` fields:
 
 - `mapId` (`town`, `dungeon:1`, `arena`, or a later area id)
 - `width` / `height` / `x` / `y` / `facing`
-- `tiles[]`: `kind`, `explored`, `visible`, `hasMonster`, `hasChest`, `occupantCount`, `depth`
-- `party[]`, `occupants[]`
-- `battle`: combatants and HP (`null` when not fighting)
+- `tiles[]`: `kind`, `explored`, `visible`, `hasMonster`, `hasChest`, `occupantCount`, `depth`, `entityType`
+- `entities[]`: `name`, `id`, `entityType`, `x`, `y`
+- `party[]`, `occupants[]` (`entityType` is `player`)
+- `battle`: combatants and HP (`null` when not fighting); units include `entityType` and `targetId`
 
 Unexplored tiles use `kind` `unknown` so a client cannot peek. The server computes the minimap for the player's current map. Explored tiles are saved per map id, for example `town|1,3` and `dungeon:1|1,1`. Older saves that stored bare `x,y` keys are treated as dungeon floor 1.
 
@@ -341,7 +360,10 @@ dotnet test
 
 Coverage includes:
 
-- Command parsing (English, Chinese, glued Chinese verbs, case-insensitive verbs)
+- Command parsing (English verbs, rejection of Chinese command input, case-insensitive verbs)
+- ANSI colour markup, `color on|off`, and hot-reload of `colors.json`
+- Target ids shown in parentheses, random corpse loot, respawn, and corpse decay
+- Code hot-swap that keeps telnet sessions and player position
 - Target prefixes, first-match ties, index 1/2/3, and out-of-range index errors
 - Case-insensitive login, aliases, ids, and player names
 - Alias set, delete, persistence, and rejection of self-aliases and loops
@@ -380,4 +402,4 @@ Forks and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## 繁體中文摘要
 
-VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD 風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。戰鬥是即時進行，沒有回合。指令、別名、id、角色名稱（含登入）都不分大小寫。`alias -d <名稱>` 可刪除別名；指向自己或循環的別名會被拒絕。`map` 會顯示目前地圖（城鎮、地城、競技場）上已探索的格子。內容檔在 `content/`，修改後不必重開伺服器。擁有者角色是 `cc`。`config/server.sample.json` 已把管理員、ask 角色與本機信任登入設成 `cc`。從本機 `127.0.0.1` 或 `::1` 連線時，信任名單內的角色不必輸入密碼；區網或外網連線仍要密碼。任何人只要能在這台電腦連到伺服器，就能用信任名稱登入，SSH 轉發這類看起來像本機的通道也一樣。登出、斷線、系統匣結束與重開伺服器後，角色會回到上次的地圖座標；若該格已無效，則回到城鎮廣場。管理員名單也可用 `VZMUD_ADMINS` 或 `--admins`。`ask` 僅限 `VZMUD_BOT_PLAYERS` 或 `--bot-players`。Webhook 密鑰放在 `bridge/webhook.secret`。C# 程式變更仍需重新建置並重開伺服器。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。Windows 可用 `dotnet run --project src\Game.Tray` 以系統匣啟動伺服器。完整授權以根目錄 `LICENSE` 為準。
+VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD 風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。戰鬥是即時進行，沒有回合。指令、別名、id、角色名稱（含登入）都不分大小寫。`alias -d <名稱>` 可刪除別名；指向自己或循環的別名會被拒絕。`map` 會顯示目前地圖（城鎮、地城、競技場）上已探索的格子。內容檔在 `content/`，修改後不必重開伺服器。擁有者角色是 `cc`。`config/server.sample.json` 已把管理員、ask 角色與本機信任登入設成 `cc`。從本機 `127.0.0.1` 或 `::1` 連線時，信任名單內的角色不必輸入密碼；區網或外網連線仍要密碼。任何人只要能在這台電腦連到伺服器，就能用信任名稱登入，SSH 轉發這類看起來像本機的通道也一樣。登出、斷線、系統匣結束與重開伺服器後，角色會回到上次的地圖座標；若該格已無效，則回到城鎮廣場。管理員名單也可用 `VZMUD_ADMINS` 或 `--admins`。`ask` 僅限 `VZMUD_BOT_PLAYERS` 或 `--bot-players`。Webhook 密鑰放在 `bridge/webhook.secret`。指令與目標 id 只用英文。顯示語言預設英文，可用 `lang zh-TW` 切換。`color on|off` 開關顏色。修改 `src\Game.Rules` 後執行 `dotnet build src\Game.Rules` 即可熱重載程式，不必重開伺服器；主機、合約或協定變更仍需重開。Windows 可用 `dotnet run --project src\Game.Tray` 以系統匣啟動伺服器。完整授權以根目錄 `LICENSE` 為準。

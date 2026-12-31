@@ -259,10 +259,12 @@ namespace Game.Core
         {
             if (unit.IsMonster)
             {
-                return Loc.MonsterName(lang, string.IsNullOrEmpty(unit.TemplateId) ? "goblin" : unit.TemplateId);
+                var id = string.IsNullOrEmpty(unit.TemplateId) ? "goblin" : unit.TemplateId;
+                var display = Loc.MonsterName(lang, id);
+                return ColorMarkup.Wrap("monster", EntityLabel.Format(display, id, 1, 1));
             }
 
-            return unit.DisplayName;
+            return EntityLabel.Player(string.IsNullOrEmpty(unit.OwnerPlayerName) ? unit.DisplayName : unit.OwnerPlayerName);
         }
 
         public static List<BattleUnit> LivingFoes(BattleState battle, BattleUnit attacker)
@@ -355,6 +357,7 @@ namespace Game.Core
                     Id = "m" + i + "-" + m.TemplateId,
                     DisplayName = m.Name,
                     TemplateId = m.TemplateId,
+                    PlacementId = m.PlacementId,
                     Glyph = glyphs[i],
                     Side = BattleSide.Foe,
                     X = 1,

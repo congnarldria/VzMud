@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Game.Core
@@ -40,8 +41,8 @@ namespace Game.Core
             sb.AppendLine(Loc.F(lang, "status.line1", c.Name, c.Level, c.Exp, c.ExpToNext()));
             sb.AppendLine(Loc.F(lang, "status.line2", c.Hp, c.MaxHp, c.TotalAtk, c.TotalDef, c.Spd));
             sb.AppendLine(Loc.F(lang, "status.line3", c.MoveRange, c.AttackRange, c.Gold));
-            sb.AppendLine(Loc.F(lang, "status.weapon", c.Weapon != null ? c.Weapon.Describe(lang) : Loc.T(lang, "status.none")));
-            sb.AppendLine(Loc.F(lang, "status.armor", c.Armor != null ? c.Armor.Describe(lang) : Loc.T(lang, "status.none")));
+            sb.AppendLine(Loc.F(lang, "status.weapon", c.Weapon != null ? ColorMarkup.Strip(EntityLabel.Item(c.Weapon, lang, 1, 1)) : Loc.T(lang, "status.none")));
+            sb.AppendLine(Loc.F(lang, "status.armor", c.Armor != null ? ColorMarkup.Strip(EntityLabel.Item(c.Armor, lang, 1, 1)) : Loc.T(lang, "status.none")));
             sb.Append(Loc.F(lang, "status.mode", ModeName(mode, lang)));
             return sb.ToString();
         }
@@ -63,8 +64,18 @@ namespace Game.Core
             for (var i = 0; i < c.Inventory.Count; i++)
             {
                 var item = c.Inventory[i];
-                var id = string.IsNullOrEmpty(item.ShortId) ? item.Name : item.ShortId;
-                sb.Append(i + 1).Append(". [").Append(id).Append("] ").AppendLine(item.Describe(lang));
+                var id = EntityLabel.ItemId(item);
+                var same = c.Inventory.Count(other => string.Equals(EntityLabel.ItemId(other), id, StringComparison.OrdinalIgnoreCase));
+                var index = 0;
+                for (var j = 0; j <= i; j++)
+                {
+                    if (string.Equals(EntityLabel.ItemId(c.Inventory[j]), id, StringComparison.OrdinalIgnoreCase))
+                    {
+                        index++;
+                    }
+                }
+
+                sb.Append(i + 1).Append(". ").AppendLine(EntityLabel.Item(item, lang, index, same));
             }
 
             return sb.ToString().TrimEnd();

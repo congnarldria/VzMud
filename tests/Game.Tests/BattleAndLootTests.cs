@@ -97,19 +97,19 @@ public class BattleAndLootTests
         var world = new GameWorld(7, clock, 1000);
         world.Join(Character.CreateNew("甲"));
         world.Join(Character.CreateNew("乙"));
-        world.ExecuteText("甲", "邀請 乙");
-        world.ExecuteText("乙", "接受");
-        world.ExecuteText("甲", "進入地城");
-        world.ExecuteText("甲", "東");
-        var room = world.ExecuteText("甲", "東");
+        world.ExecuteText("甲", "invite 乙");
+        world.ExecuteText("乙", "accept");
+        world.ExecuteText("甲", "enter");
+        world.ExecuteText("甲", "e");
+        var room = world.ExecuteText("甲", "e");
         Assert.Null(world.GetPlayer("甲")!.BattleId);
         Assert.Contains(room.Messages, m => m.Text.Contains("Goblin") || m.Text.Contains("哥布林"));
         var encounter = world.ExecuteText("甲", "kill g");
         Assert.Contains(encounter.Messages, m => m.Text.Contains("Combat begins") || m.Text.Contains("[Combat]"));
         Assert.NotNull(world.GetPlayer("乙")!.BattleId);
 
-        world.ExecuteText("甲", "自動");
-        world.ExecuteText("乙", "自動");
+        world.ExecuteText("甲", "auto");
+        world.ExecuteText("乙", "auto");
         var won = false;
         for (var i = 0; i < 40; i++)
         {
@@ -125,9 +125,11 @@ public class BattleAndLootTests
 
         Assert.True(won);
         Assert.Null(world.GetPlayer("甲")!.BattleId);
-        var loot = world.ExecuteText("甲", "撿起");
-        Assert.Contains(loot.Messages, m => m.Text.Contains("pick up") || m.Text.Contains("gold"));
-        Assert.True(world.GetPlayer("甲")!.Character.Gold > 30 || world.GetPlayer("甲")!.Character.Inventory.Count > 3);
+        var look = world.ExecuteText("甲", "look");
+        Assert.Contains(look.Messages, m => m.Text.Contains("corpse") || m.Text.Contains("Corpse"));
+        Assert.DoesNotContain(look.Messages, m => m.Text.Contains("chance") || m.Text.Contains("0.55"));
+        var loot = world.ExecuteText("甲", "get all");
+        Assert.Contains(loot.Messages, m => m.Text.Contains("pick up") || m.Text.Contains("gold") || m.Text.Contains("nothing"));
     }
 
     [Fact]

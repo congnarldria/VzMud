@@ -113,4 +113,12 @@ public class TargetResolverTests
         Assert.DoesNotContain(hit.Messages, m => m.Text.Contains("No match"));
         Assert.Contains(hit.Messages, m => m.Text.Contains("engages") || m.Text.Contains("[Combat]"));
     }
+
+    [Fact]
+    public void Chinese_monster_names_are_not_target_ids()
+    {
+        var goblin = MonsterCatalog.Goblin(1);
+        Assert.False(TargetResolver.MatchesAny(TargetResolver.MonsterIds(goblin), "哥布林"));
+        Assert.True(TargetResolver.MatchesAny(TargetResolver.MonsterIds(goblin), "gob"));
+    }
 }
