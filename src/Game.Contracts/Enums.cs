@@ -95,7 +95,9 @@ namespace Game.Core
         ClassAdmin,
         Button,
         Prompt,
-        Eat
+        Eat,
+        PartyChat,
+        Search
     }
 
     public enum AreaKind

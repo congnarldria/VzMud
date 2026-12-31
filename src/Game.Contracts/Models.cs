@@ -233,6 +233,7 @@ namespace Game.Core
         public List<string> ExploredKeys { get; set; } = new List<string>();
         public string Lang { get; set; } = "en";
         public bool ColorEnabled { get; set; } = true;
+        public HashSet<string> DiscoveredSecrets { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public string PromptFormat { get; set; } = "<HP %h/%H MP %m/%M EXP %x>";
         public Dictionary<string, string> Aliases { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 

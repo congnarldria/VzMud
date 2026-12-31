@@ -651,5 +651,28 @@ namespace Game.Core
             first = text.Substring(0, idx);
             rest = text.Substring(idx + 1).Trim();
         }
+
+        private void PartyChat(CommandResult result, PlayerState player, string text)
+        {
+            var lang = Lang(player);
+            if (string.IsNullOrWhiteSpace(player.PartyId))
+            {
+                result.Add(player.Name, Loc.T(lang, "error.noParty"));
+                result.Ok = false;
+                return;
+            }
+
+            var message = (text ?? "").Trim();
+            if (string.IsNullOrEmpty(message))
+            {
+                result.Add(player.Name, Loc.T(lang, "error.sayWhat"));
+                result.Ok = false;
+                return;
+            }
+
+            var formatted = Loc.F(lang, "ok.ptell", player.Name, message);
+            result.Add(player.Name, formatted, MessageScope.Self);
+            result.Add(player.Name, formatted, MessageScope.Party);
+        }
     }
 }

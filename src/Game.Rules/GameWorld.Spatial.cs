@@ -172,7 +172,7 @@ namespace Game.Core
             // Immediate Echo Bell reveal
             if (string.Equals(skill.Effect, "reveal", StringComparison.OrdinalIgnoreCase))
             {
-                RevealNearby(tx, ty);
+                RevealNearby(player, tx, ty);
             }
 
             var sName = Loc.IsChinese(lang) ? skill.Zh : skill.En;
@@ -182,7 +182,7 @@ namespace Game.Core
             return true;
         }
 
-        private void RevealNearby(int cx, int cy)
+        private void RevealNearby(PlayerState caster, int cx, int cy)
         {
             for (var dy = -1; dy <= 1; dy++)
             {
@@ -196,6 +196,14 @@ namespace Game.Core
                         foreach (var mod in m.Modifiers) mod.Revealed = true;
                     foreach (var ch in t.Chests)
                         foreach (var mod in ch.Modifiers) mod.Revealed = true;
+                    var sps = Content.World?.SecretPassages;
+                    if (sps != null)
+                    {
+                        foreach (var s in sps)
+                        {
+                            if (s != null && s.X == nx && s.Y == ny) GrantSecretDiscovery(caster, s);
+                        }
+                    }
                 }
             }
         }

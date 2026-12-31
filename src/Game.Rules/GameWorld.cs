@@ -314,6 +314,7 @@ namespace Game.Core
                 snap.MaxHp = c.MaxHp;
                 snap.Gold = c.Gold;
                 snap.Mode = c.Mode.ToString();
+                snap.OnlinePlayers = _state.Players.Values.Where(p => p.Online).Select(p => p.Name).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
                 CurrentMapSize(player, out var width, out var height);
                 snap.Width = width;
                 snap.Height = height;
@@ -503,7 +504,8 @@ namespace Game.Core
             switch (command.Type)
             {
                 case ActionType.Look:
-                    HandleLook(result, player, command.Argument);
+                    if (!TryLookDirectionOrWall(result, player, command.Argument))
+                        HandleLook(result, player, command.Argument);
                     break;
                 case ActionType.Help:
                     result.Add(player.Name, TextRenderer.Help(Lang(player), command.Argument));
@@ -710,6 +712,12 @@ namespace Game.Core
                     break;
                 case ActionType.Eat:
                     EatFood(result, player, command.Argument);
+                    break;
+                case ActionType.PartyChat:
+                    PartyChat(result, player, command.Argument);
+                    break;
+                case ActionType.Search:
+                    HandleSearchOrWallInteract(result, player, command.Argument);
                     break;
                 case ActionType.SetAuto:
                     SetMode(result, player, string.Equals(command.Argument, "ai", StringComparison.OrdinalIgnoreCase) ||
@@ -1010,23 +1018,62 @@ namespace Game.Core
                     dungeon.Corpses.Any(c => c.Items.Count > 0 || c.Gold > 0) ||
                     dungeon.Chests.Any(c => c.Opened && !c.IsEmpty));
                 tile.Depth = dungeon.Depth;
-                if (visible && dungeon.HasMonsters)
+                tile.WallN = !Map.Walkable(x, y - 1);
+                tile.WallS = !Map.Walkable(x, y + 1);
+                tile.WallE = !Map.Walkable(x + 1, y);
+                tile.WallW = !Map.Walkable(x - 1, y);
+
+                var nowMs = _state.Clock.NowMs;
+                var activeEff = dungeon.TileEffects.FirstOrDefault(e => e != null && e.ExpiresAtMs > nowMs);
+                var foggy = dungeon.TileEffects.Any(e => e != null && e.ExpiresAtMs > nowMs && string.Equals(e.SkillId, "fog", StringComparison.OrdinalIgnoreCase));
+                if (activeEff != null)
                 {
-                    tile.EntityType = "monster";
+                    var sdef = EffectCatalog.SpatialSkills.Find(activeEff.SkillId);
+                    if (sdef != null)
+                    {
+                        tile.EffectGlyph = sdef.MapGlyph;
+                        tile.EffectColor = sdef.Color;
+                        tile.EffectName = Loc.IsChinese(Lang(player)) ? sdef.Zh : sdef.En;
+                    }
                 }
-                else if (visible && dungeon.Npcs.Count > 0)
+
+                if (visible && !foggy)
                 {
-                    tile.EntityType = "npc";
+                    tile.MonsterCount = dungeon.Monsters.Count(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase));
+                    tile.NpcCount = dungeon.Npcs.Count;
+                    CountPlayersOnTile(player, x, y, out var pCount, out var partyCount);
+                    tile.PlayerCount = pCount;
+                    tile.PartyCount = partyCount;
                 }
-                else if (visible && dungeon.GroundItems.Count > 0)
+                else if (foggy)
                 {
-                    tile.EntityType = "item";
+                    tile.HasMonster = false;
+                    tile.OccupantCount = 0;
                 }
+
+                if (visible && !foggy && dungeon.HasMonsters) tile.EntityType = "monster";
+                else if (visible && !foggy && dungeon.Npcs.Count > 0) tile.EntityType = "npc";
+                else if (visible && dungeon.GroundItems.Count > 0) tile.EntityType = "item";
 
                 return tile;
             }
 
-            tile.Kind = AreaMap.KindName(CurrentAreaMap(player)[x, y]);
+            var am = CurrentAreaMap(player);
+            tile.Kind = AreaMap.KindName(am[x, y]);
+            tile.WallN = !am.InBounds(x, y - 1) || !am[x, y - 1].Walkable;
+            tile.WallS = !am.InBounds(x, y + 1) || !am[x, y + 1].Walkable;
+            tile.WallE = !am.InBounds(x + 1, y) || !am[x + 1, y].Walkable;
+            tile.WallW = !am.InBounds(x - 1, y) || !am[x - 1, y].Walkable;
+            if (visible)
+            {
+                CountPlayersOnTile(player, x, y, out var pCount, out var partyCount);
+                tile.PlayerCount = pCount;
+                tile.PartyCount = partyCount;
+                if (player.Character.TownRoom != TownRoom.Arena && TryTownRoomAt(x, y, out var tRoom))
+                {
+                    tile.NpcCount = (tRoom == TownRoom.Tavern || tRoom == TownRoom.Hall || tRoom == TownRoom.Tower || tRoom == TownRoom.Alley || tRoom == TownRoom.Temple || tRoom == TownRoom.Lodge || tRoom == TownRoom.Stage) ? 1 : 0;
+                }
+            }
             if (visible && player.Character.TownRoom != TownRoom.Arena)
             {
                 TownRoom room;
@@ -1037,6 +1084,19 @@ namespace Game.Core
             }
 
             return tile;
+        }
+
+        private void CountPlayersOnTile(PlayerState viewer, int x, int y, out int otherPlayers, out int partyMembers)
+        {
+            otherPlayers = 0;
+            partyMembers = 0;
+            foreach (var o in _state.Players.Values)
+            {
+                if (!o.Online || ReferenceEquals(o, viewer) || !SameMap(viewer, o)) continue;
+                if (o.Character.X != x || o.Character.Y != y) continue;
+                if (!string.IsNullOrEmpty(viewer.PartyId) && viewer.PartyId == o.PartyId) partyMembers++;
+                else otherPlayers++;
+            }
         }
 
         private static bool TryTownRoomAt(int x, int y, out TownRoom room)

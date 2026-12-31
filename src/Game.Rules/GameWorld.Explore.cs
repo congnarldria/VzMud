@@ -132,12 +132,12 @@ namespace Game.Core
             }
 
             var members = PartyMembers(player).Where(p => p.Online).ToList();
+            if (TryTraverseSecretPassage(result, player, facing)) return;
             var nx = player.Character.X + dx;
             var ny = player.Character.Y + dy;
             if (!Map.Walkable(nx, ny) || IsTileBlockedByWall(nx, ny))
             {
-                result.Add(player.Name, Loc.T(Lang(player), "error.wall"));
-                result.Ok = false;
+                HandleWallTurnOrBump(result, player, facing);
                 return;
             }
 

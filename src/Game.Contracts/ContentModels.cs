@@ -46,6 +46,37 @@ namespace Game.Core
         public string Zh { get; set; } = "";
     }
 
+    public sealed class SecretPassageDef
+    {
+        public string Id { get; set; } = "";
+        public string MapId { get; set; } = "dungeon:1";
+        public int X { get; set; }
+        public int Y { get; set; }
+        public string Side { get; set; } = "n";
+        public string Kind { get; set; } = "hidden-door"; // hidden-door, pivoting-slab, crawlspace, illusion-wall
+        public int DestX { get; set; }
+        public int DestY { get; set; }
+        public bool OneWay { get; set; }
+        public string KeyItemId { get; set; } = "";
+        public List<string> Classes { get; set; } = new List<string>();
+        public string TriggerAction { get; set; } = "search"; // search, push, pull, touch
+        public string En { get; set; } = "Hidden Door";
+        public string Zh { get; set; } = "暗門";
+        /// <summary>Reserved for future destructible walls. Destruction is currently disabled.</summary>
+        public bool Breakable { get; set; }
+        /// <summary>Reserved wall HP field. Not active yet.</summary>
+        public int Hp { get; set; }
+    }
+
+    public sealed class WallFeatureDef
+    {
+        public string Id { get; set; } = "";
+        public string En { get; set; } = "";
+        public string Zh { get; set; } = "";
+        public bool Interactable { get; set; }
+        public string ActionHint { get; set; } = "";
+    }
+
     public sealed class WorldSettings
     {
         public int CorpseDecaySeconds { get; set; } = 180;
@@ -54,6 +85,9 @@ namespace Game.Core
         public double AmbientChance { get; set; } = 0.12;
         public int AmbientIntervalMs { get; set; } = 30000;
         public Dictionary<string, List<BilingualText>> Ambient { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
+        public List<BilingualText> WallDescriptions { get; set; } = new List<BilingualText>();
+        public List<SecretPassageDef> SecretPassages { get; set; } = new List<SecretPassageDef>();
+        public List<WallFeatureDef> WallFeatures { get; set; } = new List<WallFeatureDef>();
         public Dictionary<string, List<BilingualText>> DungeonTileDescriptions { get; set; } = new Dictionary<string, List<BilingualText>>(StringComparer.OrdinalIgnoreCase);
         public int ChestGoldMin { get; set; } = 6;
         public int ChestGoldMax { get; set; } = 20;

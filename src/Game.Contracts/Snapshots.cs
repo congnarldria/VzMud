@@ -24,6 +24,7 @@ namespace Game.Core
         public int MaxHp { get; set; }
         public int Gold { get; set; }
         public string Mode { get; set; } = "Manual";
+        public List<string> OnlinePlayers { get; set; } = new List<string>();
     }
 
     public sealed class MinimapTile
@@ -39,6 +40,17 @@ namespace Game.Core
         public int OccupantCount { get; set; }
         public int Depth { get; set; }
         public string EntityType { get; set; } = "";
+        public int MonsterCount { get; set; }
+        public int NpcCount { get; set; }
+        public int PlayerCount { get; set; }
+        public int PartyCount { get; set; }
+        public string EffectGlyph { get; set; } = "";
+        public string EffectColor { get; set; } = "";
+        public string EffectName { get; set; } = "";
+        public bool WallN { get; set; }
+        public bool WallS { get; set; }
+        public bool WallE { get; set; }
+        public bool WallW { get; set; }
     }
 
     public sealed class PartyMemberSnapshot

@@ -168,5 +168,147 @@
         "zh": "刺骨的靜謐籠罩著底層墓室，偶爾被山體深處岩石錯動的低沉呻吟打破。檐角石像鬼盲目俯視著下方，羽翼結滿潮濕鹽霜，你的呼氣在檢視出口時化作一縷白霧。"
       }
     ]
-  }
+  },
+  "wallDescriptions": [
+    {
+      "en": "Roughly dressed stone blocks rise from floor to ceiling, their mortar worn hollow by damp air.",
+      "zh": "粗鑿的石塊一路砌上穹頂，潮濕空氣已將石縫間的灰泥侵蝕出淺溝。"
+    },
+    {
+      "en": "Dark basalt masonry forms a solid barrier here, cool to the touch and streaked with pale mineral veins.",
+      "zh": "深色玄武岩砌成厚實屏障，觸手冰涼，岩面斜劃著蒼白礦脈。"
+    },
+    {
+      "en": "Weathered limestone courses fit tightly together, scarred by old chisel marks and faint soot.",
+      "zh": "風化的石灰岩層層緊密咬合，留著昔日鑿痕與淡淡煙燻印記。"
+    },
+    {
+      "en": "Heavy timber-braced stonework blocks the way, smelling faintly of wet slate and iron.",
+      "zh": "粗木加固的石牆擋住去路，散發淡淡濕板岩與生鐵氣味。"
+    },
+    {
+      "en": "Uneven flagstone slabs lean inward slightly, their seams darkened by centuries of seeping moisture.",
+      "zh": "凹凸不平的石板微微內傾，接縫被數百年滲水染成深黑。"
+    },
+    {
+      "en": "Solid cut granite faces you here, its surface pitted by age and cold drafts.",
+      "zh": "整面切石花崗岩立在眼前，表面被歲月與陰風蝕出細密凹點。"
+    }
+  ],
+  "wallFeatures": [
+    {
+      "id": "hairline-crack",
+      "en": "A narrow hairline crack zigzags up the mortar, breathing a faint cool draft.",
+      "zh": "一道細長裂縫沿著灰泥蜿蜒而上，透出微弱涼風。",
+      "interactable": true,
+      "actionHint": "inspect"
+    },
+    {
+      "id": "old-carving",
+      "en": "Someone carved a tiny compass rose into the stone at eye level.",
+      "zh": "有人在與視線齊平的石面上刻了一枚小小的羅盤玫瑰。",
+      "interactable": false,
+      "actionHint": ""
+    },
+    {
+      "id": "faded-inscription",
+      "en": "A faded inscription reads: 'Count your torches before depth three.'",
+      "zh": "牆上留著褪色刻字：「踏入第三層前，先數清火把。」",
+      "interactable": false,
+      "actionHint": ""
+    },
+    {
+      "id": "iron-sconce",
+      "en": "A rusted iron torch sconce juts from the masonry, its bowl coated in dried tallow.",
+      "zh": "一只生鏽的鐵製火把架探出牆面，托盤上凝著乾硬燭脂。",
+      "interactable": true,
+      "actionHint": "pull"
+    },
+    {
+      "id": "pale-moss",
+      "en": "Velvety pale-green moss clings in a damp patch near the baseboard.",
+      "zh": "牆腳潮濕處附著一片絨毛般的淡綠青苔。",
+      "interactable": false,
+      "actionHint": ""
+    },
+    {
+      "id": "water-seep",
+      "en": "A slow bead of groundwater seeps from a seam and trickles silently downward.",
+      "zh": "一縷細微地下水從石縫滲出，無聲沿牆滑落。",
+      "interactable": false,
+      "actionHint": ""
+    },
+    {
+      "id": "scratch-tallies",
+      "en": "Five neat groups of tally marks are scratched into the rock with a dagger point.",
+      "zh": "石壁上用匕首尖刻著五組整齊的計數劃痕。",
+      "interactable": false,
+      "actionHint": ""
+    },
+    {
+      "id": "loose-stone",
+      "en": "One rectangular block sits slightly proud of its neighbours, as if pried loose once before.",
+      "zh": "其中一塊長方石磚略微凸出牆面，彷彿曾被人撬動過。",
+      "interactable": true,
+      "actionHint": "push"
+    },
+    {
+      "id": "chalk-arrow",
+      "en": "A smudged white chalk arrow points sideways along the corridor.",
+      "zh": "牆上抹著一枚略微糊掉的白色粉筆箭頭，指向長廊一側。",
+      "interactable": false,
+      "actionHint": ""
+    },
+    {
+      "id": "brass-ring",
+      "en": "A heavy tarnished brass ring hangs motionless from an iron staple.",
+      "zh": "一只失去光澤的厚重黃銅環靜靜垂掛在鐵釘上。",
+      "interactable": true,
+      "actionHint": "pull"
+    }
+  ],
+  "secretPassages": [
+    {
+      "id": "dungeon1-start-secret",
+      "mapId": "dungeon:1",
+      "x": 1,
+      "y": 1,
+      "side": "s",
+      "kind": "pivoting-slab",
+      "destX": 1,
+      "destY": 3,
+      "oneWay": false,
+      "keyItemId": "",
+      "classes": [],
+      "triggerAction": "push",
+      "en": "Pivoting Stone Slab",
+      "zh": "旋轉石板暗門",
+      "breakable": false,
+      "hp": 0
+    },
+    {
+      "id": "dungeon1-rogue-crawl",
+      "mapId": "dungeon:1",
+      "x": 3,
+      "y": 1,
+      "side": "s",
+      "kind": "crawlspace",
+      "destX": 3,
+      "destY": 3,
+      "oneWay": false,
+      "keyItemId": "",
+      "classes": [
+        "rogue",
+        "assassin",
+        "trickster",
+        "nightblade",
+        "scout"
+      ],
+      "triggerAction": "search",
+      "en": "Narrow Rogue Crawlspace",
+      "zh": "狹窄盜賊暗道",
+      "breakable": false,
+      "hp": 0
+    }
+  ]
 }

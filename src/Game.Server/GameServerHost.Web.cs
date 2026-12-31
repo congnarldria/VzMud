@@ -16,6 +16,145 @@ namespace Game.Server
 {
     public sealed partial class GameServerHost
     {
+
+        public sealed class ChatRecord
+        {
+            public string Channel { get; set; } = "global"; // room, global, party, tell, vzgame
+            public string Sender { get; set; } = "";
+            public string Target { get; set; } = "";
+            public string Text { get; set; } = "";
+            public string Time { get; set; } = "";
+        }
+
+        private readonly object _chatSync = new object();
+        private readonly Dictionary<string, List<ChatRecord>> _chatHistory = new Dictionary<string, List<ChatRecord>>(StringComparer.OrdinalIgnoreCase);
+        private const int MaxChatPerChannel = 50;
+
+        private void RecordAndBroadcastChat(string channel, string sender, string target, string text, IEnumerable<ConnectedClient> recipients)
+        {
+            var rec = new ChatRecord
+            {
+                Channel = channel,
+                Sender = sender,
+                Target = target,
+                Text = ColorMarkup.Strip(text ?? ""),
+                Time = DateTime.Now.ToString("HH:mm:ss")
+            };
+
+            lock (_chatSync)
+            {
+                if (!_chatHistory.TryGetValue(channel, out var list))
+                {
+                    list = new List<ChatRecord>();
+                    _chatHistory[channel] = list;
+                }
+                list.Add(rec);
+                if (list.Count > MaxChatPerChannel)
+                {
+                    list.RemoveRange(0, list.Count - MaxChatPerChannel);
+                }
+            }
+
+            var payload = JsonSerializer.Serialize(new { type = "chat", message = rec }, _jsonOptions);
+            foreach (var c in recipients)
+            {
+                if (c.Web != null)
+                {
+                    _ = c.Web.SendAsync(payload, CancellationToken.None);
+                }
+            }
+        }
+
+        private async Task SendChatHistoryAsync(ConnectedClient client, CancellationToken ct)
+        {
+            if (client.Web == null || client.PlayerName == null) return;
+            var all = new List<ChatRecord>();
+            lock (_chatSync)
+            {
+                foreach (var kv in _chatHistory)
+                {
+                    foreach (var rec in kv.Value)
+                    {
+                        if (kv.Key == "tell" &&
+                            !string.Equals(rec.Sender, client.PlayerName, StringComparison.OrdinalIgnoreCase) &&
+                            !string.Equals(rec.Target, client.PlayerName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+                        if (kv.Key == "vzgame" &&
+                            !string.Equals(rec.Sender, client.PlayerName, StringComparison.OrdinalIgnoreCase) &&
+                            !string.Equals(rec.Target, client.PlayerName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+                        all.Add(rec);
+                    }
+                }
+            }
+
+            var payload = JsonSerializer.Serialize(new { type = "chatHistory", messages = all }, _jsonOptions);
+            await client.Web.SendAsync(payload, ct);
+        }
+
+        private void EmitStructuredChatForCommand(ConnectedClient senderClient, string rawLine, CommandResult result)
+        {
+            if (!result.Ok || senderClient.PlayerName == null || string.IsNullOrWhiteSpace(rawLine)) return;
+            var trimmed = rawLine.Trim();
+            string verb, rest;
+            var sp = trimmed.IndexOf(' ');
+            if (trimmed.StartsWith("'")) { verb = "say"; rest = trimmed.Substring(1).Trim(); }
+            else if (sp < 0) { verb = trimmed.ToLowerInvariant(); rest = ""; }
+            else { verb = trimmed.Substring(0, sp).ToLowerInvariant(); rest = trimmed.Substring(sp + 1).Trim(); }
+
+            if (string.IsNullOrEmpty(rest)) return;
+
+            List<ConnectedClient> onlineWeb;
+            lock (_clientSync)
+            {
+                onlineWeb = _clients.Where(c => c.Web != null && c.PlayerName != null).ToList();
+            }
+
+            if (verb == "say")
+            {
+                var actor = _world.GetPlayer(senderClient.PlayerName);
+                var targets = onlineWeb.Where(c => { var p = _world.GetPlayer(c.PlayerName!); return actor != null && p != null && SamePlace(actor, p); }).ToList();
+                RecordAndBroadcastChat("room", senderClient.PlayerName, "", rest, targets);
+            }
+            else if (verb == "chat")
+            {
+                RecordAndBroadcastChat("global", senderClient.PlayerName, "", rest, onlineWeb);
+            }
+            else if (verb == "ptell" || verb == "gtell" || verb == "p")
+            {
+                var actor = _world.GetPlayer(senderClient.PlayerName);
+                var targets = onlineWeb.Where(c => { var p = _world.GetPlayer(c.PlayerName!); return actor != null && p != null && (c.PlayerName == senderClient.PlayerName || (actor.PartyId != null && actor.PartyId == p.PartyId)); }).ToList();
+                RecordAndBroadcastChat("party", senderClient.PlayerName, "", rest, targets);
+            }
+            else if (verb == "tell" || verb == "reply")
+            {
+                var targetName = "";
+                var body = rest;
+                if (verb == "tell")
+                {
+                    var s2 = rest.IndexOf(' ');
+                    if (s2 > 0) { targetName = rest.Substring(0, s2).Trim(); body = rest.Substring(s2 + 1).Trim(); }
+                }
+                else
+                {
+                    targetName = _world.GetPlayer(senderClient.PlayerName)?.LastTellFrom ?? "";
+                }
+                var targets = onlineWeb.Where(c =>
+                    string.Equals(c.PlayerName, senderClient.PlayerName, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(c.PlayerName, targetName, StringComparison.OrdinalIgnoreCase)).ToList();
+                RecordAndBroadcastChat("tell", senderClient.PlayerName, targetName, body, targets);
+            }
+            else if (verb == "ask")
+            {
+                var targets = onlineWeb.Where(c => string.Equals(c.PlayerName, senderClient.PlayerName, StringComparison.OrdinalIgnoreCase)).ToList();
+                RecordAndBroadcastChat("vzgame", senderClient.PlayerName, "VzGame", rest, targets);
+            }
+        }
+
         private async Task StartWebAsync()
         {
             var builder = WebApplication.CreateSlimBuilder();
@@ -298,6 +437,7 @@ namespace Game.Server
             await DeliverAsync(join, ct);
             await DeliverBridgeAsync(character.Name, ct);
             await BroadcastStatesAsync(ct);
+            await SendChatHistoryAsync(client, ct);
             return true;
         }
 

@@ -459,6 +459,7 @@ namespace Game.Server
             await DeliverAsync(join, ct);
             await DeliverBridgeAsync(character.Name, ct);
             await BroadcastStatesAsync(ct);
+            await SendChatHistoryAsync(client, ct);
             return true;
         }
 
@@ -482,6 +483,7 @@ namespace Game.Server
             }
             SaveOnline();
             await DeliverAsync(result, ct);
+            EmitStructuredChatForCommand(client, line, result);
             await BroadcastStatesAsync(ct);
             if (result.Disconnect)
             {

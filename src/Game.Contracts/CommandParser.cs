@@ -60,6 +60,8 @@ namespace Game.Core
                 ["alias"] = ActionType.Alias, ["h"] = ActionType.History, ["history"] = ActionType.History,
                 ["reply"] = ActionType.Reply,
                 ["chat"] = ActionType.Chat,
+                ["search"] = ActionType.Search, ["push"] = ActionType.Search, ["pull"] = ActionType.Search, ["touch"] = ActionType.Search,
+                ["ptell"] = ActionType.PartyChat, ["gtell"] = ActionType.PartyChat, ["p"] = ActionType.PartyChat,
                 ["follow"] = ActionType.Follow,
                 ["n"] = ActionType.Go, ["s"] = ActionType.Go, ["e"] = ActionType.Go, ["w"] = ActionType.Go,
                 ["ne"] = ActionType.Go, ["nw"] = ActionType.Go, ["se"] = ActionType.Go, ["sw"] = ActionType.Go,
@@ -228,6 +230,20 @@ namespace Game.Core
             if (v == "reply")
             {
                 cmd.Type = ActionType.Reply;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "search" || v == "push" || v == "pull" || v == "touch")
+            {
+                cmd.Type = ActionType.Search;
+                cmd.Argument = v == "search" ? rest : (v + " " + rest).Trim();
+                return cmd;
+            }
+
+            if (v == "ptell" || v == "gtell" || v == "p")
+            {
+                cmd.Type = ActionType.PartyChat;
                 cmd.Argument = rest;
                 return cmd;
             }
