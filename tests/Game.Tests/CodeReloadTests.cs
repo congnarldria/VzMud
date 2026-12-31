@@ -20,7 +20,7 @@ public class CodeReloadTests
 
         using var client = new TelnetTestClient();
         await client.ConnectAsync("127.0.0.1", host.TelnetPort);
-        await client.LoginAsync("ReloadAdmin", "pass-r");
+        await client.LoginAsync("ReloadAdmin", "password-r");
         await client.SendAsync("enter");
         await client.WaitForAsync("dark dungeon");
         await client.SendAsync("e");
@@ -58,7 +58,7 @@ public class CodeReloadTests
 
         using var client = new TelnetTestClient();
         await client.ConnectAsync("127.0.0.1", host.TelnetPort);
-        await client.LoginAsync("StayUp", "pass-s");
+        await client.LoginAsync("StayUp", "password-s");
         await client.SendAsync("look");
         await client.WaitForAsync("Town Square");
 

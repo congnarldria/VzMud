@@ -12,11 +12,13 @@ public class LoginAndPositionTests
     public void Loopback_trusted_name_can_skip_password_lan_cannot()
     {
         var trusted = new[] { "cc" };
-        Assert.True(LocalLogin.CanSkipPassword(IPAddress.Loopback, "cc", trusted));
-        Assert.True(LocalLogin.CanSkipPassword(IPAddress.IPv6Loopback, "CC", trusted));
-        Assert.True(LocalLogin.CanSkipPassword(IPAddress.Parse("::ffff:127.0.0.1"), "cc", trusted));
-        Assert.False(LocalLogin.CanSkipPassword(IPAddress.Parse("172.30.0.2"), "cc", trusted));
-        Assert.False(LocalLogin.CanSkipPassword(IPAddress.Loopback, "other", trusted));
+        Assert.True(LocalLogin.CanSkipPassword(IPAddress.Loopback, "cc", trusted, true, true));
+        Assert.True(LocalLogin.CanSkipPassword(IPAddress.IPv6Loopback, "CC", trusted, true, true));
+        Assert.True(LocalLogin.CanSkipPassword(IPAddress.Parse("::ffff:127.0.0.1"), "cc", trusted, true, true));
+        Assert.False(LocalLogin.CanSkipPassword(IPAddress.Parse("172.30.0.2"), "cc", trusted, true, true));
+        Assert.False(LocalLogin.CanSkipPassword(IPAddress.Loopback, "other", trusted, true, true));
+        Assert.False(LocalLogin.CanSkipPassword(IPAddress.Loopback, "cc", trusted, false, true));
+        Assert.False(LocalLogin.CanSkipPassword(IPAddress.Loopback, "cc", trusted, true, false));
         Assert.False(LocalLogin.IsLoopback(IPAddress.Parse("192.168.1.20")));
     }
 
@@ -133,7 +135,7 @@ public class LoginAndPositionTests
             await host.StartAsync();
             using var client = new TelnetTestClient();
             await client.ConnectAsync("127.0.0.1", host.TelnetPort);
-            await client.LoginAsync("Returner", "pass-r");
+            await client.LoginAsync("Returner", "password-r");
             await client.SendAsync("enter");
             await client.WaitForAsync("dark dungeon");
             await client.SendAsync("e");
@@ -147,7 +149,7 @@ public class LoginAndPositionTests
         await restarted.StartAsync();
         using var again = new TelnetTestClient();
         await again.ConnectAsync("127.0.0.1", restarted.TelnetPort);
-        await again.LoginAsync("Returner", "pass-r");
+        await again.LoginAsync("Returner", "password-r");
         var look = await again.WaitForAsync("(2,1)");
         Assert.Contains("(2,1)", look);
         Assert.Contains("Dungeon", look);

@@ -110,7 +110,7 @@ public class MapTests
         var store = new AccountStore(dir);
         Character created;
         string message;
-        Assert.True(store.TryLoginOrRegister("Mapper", "pass-m", out created, out message));
+        Assert.True(store.TryLoginOrRegister("Mapper", "password-m", out created, out message));
 
         var world = new GameWorld(46);
         world.Join(created);
@@ -119,7 +119,7 @@ public class MapTests
         store.SaveCharacter(exported);
 
         Character loaded;
-        Assert.True(store.TryLoginOrRegister("Mapper", "pass-m", out loaded, out message));
+        Assert.True(store.TryLoginOrRegister("Mapper", "password-m", out loaded, out message));
         Assert.Contains(loaded.ExploredKeys, k => k.StartsWith("town|"));
         Assert.DoesNotContain(loaded.ExploredKeys, k => MapIds.IsBareTileKey(k));
 

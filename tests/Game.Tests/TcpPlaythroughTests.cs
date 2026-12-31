@@ -19,8 +19,8 @@ public class TcpPlaythroughTests
         await a.ConnectAsync("127.0.0.1", host.TelnetPort);
         await b.ConnectAsync("127.0.0.1", host.TelnetPort);
 
-        await a.LoginAsync("測試甲", "pass-a");
-        await b.LoginAsync("測試乙", "pass-b");
+        await a.LoginAsync("測試甲", "password-a");
+        await b.LoginAsync("測試乙", "password-b");
 
         await a.SendAsync("invite 測試乙");
         await b.WaitForAsync("invited");
@@ -63,14 +63,14 @@ public class TcpPlaythroughTests
         using (var first = new TelnetTestClient())
         {
             await first.ConnectAsync("127.0.0.1", host.TelnetPort);
-            await first.LoginAsync("CaseHero", "pass-c");
+            await first.LoginAsync("CaseHero", "password-c");
             await first.SendAsync("quit");
             await first.WaitForAsync("Goodbye");
         }
 
         using var second = new TelnetTestClient();
         await second.ConnectAsync("127.0.0.1", host.TelnetPort);
-        await second.LoginAsync("casehero", "pass-c");
+        await second.LoginAsync("casehero", "password-c");
         await second.SendAsync("WHO");
         var who = await second.WaitForAsync("CaseHero");
         Assert.Contains("CaseHero", who);
@@ -87,7 +87,7 @@ public class TcpPlaythroughTests
         using (var first = new TelnetTestClient())
         {
             await first.ConnectAsync("127.0.0.1", host.TelnetPort);
-            await first.LoginAsync("AliasHero", "pass-a");
+            await first.LoginAsync("AliasHero", "password-a");
             await first.SendAsync("alias m map");
             await first.WaitForAsync("Alias m = map");
             await first.SendAsync("map");
@@ -105,7 +105,7 @@ public class TcpPlaythroughTests
         using (var second = new TelnetTestClient())
         {
             await second.ConnectAsync("127.0.0.1", host.TelnetPort);
-            await second.LoginAsync("aliashero", "pass-a");
+            await second.LoginAsync("aliashero", "password-a");
             await second.SendAsync("alias");
             var listed = await second.WaitForAsync("m = map");
             Assert.Contains("m = map", listed);
@@ -117,7 +117,7 @@ public class TcpPlaythroughTests
 
         using var third = new TelnetTestClient();
         await third.ConnectAsync("127.0.0.1", host.TelnetPort);
-        await third.LoginAsync("AliasHero", "pass-a");
+        await third.LoginAsync("AliasHero", "password-a");
         await third.SendAsync("alias");
         var empty = await third.WaitForAsync("You have no aliases");
         Assert.Contains("You have no aliases", empty);

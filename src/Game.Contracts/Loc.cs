@@ -143,12 +143,18 @@ namespace Game.Core
 
         private static readonly Dictionary<string, string> En = new Dictionary<string, string>
         {
-            ["login.banner"] = "========================================\r\n  VzMud  ·  server-authoritative  ·  UTF-8\r\n  A new name creates a character. Password must be at least 4 characters.\r\n  Type help for commands. The client cannot cheat; the server checks every action.\r\n========================================\r\n",
+            ["login.banner"] = "========================================\r\n  VzMud  ·  server-authoritative  ·  UTF-8\r\n  A new name creates a character. Password must be at least {0} characters.\r\n  Type help for commands. The client cannot cheat; the server checks every action.\r\n========================================\r\n",
             ["login.name"] = "Character name: ",
             ["login.password"] = "Password: ",
             ["login.failed"] = "Login failed. Connection closed.",
             ["login.badName"] = "Name must be 1-16 characters and cannot contain path symbols.",
-            ["login.badPassword"] = "Password must be at least 4 characters.",
+            ["login.badPassword"] = "Password must be at least {0} characters.",
+            ["login.locked"] = "Too many failed logins. Try again later.",
+            ["error.tooLong"] = "Input line too long.",
+            ["server.web"] = "Web client listening on port {0}.",
+            ["ok.password"] = "Password updated. Saved web tokens were revoked.",
+            ["err.passwordUsage"] = "Usage: password <new-password> (at least {0} characters).",
+            ["ok.logoutAll"] = "Revoked all web tokens and closed other sessions.",
             ["login.created"] = "New character created.",
             ["login.ok"] = "Login successful.",
             ["login.wrongPassword"] = "Wrong password.",
@@ -455,12 +461,18 @@ namespace Game.Core
 
         private static readonly Dictionary<string, string> Zh = new Dictionary<string, string>
         {
-            ["login.banner"] = "========================================\r\n  VzMud  ·  伺服器權威  ·  UTF-8\r\n  新名稱會自動建立角色。密碼至少 4 碼。\r\n  輸入 help 查看指令。指令只用英文。禁止客戶端作弊。\r\n========================================\r\n",
+            ["login.banner"] = "========================================\r\n  VzMud  ·  伺服器權威  ·  UTF-8\r\n  新名稱會自動建立角色。密碼至少 {0} 碼。\r\n  輸入 help 查看指令。指令只用英文。禁止客戶端作弊。\r\n========================================\r\n",
             ["login.name"] = "角色名稱：",
             ["login.password"] = "密碼：",
             ["login.failed"] = "登入失敗，連線結束。",
             ["login.badName"] = "名稱需為 1～16 個字，且不可含路徑符號。",
-            ["login.badPassword"] = "密碼至少 4 個字元。",
+            ["login.badPassword"] = "密碼至少 {0} 個字元。",
+            ["login.locked"] = "登入失敗次數過多，請稍後再試。",
+            ["error.tooLong"] = "輸入內容過長。",
+            ["server.web"] = "網頁介面已於埠 {0} 啟動。",
+            ["ok.password"] = "密碼已更新，已撤銷舊的網頁登入憑證。",
+            ["err.passwordUsage"] = "用法：password <新密碼>（至少 {0} 個字元）。",
+            ["ok.logoutAll"] = "已撤銷所有網頁憑證並中斷其他連線。",
             ["login.created"] = "新角色已建立。",
             ["login.ok"] = "登入成功。",
             ["login.wrongPassword"] = "密碼錯誤。",

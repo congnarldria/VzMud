@@ -53,6 +53,7 @@ public class BattleAndLootTests
         Assert.Contains(room.Messages, m => m.Text.Contains("Goblin"));
         Assert.Null(world.GetPlayer("Ann")!.BattleId);
 
+        foreach (var m in world.Map[3, 1].Monsters) { m.Hp = Math.Max(m.Hp, 60); m.MaxHp = Math.Max(m.MaxHp, 60); }
         var encounter = world.ExecuteText("Ann", "kill g");
         Assert.Contains(encounter.Messages, m => m.Text.Contains("Combat begins") || m.Text.Contains("[Combat]"));
 
