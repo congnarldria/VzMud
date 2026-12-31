@@ -608,6 +608,8 @@ namespace Game.Core
                 }
 
                 follower.Character.TownRoom = next;
+                SyncMapPosition(follower);
+                Reveal(follower);
                 result.Add(follower.Name, Loc.F(Lang(follower), "ok.arrived", TownName(follower, next)));
                 AppendLook(result, follower);
             }

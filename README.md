@@ -165,7 +165,7 @@ If the second PC cannot connect:
 4. `e`, then `e` again to meet the goblin. The room lists the monster. No fight starts yet.
 5. Type `kill g` or `hit goblin` to start real-time combat. The goblin then fights back. Attacks resolve on their own every couple of seconds. You can still `use potion`, `wield`, `look`, or `say` while fighting. Type `flee` to try to escape. Type `auto` if you want the local helper to drink potions at low HP.
 6. After victory, `get all`
-7. `map` shows the ASCII minimap in the dungeon. In town, `map` says that the minimap only works in the dungeon. A Unity client will later read the JSON snapshot
+7. `map` shows the ASCII minimap of the current area: town, dungeon, or arena. It only draws tiles that character has explored. A Unity client will later read the JSON snapshot
 
 `u` at the dungeon entrance returns to town. The tavern has `rest`, `list`, and `buy potion`. The arena accepts `challenge <name>` and uses the same real-time combat engine.
 
@@ -191,7 +191,7 @@ Input follows classic MUD-style commands: English verbs, short abbreviations, an
 | Help | `help [topic]`, `?`, `說明` |
 | Look | `l`, `look [id]`, `看` |
 | Move | `n s e w ne nw se sw u d`, `go <dir>`, `forward`/`back`/`left`/`right`, `北南東西` |
-| Map | `map`, `地圖` (dungeon minimap; in town it explains why it cannot show) |
+| Map | `map`, `地圖` (explored tiles of the current map: town, dungeon, arena) |
 | Dungeon | `enter`, `leave`, `u` at the entrance, `進入地城`, `回城` |
 | Loot | `get <id\|all>`, `drop <id>`, `give <id\|amount> to <player>`, `撿起` |
 | Character | `sc`/`score`, `hp`, `i`/`inventory`, `wield <id>`, `unwield`, `wear <id>`, `remove <id\|all>`, `use <id>` |
@@ -271,12 +271,13 @@ Server → client:
 
 Main `state` fields:
 
+- `mapId` (`town`, `dungeon:1`, `arena`, or a later area id)
 - `width` / `height` / `x` / `y` / `facing`
 - `tiles[]`: `kind`, `explored`, `visible`, `hasMonster`, `hasChest`, `occupantCount`, `depth`
 - `party[]`, `occupants[]`
 - `battle`: combatants and HP (`null` when not fighting)
 
-Unexplored tiles use `kind` `unknown` so a client cannot peek. The server computes the minimap.
+Unexplored tiles use `kind` `unknown` so a client cannot peek. The server computes the minimap for the player's current map. Explored tiles are saved per map id, for example `town|1,3` and `dungeon:1|1,1`. Older saves that stored bare `x,y` keys are treated as dungeon floor 1.
 
 ## Tests
 
@@ -290,7 +291,8 @@ Coverage includes:
 - Target prefixes, first-match ties, index 1/2/3, and out-of-range index errors
 - Case-insensitive login, aliases, ids, and player names
 - Alias set, delete, persistence, and rejection of self-aliases and loops
-- `map` in town explains that the minimap is dungeon-only
+- `map` in town, dungeon, and arena, showing only explored tiles of the current map
+- Explored-tile persistence per map id, and migration of old bare `x,y` keys to `dungeon:1`
 - Movement and walls
 - Party movement and the 4-per-tile cap
 - Walking into a monster room does not start combat; `kill` does
@@ -319,4 +321,4 @@ Forks and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## 繁體中文摘要
 
-VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD 風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。戰鬥是即時進行，沒有回合。指令、別名、id、角色名稱（含登入）都不分大小寫。`alias -d <名稱>` 可刪除別名；指向自己或循環的別名會被拒絕。`map` 只在地城顯示小地圖，在城鎮會說明原因。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。Windows 可用 `dotnet run --project src\Game.Tray` 以系統匣啟動伺服器。完整授權以根目錄 `LICENSE` 為準。
+VzMud 是伺服器權威的策略探險 RPG。第一階段用 telnet 文字 MUD 遊玩。Windows 10 請先安裝 .NET 8 SDK，在專案目錄執行 `dotnet run --project src\Game.Server`。本機用 `telnet localhost 4000` 或 PuTTY（Telnet、連接埠 4000、UTF-8）。若沒有 telnet，以系統管理員執行 `dism /online /Enable-Feature /FeatureName:TelnetClient`。同一區網的第二位玩家連到伺服器電腦的區網 IPv4 與連接埠 4000；伺服器端防火牆需允許私人網路的 TCP 4000。指令採經典 MUD 風格：英文動詞、短別名、英文 id，並可用前綴與序號指定目標（例如 `kill g 2`）。戰鬥是即時進行，沒有回合。指令、別名、id、角色名稱（含登入）都不分大小寫。`alias -d <名稱>` 可刪除別名；指向自己或循環的別名會被拒絕。`map` 會顯示目前地圖（城鎮、地城、競技場）上已探索的格子。繁中別名仍可用，例如 `北`、`攻擊哥布林`。顯示語言預設英文，可用 `lang zh-TW` 切換。Windows 可用 `dotnet run --project src\Game.Tray` 以系統匣啟動伺服器。完整授權以根目錄 `LICENSE` 為準。

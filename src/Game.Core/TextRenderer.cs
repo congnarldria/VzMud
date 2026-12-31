@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -84,32 +85,42 @@ namespace Game.Core
             }
         }
 
-        public static string MiniMap(DungeonMap map, PlayerState player, IEnumerable<PlayerState> occupants)
+        public static string MiniMap(GameWorld world, PlayerState player, IEnumerable<PlayerState> occupants, string lang)
         {
-            return MiniMap(map, player, occupants, player.Character.Lang);
-        }
+            var mapId = world.CurrentMapId(player);
+            int width;
+            int height;
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                width = world.Map.Width;
+                height = world.Map.Height;
+            }
+            else
+            {
+                var area = world.CurrentAreaMap(player);
+                width = area.Width;
+                height = area.Height;
+            }
 
-        public static string MiniMap(DungeonMap map, PlayerState player, IEnumerable<PlayerState> occupants, string lang)
-        {
             var sb = new StringBuilder();
-            sb.AppendLine(Loc.F(lang, "map.title", Loc.DirectionName(lang, player.Character.Facing), player.Character.X, player.Character.Y));
+            sb.AppendLine(Loc.F(lang, "map.title", mapId, Loc.DirectionName(lang, player.Character.Facing), player.Character.X, player.Character.Y));
             var occ = new Dictionary<string, int>();
             foreach (var p in occupants)
             {
-                if (!p.Online || p.Character.Area != AreaKind.Dungeon)
+                if (!p.Online || !string.Equals(world.CurrentMapId(p), mapId, StringComparison.Ordinal))
                 {
                     continue;
                 }
 
-                var key = DungeonMap.Key(p.Character.X, p.Character.Y);
+                var key = MapIds.TileKey(p.Character.X, p.Character.Y);
                 int n;
                 occ.TryGetValue(key, out n);
                 occ[key] = n + 1;
             }
 
-            for (var y = 0; y < map.Height; y++)
+            for (var y = 0; y < height; y++)
             {
-                for (var x = 0; x < map.Width; x++)
+                for (var x = 0; x < width; x++)
                 {
                     if (player.Character.X == x && player.Character.Y == y)
                     {
@@ -117,49 +128,65 @@ namespace Game.Core
                         continue;
                     }
 
-                    var key = DungeonMap.Key(x, y);
-                    if (!player.Explored.Contains(key))
+                    if (!player.Explored.Contains(MapIds.ExploreKey(mapId, x, y)))
                     {
                         sb.Append(' ');
                         continue;
                     }
 
-                    var tile = map[x, y];
-                    if (!tile.Walkable)
-                    {
-                        sb.Append('#');
-                    }
-                    else if (tile.HasMonsters)
-                    {
-                        sb.Append('!');
-                    }
-                    else if (tile.Kind == TileKind.Chest && !tile.ChestOpened)
-                    {
-                        sb.Append('C');
-                    }
-                    else if (tile.Kind == TileKind.Start)
-                    {
-                        sb.Append('S');
-                    }
-                    else if (tile.Kind == TileKind.Exit)
-                    {
-                        sb.Append('E');
-                    }
-                    else if (occ.ContainsKey(key))
+                    var key = MapIds.TileKey(x, y);
+                    var glyph = GlyphAt(world, player, x, y);
+                    if (glyph != '#' && occ.ContainsKey(key))
                     {
                         sb.Append('@');
                     }
                     else
                     {
-                        sb.Append('.');
+                        sb.Append(glyph);
                     }
                 }
 
                 sb.AppendLine();
             }
 
-            sb.Append(Loc.T(lang, "map.legend"));
+            sb.Append(Loc.T(lang, player.Character.Area == AreaKind.Dungeon ? "map.legend" : "map.legend.area"));
             return sb.ToString();
+        }
+
+        private static char GlyphAt(GameWorld world, PlayerState player, int x, int y)
+        {
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                var tile = world.Map[x, y];
+                if (!tile.Walkable)
+                {
+                    return '#';
+                }
+
+                if (tile.HasMonsters)
+                {
+                    return '!';
+                }
+
+                if (tile.Kind == TileKind.Chest && !tile.ChestOpened)
+                {
+                    return 'C';
+                }
+
+                if (tile.Kind == TileKind.Start)
+                {
+                    return 'S';
+                }
+
+                if (tile.Kind == TileKind.Exit)
+                {
+                    return 'E';
+                }
+
+                return '.';
+            }
+
+            return AreaMap.Glyph(world.CurrentAreaMap(player)[x, y]);
         }
 
         private static char FacingGlyph(Direction facing)

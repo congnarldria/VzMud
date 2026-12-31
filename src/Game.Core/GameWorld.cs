@@ -30,6 +30,8 @@ namespace Game.Core
             CombatIntervalMs = combatIntervalMs < 200 ? 200 : combatIntervalMs;
             AggroEnabled = aggro;
             Map = DungeonMap.CreateDefault();
+            Town = AreaMap.CreateTown();
+            Arena = AreaMap.CreateArena();
             foreach (TownRoom room in Enum.GetValues(typeof(TownRoom)))
             {
                 _townGround[room] = new List<Item>();
@@ -38,6 +40,10 @@ namespace Game.Core
         }
 
         public DungeonMap Map { get; }
+
+        public AreaMap Town { get; }
+
+        public AreaMap Arena { get; }
 
         public int CombatIntervalMs { get; }
 
@@ -79,6 +85,8 @@ namespace Game.Core
                 state.PendingInvitePartyId = null;
                 state.FollowTarget = null;
                 state.Explored = new HashSet<string>(character.ExploredKeys ?? new List<string>());
+                SyncMapPosition(state);
+                Reveal(state);
                 _players[character.Name] = state;
 
                 result.Add(character.Name, Loc.F(Lang(state), "login.welcome", character.Name));
@@ -268,7 +276,11 @@ namespace Game.Core
                 }
 
                 var c = player.Character;
-                snap.Area = c.Area == AreaKind.Dungeon ? "dungeon" : "town";
+                SyncMapPosition(player);
+                Reveal(player);
+                var mapId = CurrentMapId(player);
+                snap.MapId = mapId;
+                snap.Area = CurrentAreaName(player);
                 snap.TownRoom = c.TownRoom.ToString();
                 snap.X = c.X;
                 snap.Y = c.Y;
@@ -277,49 +289,32 @@ namespace Game.Core
                 snap.MaxHp = c.MaxHp;
                 snap.Gold = c.Gold;
                 snap.Mode = c.Mode.ToString();
-                snap.Width = Map.Width;
-                snap.Height = Map.Height;
+                CurrentMapSize(player, out var width, out var height);
+                snap.Width = width;
+                snap.Height = height;
 
-                if (c.Area == AreaKind.Dungeon)
+                for (var y = 0; y < height; y++)
                 {
-                    Reveal(player);
-                    for (var y = 0; y < Map.Height; y++)
+                    for (var x = 0; x < width; x++)
                     {
-                        for (var x = 0; x < Map.Width; x++)
-                        {
-                            var key = DungeonMap.Key(x, y);
-                            var explored = player.Explored.Contains(key);
-                            var visible = explored && Directions.Manhattan(c.X, c.Y, x, y) <= 3;
-                            var tile = Map[x, y];
-                            snap.Tiles.Add(new MinimapTile
-                            {
-                                X = x,
-                                Y = y,
-                                Explored = explored,
-                                Visible = visible,
-                                Kind = !explored ? "unknown" : KindName(tile),
-                                HasMonster = visible && tile.HasMonsters,
-                                HasChest = visible && tile.Kind == TileKind.Chest && !tile.ChestOpened,
-                                HasLoot = visible && (tile.GroundItems.Count > 0 || tile.GroundGold > 0),
-                                OccupantCount = visible ? CountOnTile(x, y) : 0,
-                                Depth = tile.Depth
-                            });
-                        }
+                        var explored = HasExplored(player, mapId, x, y);
+                        var visible = explored && Directions.Manhattan(c.X, c.Y, x, y) <= 3;
+                        snap.Tiles.Add(BuildTileSnapshot(player, x, y, explored, visible));
                     }
+                }
 
-                    foreach (var other in _players.Values)
+                foreach (var other in _players.Values)
+                {
+                    if (other.Online && SameMap(player, other) &&
+                        HasExplored(player, mapId, other.Character.X, other.Character.Y))
                     {
-                        if (other.Online && other.Character.Area == AreaKind.Dungeon &&
-                            player.Explored.Contains(DungeonMap.Key(other.Character.X, other.Character.Y)))
+                        snap.Occupants.Add(new OccupantSnapshot
                         {
-                            snap.Occupants.Add(new OccupantSnapshot
-                            {
-                                Name = other.Name,
-                                X = other.Character.X,
-                                Y = other.Character.Y,
-                                Facing = Directions.ToGlyph(other.Character.Facing)
-                            });
-                        }
+                            Name = other.Name,
+                            X = other.Character.X,
+                            Y = other.Character.Y,
+                            Facing = Directions.ToGlyph(other.Character.Facing)
+                        });
                     }
                 }
 
@@ -377,7 +372,7 @@ namespace Game.Core
                     var nx = c.X + dx;
                     var ny = c.Y + dy;
                     var label = Loc.DirectionName("en", d);
-                    if (!player.Explored.Contains(DungeonMap.Key(nx, ny)))
+                    if (!HasExplored(player, CurrentMapId(player), nx, ny))
                     {
                         ctx.VisibleExits.Insert(0, label);
                     }
@@ -693,6 +688,7 @@ namespace Game.Core
             if (c.Level < 1) c.Level = 1;
             if (c.Inventory == null) c.Inventory = new List<Item>();
             c.Aliases = CopyAliases(c.Aliases);
+            c.ExploredKeys = MapIds.MigrateKeys(c.ExploredKeys);
             c.Lang = Loc.Normalize(c.Lang);
             foreach (var item in c.Inventory)
             {
@@ -705,7 +701,168 @@ namespace Game.Core
 
         private static void PersistExplored(PlayerState player)
         {
-            player.Character.ExploredKeys = player.Explored.ToList();
+            player.Character.ExploredKeys = MapIds.MigrateKeys(player.Explored);
+        }
+
+        internal string CurrentMapId(PlayerState player)
+        {
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                return MapIds.Dungeon(1);
+            }
+
+            if (player.Character.TownRoom == TownRoom.Arena)
+            {
+                return MapIds.Arena;
+            }
+
+            return MapIds.Town;
+        }
+
+        private static string CurrentAreaName(PlayerState player)
+        {
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                return "dungeon";
+            }
+
+            if (player.Character.TownRoom == TownRoom.Arena)
+            {
+                return "arena";
+            }
+
+            return "town";
+        }
+
+        private void CurrentMapSize(PlayerState player, out int width, out int height)
+        {
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                width = Map.Width;
+                height = Map.Height;
+                return;
+            }
+
+            var area = CurrentAreaMap(player);
+            width = area.Width;
+            height = area.Height;
+        }
+
+        internal AreaMap CurrentAreaMap(PlayerState player)
+        {
+            return player.Character.TownRoom == TownRoom.Arena ? Arena : Town;
+        }
+
+        private static bool HasExplored(PlayerState player, string mapId, int x, int y)
+        {
+            return player.Explored.Contains(MapIds.ExploreKey(mapId, x, y));
+        }
+
+        private bool SameMap(PlayerState a, PlayerState b)
+        {
+            return string.Equals(CurrentMapId(a), CurrentMapId(b), StringComparison.Ordinal);
+        }
+
+        private void SyncMapPosition(PlayerState player)
+        {
+            if (player.Character.Area == AreaKind.Town)
+            {
+                PlaceTownCoordinates(player.Character);
+            }
+        }
+
+        private void PlaceTownCoordinates(Character character)
+        {
+            int x;
+            int y;
+            if (character.TownRoom == TownRoom.Arena)
+            {
+                x = Arena.StartX;
+                y = Arena.StartY;
+            }
+            else
+            {
+                Town.PositionOf(character.TownRoom, out x, out y);
+            }
+
+            character.X = x;
+            character.Y = y;
+        }
+
+        private MinimapTile BuildTileSnapshot(PlayerState player, int x, int y, bool explored, bool visible)
+        {
+            var tile = new MinimapTile
+            {
+                X = x,
+                Y = y,
+                Explored = explored,
+                Visible = visible,
+                Kind = "unknown",
+                OccupantCount = visible ? CountOnCurrentMap(player, x, y) : 0
+            };
+
+            if (!explored)
+            {
+                return tile;
+            }
+
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                var dungeon = Map[x, y];
+                tile.Kind = KindName(dungeon);
+                tile.HasMonster = visible && dungeon.HasMonsters;
+                tile.HasChest = visible && dungeon.Kind == TileKind.Chest && !dungeon.ChestOpened;
+                tile.HasLoot = visible && (dungeon.GroundItems.Count > 0 || dungeon.GroundGold > 0);
+                tile.Depth = dungeon.Depth;
+                return tile;
+            }
+
+            tile.Kind = AreaMap.KindName(CurrentAreaMap(player)[x, y]);
+            if (visible && player.Character.TownRoom != TownRoom.Arena)
+            {
+                TownRoom room;
+                if (TryTownRoomAt(x, y, out room))
+                {
+                    tile.HasLoot = _townGround[room].Count > 0 || _townGold[room] > 0;
+                }
+            }
+
+            return tile;
+        }
+
+        private static bool TryTownRoomAt(int x, int y, out TownRoom room)
+        {
+            if (x == 1 && y == 3)
+            {
+                room = TownRoom.Square;
+                return true;
+            }
+
+            if (x == 1 && y == 1)
+            {
+                room = TownRoom.Tavern;
+                return true;
+            }
+
+            if (x == 5 && y == 3)
+            {
+                room = TownRoom.DungeonGate;
+                return true;
+            }
+
+            room = TownRoom.Square;
+            return false;
+        }
+
+        private int CountOnCurrentMap(PlayerState player, int x, int y)
+        {
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                return CountOnTile(x, y);
+            }
+
+            return _players.Values.Count(p =>
+                p.Online && SameMap(player, p) && p.Character.X == x && p.Character.Y == y);
         }
 
         private static string KindName(DungeonTile tile)

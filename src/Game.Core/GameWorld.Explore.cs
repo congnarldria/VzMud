@@ -9,14 +9,9 @@ namespace Game.Core
     {
         private void HandleMap(CommandResult result, PlayerState player)
         {
-            if (player.Character.Area != AreaKind.Dungeon)
-            {
-                result.Add(player.Name, Loc.T(Lang(player), "error.mapTown"));
-                return;
-            }
-
+            SyncMapPosition(player);
             Reveal(player);
-            result.Add(player.Name, TextRenderer.MiniMap(Map, player, _players.Values, Lang(player)));
+            result.Add(player.Name, TextRenderer.MiniMap(this, player, _players.Values, Lang(player)));
         }
 
         private void HandleSay(CommandResult result, PlayerState player, string text)
@@ -245,6 +240,8 @@ namespace Game.Core
             {
                 m.Character.TownRoom = next;
                 m.Character.Facing = direction;
+                SyncMapPosition(m);
+                Reveal(m);
                 result.Add(m.Name, Loc.F(Lang(m), "ok.arrived", TownName(m, next)));
                 AppendLook(result, m);
             }
@@ -325,6 +322,8 @@ namespace Game.Core
             {
                 m.Character.Area = AreaKind.Town;
                 m.Character.TownRoom = TownRoom.DungeonGate;
+                SyncMapPosition(m);
+                Reveal(m);
                 result.Add(m.Name, Loc.T(Lang(m), "ok.leaveDungeon"));
                 AppendLook(result, m);
             }
@@ -582,6 +581,7 @@ namespace Game.Core
                 return sb.ToString();
             }
 
+            Reveal(player);
             if (c.Area == AreaKind.Town)
             {
                 sb.AppendLine(Loc.F(lang, "look.town", TownName(player, c.TownRoom), TownDescription(player, c.TownRoom), TownExits(player, c.TownRoom)));
@@ -595,7 +595,6 @@ namespace Game.Core
                 return sb.ToString().TrimEnd();
             }
 
-            Reveal(player);
             var tile = Map[c.X, c.Y];
             sb.AppendLine(Loc.F(lang, "look.dungeon", c.X, c.Y, tile.Depth, Loc.DirectionName(lang, c.Facing)));
             sb.AppendLine(TileDescription(player, tile));
@@ -773,20 +772,20 @@ namespace Game.Core
 
         private void Reveal(PlayerState player)
         {
-            if (player.Character.Area != AreaKind.Dungeon)
-            {
-                return;
-            }
-
+            SyncMapPosition(player);
+            var mapId = CurrentMapId(player);
             var cx = player.Character.X;
             var cy = player.Character.Y;
+            int width;
+            int height;
+            CurrentMapSize(player, out width, out height);
             for (var y = cy - 2; y <= cy + 2; y++)
             {
                 for (var x = cx - 2; x <= cx + 2; x++)
                 {
-                    if (Map.InBounds(x, y) && Directions.Manhattan(cx, cy, x, y) <= 2)
+                    if (x >= 0 && y >= 0 && x < width && y < height && Directions.Manhattan(cx, cy, x, y) <= 2)
                     {
-                        player.Explored.Add(DungeonMap.Key(x, y));
+                        player.Explored.Add(MapIds.ExploreKey(mapId, x, y));
                     }
                 }
             }

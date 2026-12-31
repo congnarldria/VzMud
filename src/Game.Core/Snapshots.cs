@@ -8,6 +8,7 @@ namespace Game.Core
         public int Protocol { get; set; } = 1;
         public string PlayerName { get; set; } = "";
         public string Area { get; set; } = "town";
+        public string MapId { get; set; } = "town";
         public string TownRoom { get; set; } = "";
         public int Width { get; set; }
         public int Height { get; set; }

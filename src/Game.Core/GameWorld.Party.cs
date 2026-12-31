@@ -100,6 +100,8 @@ namespace Game.Core
             player.Character.X = leader.Character.X;
             player.Character.Y = leader.Character.Y;
             player.Character.Facing = leader.Character.Facing;
+            SyncMapPosition(player);
+            Reveal(player);
             result.Add(player.Name, Loc.F(Lang(player), "ok.joined", party.LeaderName), MessageScope.Self);
             foreach (var name in party.MemberNames)
             {

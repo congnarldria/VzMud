@@ -73,13 +73,13 @@ public class AliasTests
         world.Join(character);
 
         var town = world.ExecuteText("Drew", "m");
-        Assert.Contains(town.Messages, m => m.Text.Contains("map only works in the dungeon"));
+        Assert.Contains(town.Messages, m => m.Text.Contains("[Minimap town]"));
 
         world.ExecuteText("Drew", "enter");
         var dungeon = world.ExecuteText("Drew", "m");
-        Assert.Contains(dungeon.Messages, m => m.Text.Contains("[Minimap]"));
+        Assert.Contains(dungeon.Messages, m => m.Text.Contains("[Minimap dungeon:1]"));
         var direct = world.ExecuteText("Drew", "map");
-        Assert.Contains(direct.Messages, m => m.Text.Contains("[Minimap]"));
+        Assert.Contains(direct.Messages, m => m.Text.Contains("[Minimap dungeon:1]"));
     }
 
     [Fact]
@@ -93,23 +93,22 @@ public class AliasTests
         world.ExecuteText("Erin", "enter");
 
         var shown = world.ExecuteText("Erin", "m");
-        Assert.Contains(shown.Messages, m => m.Text.Contains("[Minimap]"));
+        Assert.Contains(shown.Messages, m => m.Text.Contains("[Minimap dungeon:1]"));
         Assert.DoesNotContain(shown.Messages, m => m.Text.Contains("I don't understand"));
     }
 
     [Fact]
-    public void Map_works_in_the_dungeon_and_explains_itself_in_town()
+    public void Map_works_in_town_and_in_the_dungeon()
     {
         var world = new GameWorld(36);
         world.Join(Character.CreateNew("Fay"));
 
         var town = world.ExecuteText("Fay", "map");
-        Assert.Contains(town.Messages, m => m.Text.Contains("map only works in the dungeon"));
-        Assert.Contains(town.Messages, m => m.Text.Contains("Town has no dungeon minimap"));
+        Assert.Contains(town.Messages, m => m.Text.Contains("[Minimap town]"));
 
         world.ExecuteText("Fay", "enter");
         var dungeon = world.ExecuteText("Fay", "map");
-        Assert.Contains(dungeon.Messages, m => m.Text.Contains("[Minimap]"));
+        Assert.Contains(dungeon.Messages, m => m.Text.Contains("[Minimap dungeon:1]"));
     }
 
     [Fact]

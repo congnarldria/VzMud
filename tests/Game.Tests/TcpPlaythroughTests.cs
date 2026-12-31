@@ -90,13 +90,13 @@ public class TcpPlaythroughTests
             await first.SendAsync("alias m map");
             await first.WaitForAsync("Alias m = map");
             await first.SendAsync("map");
-            var town = await first.WaitForAsync("map only works in the dungeon");
-            Assert.Contains("Town has no dungeon minimap", town);
+            var town = await first.WaitForAsync("[Minimap town]");
+            Assert.Contains("[Minimap town]", town);
             await first.SendAsync("enter");
             await first.WaitForAsync("dark dungeon");
             await first.SendAsync("m");
-            var dungeon = await first.WaitForAsync("[Minimap]");
-            Assert.Contains("[Minimap]", dungeon);
+            var dungeon = await first.WaitForAsync("[Minimap dungeon:1]");
+            Assert.Contains("[Minimap dungeon:1]", dungeon);
             await first.SendAsync("quit");
             await first.WaitForAsync("Goodbye");
         }

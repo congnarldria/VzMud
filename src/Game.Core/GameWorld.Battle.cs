@@ -319,6 +319,8 @@ namespace Game.Core
             else if (battle.IsArena)
             {
                 player.Character.TownRoom = TownRoom.Square;
+                SyncMapPosition(player);
+                Reveal(player);
             }
 
             AppendLook(result, player);
@@ -554,6 +556,8 @@ namespace Game.Core
                         if (p == null) continue;
                         p.Character.Area = AreaKind.Town;
                         p.Character.TownRoom = TownRoom.Tavern;
+                        SyncMapPosition(p);
+                        Reveal(p);
                         p.Character.Hp = Math.Max(1, p.Character.MaxHp / 2);
                         result.Add(name, Loc.T(Lang(p), "ok.defeat"));
                         AppendLook(result, p);
