@@ -1,0 +1,17 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+app/build/
+captures/
+.cxx/
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Signing material must never be committed
+*.jks
+*.keystore
+keystore.properties
+signing.properties

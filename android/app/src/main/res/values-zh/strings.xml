@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VzMud</string>
+    <string name="settings_title">伺服器設定 / Server settings</string>
+    <string name="server_url_label">伺服器網址 / Server URL</string>
+    <string name="server_url_help">預設：http://100.117.47.61:8080（Tailscale）。手機需開啟 Tailscale 才能連上。
+Default: http://100.117.47.61:8080 (Tailscale). The phone must be connected to Tailscale to reach it.</string>
+    <string name="save_connect">儲存並連線 / Save and connect</string>
+    <string name="invalid_url">請輸入有效的 http:// 或 https:// 網址。 / Please enter a valid http:// or https:// address.</string>
+    <string name="background_title">背景連線 / Background connection</string>
+    <string name="battery_status_exempt">電池最佳化：不受限制。 / Battery optimization: unrestricted.</string>
+    <string name="battery_status_optimized">電池最佳化：開啟中。Android 可能在背景停止遊戲。 / Battery optimization: on. Android may stop the game in the background.</string>
+    <string name="battery_title">讓 VzMud 在背景保持連線？ / Keep VzMud connected in the background?</string>
+    <string name="battery_message">為了在你切換到其他 App 時保持遊戲連線，請允許 VzMud 忽略電池最佳化。
+
+Sony 手機請另外關閉 VzMud 的 STAMINA 模式（設定 &gt; 電池），並將應用程式電池用量設為「不受限制」。
+
+To keep your game session connected while you switch to other apps, allow VzMud to ignore battery optimization.
+
+On Sony phones, also turn off Stamina mode for VzMud (Settings &gt; Battery) and set the app battery usage to "Unrestricted".</string>
+    <string name="battery_allow">允許 / Allow</string>
+    <string name="battery_later">稍後 / Later</string>
+    <string name="background_help">常駐通知「VzMud 已連線」會維持遊戲連線。要結束連線，請按通知上的「中斷連線」。
+A permanent notification "VzMud connected" keeps the session alive. Use its "Disconnect" action to end the session.</string>
+    <string name="settings_access_help">之後要更改伺服器，請按 VzMud 通知上的「伺服器設定」，或從載入失敗、已中斷連線的畫面開啟設定。\nTo change the server later, use the "Server settings" action on the VzMud notification, or open Settings from the error or disconnected screen.</string>
+    <string name="load_error_title">無法連上伺服器 / Cannot reach the server</string>
+    <string name="load_error_detail">%1$s
+%2$s
+
+請確認 Tailscale 已開啟，且伺服器正在執行。
+Check that Tailscale is on and the server is running.</string>
+    <string name="retry">重試 / Retry</string>
+    <string name="disconnected_title">已中斷連線 / Disconnected</string>
+    <string name="disconnected_detail">已從通知結束連線。
+The session was ended from the notification.</string>
+    <string name="reconnect">重新連線 / Reconnect</string>
+    <string name="notif_channel_name">連線 / Connection</string>
+    <string name="notif_channel_desc">在背景保持遊戲連線 / Keeps the game connected in the background</string>
+    <string name="notif_title">VzMud 已連線 / connected</string>
+    <string name="notif_text">遊戲連線在背景保持中 / Game session kept alive in the background</string>
+    <string name="notif_action_disconnect">中斷連線 / Disconnect</string>
+</resources>

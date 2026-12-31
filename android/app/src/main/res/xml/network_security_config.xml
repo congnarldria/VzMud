@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The VzMud web client is served over plain http on a private Tailscale / LAN
+     address (default http://100.117.47.61:8080), so cleartext http/ws is allowed.
+     Android's network security config cannot express IP ranges, so this applies
+     to every host; the app only ever loads the server URL the player configured. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
