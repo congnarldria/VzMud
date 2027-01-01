@@ -542,8 +542,19 @@ namespace Game.Core
                 result.Ok = false;
                 return;
             }
+            if (TryWebOrCorpseCommand(result, player, command))
+            {
+                return;
+            }
+
             switch (command.Type)
             {
+                case ActionType.Consider:
+                    HandleConsider(result, player, command.Argument);
+                    break;
+                case ActionType.Track:
+                    HandleTrackCreature(result, player, command.Argument);
+                    break;
                 case ActionType.Look:
                     if (!TryLookTileOrHere(result, player, command.Argument) && !TryLookDirectionOrWall(result, player, command.Argument))
                         HandleLook(result, player, command.Argument);

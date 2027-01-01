@@ -584,6 +584,7 @@ namespace Game.Core
         public bool Ok { get; set; } = true;
         public List<GameMessage> Messages { get; set; } = new List<GameMessage>();
         public bool Disconnect { get; set; }
+        public string ExecutedCommand { get; set; } = "";
 
         public void Add(string actor, string text, MessageScope scope = MessageScope.Self)
         {

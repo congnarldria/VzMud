@@ -29,6 +29,7 @@ namespace Game.Core
     /// <summary>One room entity the phone client can tap.</summary>
     public sealed class PlayEntity
     {
+        public string Ref { get; set; } = "";
         public string Id { get; set; } = "";
         public string Name { get; set; } = "";
         public string Kind { get; set; } = "";
@@ -97,5 +98,6 @@ namespace Game.Core
         public List<string> Phrases { get; set; } = new List<string>();
         public List<PlayItem> GearTargets { get; set; } = new List<PlayItem>();
         public List<PlayEntity> People { get; set; } = new List<PlayEntity>();
+        public List<WebEntity> ContextEntities { get; set; } = new List<WebEntity>();
     }
 }

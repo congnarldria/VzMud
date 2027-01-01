@@ -97,6 +97,13 @@ namespace Game.Core
             }
 
             ActionType exact;
+            if (text.Equals("consider", StringComparison.OrdinalIgnoreCase) ||
+                text.Equals("track", StringComparison.OrdinalIgnoreCase))
+            {
+                cmd.Type = text.Equals("consider", StringComparison.OrdinalIgnoreCase) ? ActionType.Consider : ActionType.Track;
+                return cmd;
+            }
+
             if (Exact.TryGetValue(text, out exact))
             {
                 cmd.Type = exact;
@@ -358,6 +365,33 @@ namespace Game.Core
             }
 
 
+
+            if (v == "consider")
+            {
+                cmd.Type = ActionType.Consider;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "track")
+            {
+                cmd.Type = ActionType.Track;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "trade")
+            {
+                // trade <player> <item>: transfer the named item (or gold) to that player.
+                string who;
+                string what;
+                var cut = rest.IndexOf(' ');
+                who = cut < 0 ? rest.Trim() : rest.Substring(0, cut).Trim();
+                what = cut < 0 ? "" : rest.Substring(cut + 1).Trim();
+                cmd.Type = ActionType.Give;
+                cmd.Argument = what + " to " + who;
+                return cmd;
+            }
 
             if (v == "profile" || v == "finger")
             {

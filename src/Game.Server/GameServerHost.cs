@@ -630,6 +630,7 @@ namespace Game.Server
                 var player = _world.GetPlayer(stream.Name);
                 var enabled = player == null || player.Character.ColorEnabled;
                 var colored = ColorMarkup.ToAnsi(text, enabled);
+                var markup = AnnotateForWeb(stream.Name, text, enabled);
                 if (stream.Removed)
                 {
                     // The final goodbye of an explicit logout still belongs to that connection.
@@ -639,7 +640,7 @@ namespace Game.Server
                     }
                     return;
                 }
-                RecordWebText(stream, colored);
+                RecordWebText(stream, colored, markup);
                 return;
             }
 
@@ -669,18 +670,22 @@ namespace Game.Server
             else if (client.Web != null)
             {
                 var colored = text;
+                string? markup = null;
                 if (client.PlayerName != null)
                 {
                     var player = _world.GetPlayer(client.PlayerName);
                     var enabled = player == null || player.Character.ColorEnabled;
                     colored = ColorMarkup.ToAnsi(text, enabled);
+                    markup = AnnotateForWeb(client.PlayerName, text, enabled);
                 }
                 else
                 {
                     colored = ColorMarkup.ToAnsi(text, true);
                 }
 
-                var payload = JsonSerializer.Serialize(new { type = "text", text = colored }, _jsonOptions);
+                var payload = markup != null && markup != colored
+                    ? JsonSerializer.Serialize(new { type = "text", text = colored, markup }, _jsonOptions)
+                    : JsonSerializer.Serialize(new { type = "text", text = colored }, _jsonOptions);
                 await client.Web.SendAsync(payload, ct);
             }
         }
@@ -699,6 +704,8 @@ namespace Game.Server
             {
                 snap = _world.BuildSnapshot(playerName);
                 play = _world.BuildPlayContext(playerName);
+                if (client.Web != null && _world is IWebEntityWorld entities)
+                    entities.AttachWebEntities(playerName, play);
             }
 
             if (client.JsonWriter != null)

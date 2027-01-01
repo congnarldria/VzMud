@@ -406,6 +406,12 @@ namespace Game.Server
                             await SendStateAsync(client, ct);
                             continue;
                         }
+                        if (op == "entity")
+                        {
+                            if (client.PlayerName != null)
+                                await ExecuteWebEntityAsync(client, root, ct);
+                            continue;
+                        }
 
                         var text = op == "cmd" && root.TryGetProperty("text", out var tEl)
                             ? (tEl.GetString() ?? "")

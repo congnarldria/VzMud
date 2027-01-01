@@ -119,7 +119,9 @@ namespace Game.Core
         Apprentice,
         Summon,
         DumpPlacements,
-        Stabilize
+        Stabilize,
+        Consider,
+        Track
     }
 
     public enum AreaKind

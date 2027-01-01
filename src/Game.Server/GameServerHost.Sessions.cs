@@ -244,7 +244,7 @@ namespace Game.Server
             }
         }
 
-        private void RecordWebText(WebStream stream, string colored)
+        private void RecordWebText(WebStream stream, string colored, string? markup = null)
         {
             if (stream == null) return;
             lock (_clientSync)
@@ -255,7 +255,9 @@ namespace Game.Server
                     return;
                 }
                 stream.Seq++;
-                var payload = JsonSerializer.Serialize(new { type = "text", text = colored, session = stream.Id, seq = stream.Seq }, _jsonOptions);
+                var payload = markup != null && markup != colored
+                    ? JsonSerializer.Serialize(new { type = "text", text = colored, markup, session = stream.Id, seq = stream.Seq }, _jsonOptions)
+                    : JsonSerializer.Serialize(new { type = "text", text = colored, session = stream.Id, seq = stream.Seq }, _jsonOptions);
                 stream.Messages.Enqueue(new WebOutput { Seq = stream.Seq, Payload = payload });
                 stream.Bytes += payload.Length * 2;
                 while (stream.Messages.Count > WebReplayLimit || (stream.Messages.Count > 1 && stream.Bytes > WebReplayMaxBytes))

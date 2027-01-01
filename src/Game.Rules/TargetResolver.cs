@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 
 namespace Game.Core
@@ -11,6 +12,35 @@ namespace Game.Core
     /// </summary>
     public static class TargetResolver
     {
+        internal sealed class Pin
+        {
+            public string Argument = "";
+            public List<object> Objects = new List<object>();
+            public MonsterSpawn? Creature;
+
+            public bool Matches(object entry)
+            {
+                foreach (var o in Objects)
+                    if (ReferenceEquals(o, entry)) return true;
+                if (Creature != null && entry is BattleUnit unit && unit.IsMonster &&
+                    !string.IsNullOrEmpty(Creature.PlacementId) &&
+                    unit.PlacementId == Creature.PlacementId &&
+                    string.Equals(unit.TemplateId, Creature.TemplateId, StringComparison.OrdinalIgnoreCase))
+                    return true;
+                return false;
+            }
+        }
+
+        [ThreadStatic]
+        internal static List<Pin>? CurrentPins;
+
+        internal static Pin? FindPin(string? argument)
+        {
+            var pins = CurrentPins;
+            if (pins == null || argument == null) return null;
+            return pins.FirstOrDefault(p => string.Equals(p.Argument, argument.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
         public sealed class Match<T> where T : class
         {
             public T? Value { get; set; }
@@ -28,6 +58,18 @@ namespace Game.Core
             var text = (argument ?? "").Trim();
             if (text.Length == 0)
             {
+                return;
+            }
+
+            var dot = text.IndexOf('.');
+            int ordinal;
+            if (dot > 0 && dot < text.Length - 1 &&
+                text.Substring(0, dot).All(ch => ch >= '0' && ch <= '9') &&
+                int.TryParse(text.Substring(0, dot), out ordinal))
+            {
+                index = ordinal;
+                prefix = text.Substring(dot + 1).Trim();
+                if (prefix.Length == 0) prefix = text;
                 return;
             }
 
@@ -112,6 +154,33 @@ namespace Game.Core
             string? lang) where T : class
         {
             var result = new Match<T>();
+            var pins = CurrentPins;
+            if (pins != null && argument != null)
+            {
+                foreach (var pin in pins)
+                {
+                    if (!string.Equals(pin.Argument, argument.Trim(), StringComparison.OrdinalIgnoreCase)) continue;
+                    ParseArgument(argument, out var pinnedPrefix, out var pinnedIndex);
+                    result.Prefix = pinnedPrefix;
+                    result.Index = pinnedIndex;
+                    if (ordered != null)
+                    {
+                        foreach (var entry in ordered)
+                        {
+                            if (entry != null && pin.Matches(entry))
+                            {
+                                result.Value = entry;
+                                result.Success = true;
+                                result.MatchCount = 1;
+                                return result;
+                            }
+                        }
+                    }
+                    result.Error = Loc.F(lang, "error.noMatch", pinnedPrefix);
+                    return result;
+                }
+            }
+
             string prefix;
             int index;
             ParseArgument(argument, out prefix, out index);

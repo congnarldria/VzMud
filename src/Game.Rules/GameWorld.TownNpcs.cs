@@ -19,6 +19,8 @@ namespace Game.Core
             if (string.IsNullOrWhiteSpace(argument)) return null;
             var npcs = NpcsHere(player).Where(IsProvokableNpc).ToList();
             if (npcs.Count == 0) return null;
+            var pin = TargetResolver.FindPin(argument);
+            if (pin != null) return npcs.FirstOrDefault(n => pin.Matches(n));
             var exact = npcs.FirstOrDefault(n =>
                 string.Equals(n.TemplateId, argument.Trim(), StringComparison.OrdinalIgnoreCase) ||
                 n.Aliases.Any(a => string.Equals(a, argument.Trim(), StringComparison.OrdinalIgnoreCase)));
@@ -38,7 +40,8 @@ namespace Game.Core
             List<MonsterSpawn> monsters = c.Area == AreaKind.Dungeon
                 ? Map[c.X, c.Y].Monsters
                 : TownMonsters(c.TownRoom);
-            if (monsters.Any(m => string.Equals(m.TemplateId, argument.Trim(), StringComparison.OrdinalIgnoreCase) ||
+            if (TargetResolver.FindPin(argument) == null &&
+                monsters.Any(m => string.Equals(m.TemplateId, argument.Trim(), StringComparison.OrdinalIgnoreCase) ||
                                   string.Equals(m.Name, argument.Trim(), StringComparison.OrdinalIgnoreCase)))
             {
                 return false;
