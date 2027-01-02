@@ -208,6 +208,7 @@ namespace Game.Core
                 if (!string.IsNullOrWhiteSpace(text))
                 {
                     result.Add(player.Name, ColorMarkup.Wrap("dim", text));
+                    result.Messages[result.Messages.Count - 1].MarkFilterable("");
                 }
             }
         }

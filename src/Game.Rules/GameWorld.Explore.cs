@@ -30,6 +30,7 @@ namespace Game.Core
                 }
 
                 result.Add(other.Name, Loc.F(Lang(other), "ok.say", player.Name, text.Trim()));
+                result.Messages[result.Messages.Count - 1].MarkFilterable(player.Name);
             }
         }
 

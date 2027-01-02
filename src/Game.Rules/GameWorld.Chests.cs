@@ -116,6 +116,7 @@ namespace Game.Core
             chest.OpenedAtMs = _state.Clock.NowMs;
             tile.SyncChestFlag();
             result.Add(player.Name, Loc.F(Lang(player), "ok.chest", label), MessageScope.Tile);
+            result.Messages[result.Messages.Count - 1].MarkFilterable(player.Name);
             AppendChestContents(result, player, chest);
         }
 

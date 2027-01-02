@@ -17,11 +17,20 @@ namespace Game.Core
         {
             if (string.IsNullOrWhiteSpace(topic))
             {
-                return Loc.T(lang, "help");
+                var brief = Loc.IsChinese(lang)
+                    ? "遮蔽：ignore | ignore <字詞或句子> | unignore <字詞或句子> | unignore all（詳見 help ignore）"
+                    : "Filter spam: ignore | ignore <word or phrase> | unignore <word or phrase> | unignore all (see help ignore)";
+                return Loc.T(lang, "help") + (char)10 + brief;
             }
 
             var key = "help." + topic.Trim().ToLowerInvariant();
             if (key == "help.out") key = "help.leave";
+            if (key == "help.ignore" || key == "help.unignore") return IgnoreFilter.Help(lang);
+            if (key == "help.social")
+            {
+                var social = Loc.T(lang, key);
+                return social == key ? IgnoreFilter.Help(lang) : social + (char)10 + IgnoreFilter.Help(lang);
+            }
             var text = Loc.T(lang, key);
             if (text == key)
             {

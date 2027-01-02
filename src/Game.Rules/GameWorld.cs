@@ -187,6 +187,10 @@ namespace Game.Core
                 {
                     return result;
                 }
+                if (TryHandleIgnoreCommand(result, player, trimmed))
+                {
+                    return result;
+                }
                 if (trimmed.Equals("timezone", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("timezone ", StringComparison.OrdinalIgnoreCase))
                 {
                     HandleTimezoneCommand(result, player, trimmed.Length > 8 ? trimmed.Substring(8).Trim() : "");

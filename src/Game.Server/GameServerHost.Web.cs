@@ -58,7 +58,7 @@ namespace Game.Server
             var payload = JsonSerializer.Serialize(new { type = "chat", message = rec }, _jsonOptions);
             foreach (var c in recipients)
             {
-                if (c.Web != null)
+                if (c.Web != null && !FilterChatRecord(IgnoreRecipient(c), rec))
                 {
                     _ = c.Web.SendAsync(payload, CancellationToken.None);
                 }
@@ -87,7 +87,7 @@ namespace Game.Server
                         {
                             continue;
                         }
-                        all.Add(rec);
+                        if (!FilterChatRecord(client.PlayerName, rec)) all.Add(rec);
                     }
                 }
             }

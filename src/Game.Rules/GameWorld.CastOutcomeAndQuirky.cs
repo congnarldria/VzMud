@@ -69,6 +69,7 @@ namespace Game.Core
                 {
                     result.Add(caster.Name, RenderFlavourLine(flavour, "caster", true, lang, casterLabel, targetLabel), MessageScope.Self);
                     result.Add(caster.Name, RenderFlavourLine(flavour, "room", true, lang, casterLabel, targetLabel), MessageScope.OthersOnTile);
+                    result.Messages[result.Messages.Count - 1].MarkFilterable(caster.Name);
                     if (!string.IsNullOrWhiteSpace(targetName) && Find(targetName) != null)
                         result.Add(targetName, RenderFlavourLine(flavour, "target", true, lang, casterLabel, targetLabel), MessageScope.Self);
                 }
@@ -80,6 +81,7 @@ namespace Game.Core
             {
                 result.Add(caster.Name, RenderFlavourLine(flavour, "caster", false, lang, casterLabel, targetLabel), MessageScope.Self);
                 result.Add(caster.Name, RenderFlavourLine(flavour, "room", false, lang, casterLabel, targetLabel), MessageScope.OthersOnTile);
+                result.Messages[result.Messages.Count - 1].MarkFilterable(caster.Name);
                 if (!string.IsNullOrWhiteSpace(targetName) && Find(targetName) != null)
                     result.Add(targetName, RenderFlavourLine(flavour, "target", false, lang, casterLabel, targetLabel), MessageScope.Self);
             }

@@ -114,6 +114,7 @@ namespace Game.Core
             player.Character.Facing = dir;
             result.Add(player.Name, Loc.IsChinese(lang) ? $"你打開了{dn}方的門。" : $"You open the door to the {dn}.");
             result.Add(player.Name, Loc.IsChinese(lang) ? $"{player.Name} 打開了{dn}方的門。" : $"{player.Name} opens the door to the {dn}.", MessageScope.OthersOnTile);
+            result.Messages[result.Messages.Count - 1].MarkFilterable(player.Name);
         }
 
         private void HandleCloseDoor(CommandResult result, PlayerState player, string arg)
@@ -139,6 +140,7 @@ namespace Game.Core
             player.Character.Facing = dir;
             result.Add(player.Name, Loc.IsChinese(lang) ? $"你關上了{dn}方的門。" : $"You close the door to the {dn}.");
             result.Add(player.Name, Loc.IsChinese(lang) ? $"{player.Name} 關上了{dn}方的門。" : $"{player.Name} closes the door to the {dn}.", MessageScope.OthersOnTile);
+            result.Messages[result.Messages.Count - 1].MarkFilterable(player.Name);
         }
 
         private void HandleUnlockDoor(CommandResult result, PlayerState player, string arg)

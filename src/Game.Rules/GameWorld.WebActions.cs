@@ -280,6 +280,7 @@ namespace Game.Core
             {
                 // Use the same localization key as the normal tell handler below.
                 result.Add(target.Name, Loc.F(Lang(target), "ok.tellRecv", p.Name, body));
+                result.Messages[result.Messages.Count - 1].MarkFilterable(p.Name, true);
             }
         }
 

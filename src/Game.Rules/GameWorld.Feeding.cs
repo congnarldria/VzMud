@@ -467,6 +467,7 @@ namespace Game.Core
             {
                 if (ReferenceEquals(other, player) || !SamePlace(other, player)) continue;
                 result.Add(other.Name, Render("room", Lang(other)));
+                result.Messages[result.Messages.Count - 1].MarkFilterable(player.Name);
             }
             npc.Feeding!.LastTargetMessage = new BilingualText
             {

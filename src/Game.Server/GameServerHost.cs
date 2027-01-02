@@ -544,6 +544,7 @@ namespace Game.Server
                     }
 
                     await DeliverBridgeInboxAsync(ct);
+                    await FlushIgnoreNoticesAsync(ct);
                 }
                 catch (OperationCanceledException)
                 {
@@ -564,7 +565,7 @@ namespace Game.Server
 
                 foreach (var target in ResolveTargets(msg))
                 {
-                    await SendToAsync(target, text, ct);
+                    await DropOrSendAsync(target, text, FilterGameMessage(target, msg), ct);
                 }
             }
         }
@@ -704,6 +705,7 @@ namespace Game.Server
             {
                 snap = _world.BuildSnapshot(playerName);
                 play = _world.BuildPlayContext(playerName);
+                FillIgnoreState(playerName, play);
                 if (client.Web != null && _world is IWebEntityWorld entities)
                     entities.AttachWebEntities(playerName, play);
             }
@@ -800,7 +802,7 @@ namespace Game.Server
             var ready = _bridge.TakeDeliverable(name => online.Contains(name));
             foreach (var msg in ready)
             {
-                await SendToPlayerAsync(msg.Player, ColorMarkup.Wrap("bridge", "[VzGame] " + msg.Text), ct);
+                await DeliverFilteredMessageAsync(msg.Player, ColorMarkup.Wrap("bridge", "[VzGame] " + msg.Text), FilterBridgeMessage(msg, msg.Player), ct);
             }
         }
 
@@ -813,7 +815,7 @@ namespace Game.Server
 
             foreach (var msg in _bridge.TakeForPlayer(player))
             {
-                await SendToPlayerAsync(player, ColorMarkup.Wrap("bridge", "[VzGame] " + msg.Text), ct);
+                await DeliverFilteredMessageAsync(player, ColorMarkup.Wrap("bridge", "[VzGame] " + msg.Text), FilterBridgeMessage(msg, player), ct);
             }
         }
 

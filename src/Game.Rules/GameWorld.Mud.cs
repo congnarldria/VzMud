@@ -320,6 +320,7 @@ namespace Game.Core
             if (!string.Equals(target.Name, player.Name, StringComparison.OrdinalIgnoreCase))
             {
                 result.Add(target.Name, Loc.F(Lang(target), "ok.tellRecv", player.Name, msg));
+                result.Messages[result.Messages.Count - 1].MarkFilterable(player.Name, true);
             }
         }
 
@@ -354,6 +355,7 @@ namespace Game.Core
             foreach (var other in OnlinePlayers())
             {
                 result.Add(other.Name, Loc.F(Lang(other), "ok.chat", player.Name, argument.Trim()));
+                result.Messages[result.Messages.Count - 1].MarkFilterable(player.Name);
             }
         }
 
@@ -371,6 +373,7 @@ namespace Game.Core
                 if (SamePlace(other, player))
                 {
                     result.Add(other.Name, Loc.F(Lang(other), "ok.emote", player.Name, argument.Trim()));
+                    result.Messages[result.Messages.Count - 1].MarkFilterable(player.Name);
                 }
             }
         }
@@ -713,6 +716,7 @@ namespace Game.Core
             var formatted = Loc.F(lang, "ok.ptell", player.Name, message);
             result.Add(player.Name, formatted, MessageScope.Self);
             result.Add(player.Name, formatted, MessageScope.Party);
+            result.Messages[result.Messages.Count - 1].MarkFilterable(player.Name);
         }
     }
 }

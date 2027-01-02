@@ -240,6 +240,8 @@ namespace Game.Core
         public List<string> ExploredKeys { get; set; } = new List<string>();
         public string Lang { get; set; } = "en";
         public bool ColorEnabled { get; set; } = true;
+        public List<string> IgnoredWords { get; set; } = new List<string>();
+        public bool IgnoreQuiet { get; set; } = false;
         public HashSet<string> DiscoveredSecrets { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public string FactionId { get; set; } = "";
         public string NationId { get; set; } = "";
@@ -589,6 +591,17 @@ namespace Game.Core
         public MessageScope Scope { get; set; } = MessageScope.Self;
         public string ActorName { get; set; } = "";
         public string Text { get; set; } = "";
+        /// <summary>Only explicitly marked messages from others or ambient broadcasts can be filtered.</summary>
+        public bool Filterable { get; set; }
+        public string Sender { get; set; } = "";
+        public bool IsTell { get; set; }
+
+        public void MarkFilterable(string sender, bool isTell = false)
+        {
+            Filterable = true;
+            Sender = sender ?? "";
+            IsTell = isTell;
+        }
     }
 
     public sealed class CommandResult

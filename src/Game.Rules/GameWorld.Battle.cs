@@ -557,6 +557,8 @@ namespace Game.Core
                 {
                     var viewer = Find(name);
                     result.Add(name, Loc.F(viewer != null ? Lang(viewer) : "en", "battle.dodge", BattleEngine.Display(defender, viewer != null ? Lang(viewer) : "en")));
+                    if (!IgnoreCombatParticipant(name, attacker) && !IgnoreCombatParticipant(name, defender))
+                        result.Messages[result.Messages.Count - 1].MarkFilterable(attacker.OwnerPlayerName ?? "");
                 }
 
                 return;
@@ -643,6 +645,10 @@ namespace Game.Core
                 }
 
                 result.Add(name, text);
+                // Participants, deaths, and outmatched warnings always receive the full message.
+                if (!IgnoreCombatParticipant(name, attacker) && !IgnoreCombatParticipant(name, defender) &&
+                    defender.Alive && !outmatched)
+                    result.Messages[result.Messages.Count - 1].MarkFilterable(attacker.OwnerPlayerName ?? "");
             }
         }
 

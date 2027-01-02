@@ -119,6 +119,8 @@ namespace Game.Core
         public List<PlayShopGood> Sell { get; set; } = new List<PlayShopGood>();
         public List<PlayTrainer> Trainers { get; set; } = new List<PlayTrainer>();
         public List<CustomButton> Buttons { get; set; } = new List<CustomButton>();
+        public List<string> IgnoredWords { get; set; } = new List<string>();
+        public bool IgnoreQuiet { get; set; }
         public List<string> Phrases { get; set; } = new List<string>();
         public PlayBuilding? Building { get; set; }
         public List<PlayItem> GearTargets { get; set; } = new List<PlayItem>();
