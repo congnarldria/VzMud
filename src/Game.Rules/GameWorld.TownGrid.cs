@@ -584,7 +584,18 @@ namespace Game.Core
                 if (edge.Kind == EdgeKind.Wall) break;
                 var nx = cx + dx;
                 var ny = cy + dy;
-                if (!map.Walkable(nx, ny)) break;
+                if (!map.Walkable(nx, ny))
+                {
+                    if (map.InBounds(nx, ny) && map[nx, ny].Kind == AreaTileKind.Building &&
+                        !string.IsNullOrWhiteSpace(map[nx, ny].Label))
+                    {
+                        var bName = zh ? map[nx, ny].ZhLabel : map[nx, ny].Label;
+                        return zh
+                            ? $"{dirName}方{StepCountZh(step)}步外是{bName}。"
+                            : $"{bName} stands {StepCountEn(step)} {dirName}.";
+                    }
+                    break;
+                }
 
                 var tile = map[nx, ny];
                 if (!string.IsNullOrWhiteSpace(tile.LandmarkId) &&
@@ -704,7 +715,16 @@ namespace Game.Core
 
                 var nx = cx + dx;
                 var ny = cy + dy;
-                if (!map.Walkable(nx, ny)) break;
+                if (!map.Walkable(nx, ny))
+                {
+                    if (map.InBounds(nx, ny) && map[nx, ny].Kind == AreaTileKind.Building &&
+                        !string.IsNullOrWhiteSpace(map[nx, ny].Label))
+                    {
+                        var bName = zh ? map[nx, ny].ZhLabel : map[nx, ny].Label;
+                        findings.Add(zh ? $"{StepCountZh(step)}步外是{bName}的外牆" : $"the wall of {bName} ({StepCountEn(step)})");
+                    }
+                    break;
+                }
                 var tile = map[nx, ny];
 
                 if (!string.IsNullOrWhiteSpace(tile.LandmarkId) &&

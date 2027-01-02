@@ -33,7 +33,15 @@ namespace Game.Core
                     : new List<string> { "Hello", "Thanks", "Wait for me", "Help", "Follow me" };
                 SyncMapPosition(player);
                 Reveal(player);
-                ctx.Room = c.Area == AreaKind.Town ? TownName(player, c.TownRoom) : Loc.F(lang, "look.dungeon", c.X, c.Y, Map[c.X, c.Y].Depth, Loc.DirectionName(lang, c.Facing));
+                if (c.Area == AreaKind.Town)
+                {
+                    GetTownTileTitleAndDescription(player, out var townTitle, out _);
+                    ctx.Room = townTitle;
+                }
+                else
+                {
+                    ctx.Room = Loc.F(lang, "look.dungeon", c.X, c.Y, Map[c.X, c.Y].Depth, Loc.DirectionName(lang, c.Facing));
+                }
                 AddExits(ctx, player);
                 AddEntities(ctx, player);
                 AddInventory(ctx, player);

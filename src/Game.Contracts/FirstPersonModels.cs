@@ -33,6 +33,26 @@ namespace Game.Core
         public List<ScenePropView> Scene { get; set; } = new List<ScenePropView>();
         /// <summary>Relative exits: ahead, left, right, behind, up, down. Values are the compass direction.</summary>
         public Dictionary<string, string> RelativeExits { get; set; } = new Dictionary<string, string>();
+        /// <summary>Viewer tile and map, used to place skyline and distant landmarks.</summary>
+        public int X { get; set; }
+        public int Y { get; set; }
+        public string MapId { get; set; } = "";
+        public string District { get; set; } = "";
+        public string DistrictName { get; set; } = "";
+        /// <summary>Compass skyline features keyed by n/e/s/w.</summary>
+        public Dictionary<string, string> Skyline { get; set; } = new Dictionary<string, string>();
+        /// <summary>Distant outdoor landmarks visible from this tile.</summary>
+        public List<FirstPersonLandmark> Landmarks { get; set; } = new List<FirstPersonLandmark>();
+    }
+
+    public sealed class FirstPersonLandmark
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public int Dx { get; set; }
+        public int Dy { get; set; }
+        public int Dist { get; set; }
+        public string Kind { get; set; } = "";
     }
 
     public sealed class ScenePropView
@@ -55,6 +75,15 @@ namespace Game.Core
         public string Right { get; set; } = "wall";
         public string Back { get; set; } = "open";
         public string Floor { get; set; } = "floor";
+        public string District { get; set; } = "";
+        public string BuildingId { get; set; } = "";
+        public string Facade { get; set; } = "";
+        public string FrontBuilding { get; set; } = "";
+        public string LeftBuilding { get; set; } = "";
+        public string RightBuilding { get; set; } = "";
+        public string BackBuilding { get; set; } = "";
+        public string ObjectProp { get; set; } = "";
+        public string ObjectName { get; set; } = "";
         public List<FirstPersonMarker> Markers { get; set; } = new List<FirstPersonMarker>();
     }
 

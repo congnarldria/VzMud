@@ -550,6 +550,10 @@ namespace Game.Server
                 {
                     break;
                 }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Auto loop recovered from error: " + ex.Message);
+                }
             }
         }
 

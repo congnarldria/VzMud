@@ -9,24 +9,24 @@
     "#rrrrrrrrrr.ttttttttttt#",
     "#rHHHrCCCr..PPPPtBBBBBt#",
     "#rHHHrCCCr..PPPPtBBBBBt#",
-    "#rHHHrrrrr..PPPPtBBBBBt#",
+    "#rHHHrCCCr..PPPPtBBBBBt#",
     "#rrrrrrrrrr.ttttttttttt#",
-    "#g...gTTTT..mmmFFFggggg#",
-    "#g...gTTTT..mmmFFFggggg#",
+    "#gggggTTTT..mmmFFFggggg#",
+    "#gggggTTTT..mmmFFFggggg#",
     "#gWWWgTTTT..mmmFFFggggg#",
     "#gWWWg,,,...,,,,..ggggg#",
     "#gWWWg,,,,,,,,,,..ggggg#",
-    "#ggggg,,,,S,,,,......G.#",
+    "#ggggg,,,,S,,,,........G",
     "#ggggg,,,,,,,,,,..ggggg#",
     "#ggggg,,,...,,,,..ggggg#",
     "#;;;;;EEE..a....gMMMggg#",
     "#;;;;;EEE..a....gMMMggg#",
     "#;;;;;EEE..a....gMMMggg#",
     "#;;;;;aaaa.aaaaaaaaaaaa#",
-    "#;;#;;aaaAAAAAaaRRRRaaa#",
+    "#;;;;;aaaAAAAAaaRRRRaaa#",
     "#;;K;;aaaAAAAAaaRRRRaaa#",
     "#;;;;;aaaAAAAAaaRRRRaaa#",
-    "#;;#;;aaaAAAAAaaaaaaaaa#",
+    "#;;;;;aaaAAAAAaaaaaaaaa#",
     "#;;;;;aaaaaaaaaaaaaaaaa#",
     "########################"
   ],
@@ -286,7 +286,7 @@
       "zhName": "地城入口",
       "district": "gate",
       "mapId": "town",
-      "x": 21,
+      "x": 23,
       "y": 11,
       "aliases": [
         "gate",
@@ -373,8 +373,8 @@
       "zhName": "吟遊舞台",
       "district": "temple",
       "mapId": "town:stage",
-      "x": 2,
-      "y": 2,
+      "x": 3,
+      "y": 3,
       "outsideX": 19,
       "outsideY": 5,
       "doorDir": "n",
@@ -421,8 +421,8 @@
       "zhName": "鐵火鍛造鋪",
       "district": "market",
       "mapId": "town:smithy",
-      "x": 1,
-      "y": 2,
+      "x": 2,
+      "y": 3,
       "outsideX": 16,
       "outsideY": 9,
       "doorDir": "n",
@@ -445,7 +445,7 @@
       "zhName": "奧術高塔",
       "district": "guild",
       "mapId": "town:tower",
-      "x": 1,
+      "x": 2,
       "y": 1,
       "outsideX": 18,
       "outsideY": 13,
@@ -469,7 +469,7 @@
       "zhName": "競技場",
       "district": "arena",
       "mapId": "arena",
-      "x": 2,
+      "x": 3,
       "y": 1,
       "outsideX": 11,
       "outsideY": 17,
@@ -566,7 +566,7 @@
       "x": 2,
       "y": 3,
       "outsideX": 7,
-      "outsideY": 4,
+      "outsideY": 5,
       "doorDir": "n",
       "outsideFacing": "s",
       "aliases": [
@@ -657,11 +657,11 @@
       "description": "Amber shafts of light pour through tall stained glass onto neat rows of pews and a white stone altar fragrant with incense.",
       "zhDescription": "琥珀色的陽光穿過高聳彩繪玻璃，灑在整齊的長椅與飄著薰香的白石祭壇上。",
       "rows": [
-        "#####",
-        "#...#",
-        "#...#",
-        "#...#",
-        "#####"
+        "######",
+        "#....#",
+        "#....#",
+        "#....#",
+        "######"
       ],
       "exitX": 2,
       "exitY": 3,
@@ -682,6 +682,15 @@
         },
         {
           "x": 1,
+          "y": 2,
+          "tileType": "pews",
+          "propType": "pews",
+          "name": "Timber Pews",
+          "zhName": "木製長椅",
+          "passable": true
+        },
+        {
+          "x": 4,
           "y": 2,
           "tileType": "pews",
           "propType": "pews",
@@ -709,13 +718,14 @@
       "description": "Paper lanterns sway above a raised cedar stage surrounded by benches where bards tune lutes and swap ballads.",
       "zhDescription": "紙燈籠在架高的雪松木舞台上方輕輕搖曳，周圍長椅上吟遊詩人們正調著魯特琴弦、交換歌謠。",
       "rows": [
-        "#####",
-        "#...#",
-        "#...#",
-        "#####"
+        "#######",
+        "#.....#",
+        "#.....#",
+        "#.....#",
+        "#######"
       ],
-      "exitX": 2,
-      "exitY": 2,
+      "exitX": 3,
+      "exitY": 3,
       "exitDir": "s",
       "enterFacing": "n",
       "outsideX": 19,
@@ -723,7 +733,7 @@
       "outsideFacing": "s",
       "objects": [
         {
-          "x": 2,
+          "x": 3,
           "y": 1,
           "tileType": "stage",
           "propType": "stage",
@@ -735,7 +745,7 @@
       "npcHomes": [
         {
           "placementId": "trainer-bard",
-          "x": 2,
+          "x": 3,
           "y": 1
         },
         {
@@ -808,13 +818,14 @@
       "description": "A roaring coal forge bathes the stone floor in orange light beside a heavy iron anvil, quench trough, and racks of tempered steel.",
       "zhDescription": "熊熊燃燒的炭爐將橘紅火光灑滿石地，一旁是厚重的鐵砧、淬火水槽與整排精鋼兵器。",
       "rows": [
-        "####",
-        "#..#",
-        "#..#",
-        "####"
+        "#####",
+        "#...#",
+        "#...#",
+        "#...#",
+        "#####"
       ],
-      "exitX": 1,
-      "exitY": 2,
+      "exitX": 2,
+      "exitY": 3,
       "exitDir": "s",
       "enterFacing": "n",
       "outsideX": 16,
@@ -831,7 +842,7 @@
           "passable": true
         },
         {
-          "x": 2,
+          "x": 3,
           "y": 1,
           "tileType": "counter",
           "propType": "weaponrack",
@@ -853,12 +864,13 @@
       "description": "Curved bookshelves climb toward a brass astrolabe while glass alembics and flickering tallow candles encircle a rune-etched floor.",
       "zhDescription": "弧形書架一路攀向黃銅星盤，玻璃蒸餾器與搖曳的燭火環繞著刻滿符文的石地。",
       "rows": [
-        "####",
-        "#..#",
-        "#..#",
-        "####"
+        "#####",
+        "#...#",
+        "#...#",
+        "#...#",
+        "#####"
       ],
-      "exitX": 1,
+      "exitX": 2,
       "exitY": 1,
       "exitDir": "n",
       "enterFacing": "s",
@@ -868,7 +880,7 @@
       "objects": [
         {
           "x": 2,
-          "y": 2,
+          "y": 3,
           "tileType": "altar",
           "propType": "astrolabe",
           "name": "Brass Astrolabe",
@@ -889,7 +901,7 @@
         {
           "placementId": "trainer-mage",
           "x": 2,
-          "y": 2
+          "y": 3
         }
       ]
     },
@@ -904,13 +916,14 @@
       "description": "Bright sand fills the open-air fighting ring encircled by tiered timber stands and fluttering cloth pennants.",
       "zhDescription": "明亮的細沙鋪滿露天擂台，四周是階梯狀木造看台與迎風飄揚的布質三角旗。",
       "rows": [
-        "#####",
-        "#...#",
-        "#...#",
-        "#...#",
-        "#####"
+        "#######",
+        "#.....#",
+        "#.....#",
+        "#.....#",
+        "#.....#",
+        "#######"
       ],
-      "exitX": 2,
+      "exitX": 3,
       "exitY": 1,
       "exitDir": "n",
       "enterFacing": "s",
@@ -919,8 +932,8 @@
       "outsideFacing": "n",
       "objects": [
         {
-          "x": 2,
-          "y": 2,
+          "x": 3,
+          "y": 3,
           "tileType": "sand",
           "propType": "sand",
           "name": "Fighting Ring",
@@ -936,7 +949,7 @@
         },
         {
           "placementId": "ambient-duelist",
-          "x": 3,
+          "x": 5,
           "y": 2
         }
       ]
@@ -952,10 +965,11 @@
       "description": "Pine beams smell of resin and leather. Yew bows line the timber rack opposite cured pelts and trail maps.",
       "zhDescription": "松木樑柱散發著松脂與皮革的氣息，紫杉長弓排在木架上，對面掛著鞣製毛皮與山林地圖。",
       "rows": [
-        "#####",
-        "#...#",
-        "#...#",
-        "#####"
+        "######",
+        "#....#",
+        "#....#",
+        "#....#",
+        "######"
       ],
       "exitX": 2,
       "exitY": 1,
@@ -967,7 +981,7 @@
       "objects": [
         {
           "x": 1,
-          "y": 2,
+          "y": 3,
           "tileType": "rack",
           "propType": "bowrack",
           "name": "Yew Bow Rack",
@@ -975,8 +989,8 @@
           "passable": true
         },
         {
-          "x": 3,
-          "y": 2,
+          "x": 4,
+          "y": 3,
           "tileType": "pelts",
           "propType": "pelts",
           "name": "Cured Pelts",
@@ -988,7 +1002,7 @@
         {
           "placementId": "trainer-ranger",
           "x": 2,
-          "y": 2
+          "y": 3
         }
       ]
     },
@@ -1088,7 +1102,7 @@
       "exitDir": "s",
       "enterFacing": "n",
       "outsideX": 7,
-      "outsideY": 4,
+      "outsideY": 5,
       "outsideFacing": "s",
       "objects": [
         {

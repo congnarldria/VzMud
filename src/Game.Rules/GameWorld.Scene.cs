@@ -120,6 +120,7 @@ namespace Game.Core
                     view.SceneSeed = StableSeed(view.SceneKey);
                     view.SceneStyle = string.IsNullOrWhiteSpace(interior.SceneStyle) ? "interior" : interior.SceneStyle.Trim().ToLowerInvariant();
                     var props = NormalizeSceneProps(room?.Scene);
+                    AddFacingRelativeInteriorProps(player, map, props);
                     if (tile != null && !string.IsNullOrWhiteSpace(tile.ObjectPropType) &&
                         KnownSceneProps.Contains(tile.ObjectPropType) &&
                         !props.Any(p => string.Equals(p.Type, tile.ObjectPropType, StringComparison.OrdinalIgnoreCase)))
@@ -201,6 +202,34 @@ namespace Game.Core
             }
             if (exits.Contains("u")) view.RelativeExits["up"] = "u";
             if (exits.Contains("d")) view.RelativeExits["down"] = "d";
+        }
+
+        private void AddFacingRelativeInteriorProps(PlayerState player, AreaMap map, List<ScenePropView> props)
+        {
+            var c = player.Character;
+            var facing = c.Facing;
+            var left = Directions.TurnLeft(facing);
+            var right = Directions.TurnRight(facing);
+            Directions.Offset(facing, out var fx, out var fy);
+            Directions.Offset(left, out var lx, out var ly);
+            Directions.Offset(right, out var rx, out var ry);
+
+            void Consider(int x, int y, string pos)
+            {
+                if (!map.InBounds(x, y)) return;
+                var tile = map[x, y];
+                if (string.IsNullOrWhiteSpace(tile.ObjectPropType) || !KnownSceneProps.Contains(tile.ObjectPropType)) return;
+                var type = tile.ObjectPropType.ToLowerInvariant();
+                if (props.Any(p => string.Equals(p.Type, type, StringComparison.OrdinalIgnoreCase) &&
+                                   string.Equals(p.Pos, pos, StringComparison.OrdinalIgnoreCase))) return;
+                props.Add(new ScenePropView { Type = type, Pos = pos });
+            }
+
+            Consider(c.X, c.Y, "near");
+            Consider(c.X + fx, c.Y + fy, "ahead");
+            Consider(c.X + lx, c.Y + ly, "left");
+            Consider(c.X + rx, c.Y + ry, "right");
+            Consider(c.X - fx, c.Y - fy, "near");
         }
 
         /// <summary>Keyword fallback: scenery inferred from the tile description in both languages.</summary>
