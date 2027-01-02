@@ -43,6 +43,17 @@ namespace Game.Core
         public Dictionary<string, string> Skyline { get; set; } = new Dictionary<string, string>();
         /// <summary>Distant outdoor landmarks visible from this tile.</summary>
         public List<FirstPersonLandmark> Landmarks { get; set; } = new List<FirstPersonLandmark>();
+        /// <summary>Outdoor scenery props placed on world tiles, relative to the viewer.</summary>
+        public List<FirstPersonProp> Props { get; set; } = new List<FirstPersonProp>();
+    }
+
+    public sealed class FirstPersonProp
+    {
+        public string Type { get; set; } = "";
+        public int Dx { get; set; }
+        public int Dy { get; set; }
+        public string Color { get; set; } = "";
+        public string Near { get; set; } = "";
     }
 
     public sealed class FirstPersonLandmark
@@ -82,6 +93,13 @@ namespace Game.Core
         public string LeftBuilding { get; set; } = "";
         public string RightBuilding { get; set; } = "";
         public string BackBuilding { get; set; } = "";
+        /// <summary>Nearest building or wall façade to the left, even across open plaza tiles.</summary>
+        public string LeftFacade { get; set; } = "";
+        public string RightFacade { get; set; } = "";
+        public string FrontFacade { get; set; } = "";
+        public int LeftFacadeSteps { get; set; }
+        public int RightFacadeSteps { get; set; }
+        public int FrontFacadeSteps { get; set; }
         public string ObjectProp { get; set; } = "";
         public string ObjectName { get; set; } = "";
         public List<FirstPersonMarker> Markers { get; set; } = new List<FirstPersonMarker>();

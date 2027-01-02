@@ -193,7 +193,66 @@ namespace Game.Core
             view.Cells.Sort((a, b) => a.Depth != b.Depth ? a.Depth.CompareTo(b.Depth) : a.Lateral.CompareTo(b.Lateral));
             FillScene(player, view);
             FillFirstPersonOrientation(player, view);
+            FillFirstPersonProps(player, view);
             return view;
+        }
+
+        private void FillFirstPersonProps(PlayerState player, FirstPersonView view)
+        {
+            if (player.Character.Area != AreaKind.Town) return;
+            if (TownGrid.FindInteriorByMapId(CurrentMapId(player)) != null) return;
+            var c = player.Character;
+            foreach (var prop in OutdoorTownProps())
+            {
+                var dx = prop.X - c.X;
+                var dy = prop.Y - c.Y;
+                if (Math.Abs(dx) + Math.Abs(dy) > 8) continue;
+                view.Props.Add(new FirstPersonProp
+                {
+                    Type = prop.Type,
+                    Dx = dx,
+                    Dy = dy,
+                    Color = prop.Color,
+                    Near = prop.Near
+                });
+            }
+        }
+
+        private readonly struct OutdoorProp
+        {
+            public OutdoorProp(int x, int y, string type, string color = "", string near = "")
+            {
+                X = x; Y = y; Type = type; Color = color; Near = near;
+            }
+            public int X { get; }
+            public int Y { get; }
+            public string Type { get; }
+            public string Color { get; }
+            public string Near { get; }
+        }
+
+        private static List<OutdoorProp> OutdoorTownProps()
+        {
+            return new List<OutdoorProp>
+            {
+                new OutdoorProp(10, 11, "fountain", near: "fountain"),
+                new OutdoorProp(10, 11, "pigeons", near: "pigeons"),
+                new OutdoorProp(9, 11, "stall", "#c8453a", "merchant"),
+                new OutdoorProp(9, 12, "crates", "#e08a2e"),
+                new OutdoorProp(9, 11, "fruit"),
+                new OutdoorProp(11, 11, "noticeboard"),
+                new OutdoorProp(11, 11, "adventurers", near: "adventurer"),
+                new OutdoorProp(23, 11, "pillar"),
+                new OutdoorProp(23, 11, "brazier"),
+                new OutdoorProp(22, 11, "stairwell"),
+                new OutdoorProp(3, 19, "barrel"),
+                new OutdoorProp(3, 19, "laundry"),
+                new OutdoorProp(8, 9, "lanterns"),
+                new OutdoorProp(14, 5, "lanterns"),
+                new OutdoorProp(5, 9, "lanterns"),
+                new OutdoorProp(16, 9, "forgeglow"),
+                new OutdoorProp(11, 17, "pennants")
+            };
         }
 
         private void FillFirstPersonCellPlace(PlayerState player, FirstPersonCell cell, int x, int y, Direction facing, Direction left, Direction right)
@@ -216,6 +275,50 @@ namespace Game.Core
             cell.LeftBuilding = NeighborBuildingId(map, x, y, left);
             cell.RightBuilding = NeighborBuildingId(map, x, y, right);
             cell.BackBuilding = NeighborBuildingId(map, x, y, Directions.Opposite(facing));
+            FindFacade(map, x, y, left, out var leftFacade, out var leftSteps);
+            FindFacade(map, x, y, right, out var rightFacade, out var rightSteps);
+            FindFacade(map, x, y, facing, out var frontFacade, out var frontSteps);
+            cell.LeftFacade = leftFacade;
+            cell.RightFacade = rightFacade;
+            cell.FrontFacade = frontFacade;
+            cell.LeftFacadeSteps = leftSteps;
+            cell.RightFacadeSteps = rightSteps;
+            cell.FrontFacadeSteps = frontSteps;
+        }
+
+        private static void FindFacade(AreaMap map, int x, int y, Direction dir, out string facade, out int steps)
+        {
+            facade = "";
+            steps = 0;
+            Directions.Offset(dir, out var dx, out var dy);
+            var limit = Math.Max(map.Width, map.Height);
+            for (var i = 1; i <= limit; i++)
+            {
+                var nx = x + dx * i;
+                var ny = y + dy * i;
+                if (!map.InBounds(nx, ny))
+                {
+                    facade = "citywall";
+                    steps = i;
+                    return;
+                }
+                var tile = map[nx, ny];
+                if (tile.Kind == AreaTileKind.Building && !string.IsNullOrWhiteSpace(tile.BuildingId))
+                {
+                    facade = tile.BuildingId;
+                    steps = i;
+                    return;
+                }
+                if (!tile.Walkable)
+                {
+                    facade = "citywall";
+                    steps = i;
+                    return;
+                }
+            }
+
+            facade = "citywall";
+            steps = limit;
         }
 
         private static string NeighborBuildingId(AreaMap map, int x, int y, Direction dir)

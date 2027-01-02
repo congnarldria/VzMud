@@ -120,6 +120,7 @@ namespace Game.Core
                     view.SceneSeed = StableSeed(view.SceneKey);
                     view.SceneStyle = string.IsNullOrWhiteSpace(interior.SceneStyle) ? "interior" : interior.SceneStyle.Trim().ToLowerInvariant();
                     var props = NormalizeSceneProps(room?.Scene);
+                    OrientInteriorSceneProps(player, props);
                     AddFacingRelativeInteriorProps(player, map, props);
                     if (tile != null && !string.IsNullOrWhiteSpace(tile.ObjectPropType) &&
                         KnownSceneProps.Contains(tile.ObjectPropType) &&
@@ -202,6 +203,59 @@ namespace Game.Core
             }
             if (exits.Contains("u")) view.RelativeExits["up"] = "u";
             if (exits.Contains("d")) view.RelativeExits["down"] = "d";
+        }
+
+        /// <summary>
+        /// Authored interior props assume the visitor faces north. Rotate those positions
+        /// so the hearth, counter, and door stay on the correct wall after turning.
+        /// </summary>
+        private static void OrientInteriorSceneProps(PlayerState player, List<ScenePropView> props)
+        {
+            var facing = player.Character.Facing;
+            if (facing == Direction.North) return;
+
+            foreach (var prop in props)
+            {
+                var pos = (prop.Pos ?? "ahead").ToLowerInvariant();
+                var (lateral, depth) = pos switch
+                {
+                    "left" or "near-left" or "far-left" => (-1, pos.StartsWith("far", StringComparison.Ordinal) ? 2 : pos.StartsWith("near", StringComparison.Ordinal) ? 0 : 1),
+                    "right" or "near-right" or "far-right" => (1, pos.StartsWith("far", StringComparison.Ordinal) ? 2 : pos.StartsWith("near", StringComparison.Ordinal) ? 0 : 1),
+                    "near" => (0, 0),
+                    "far" => (0, 2),
+                    "center" => (0, 1),
+                    _ => (0, 1)
+                };
+
+                // Canonical view faces north: ahead is -Y, right is +X.
+                var dx = lateral;
+                var dy = -depth;
+                int rdx, rdy;
+                switch (facing)
+                {
+                    case Direction.East:
+                        rdx = -dy; rdy = dx; break;
+                    case Direction.South:
+                        rdx = -dx; rdy = -dy; break;
+                    case Direction.West:
+                        rdx = dy; rdy = -dx; break;
+                    default:
+                        rdx = dx; rdy = dy; break;
+                }
+
+                if (rdy > 0 && Math.Abs(rdy) >= Math.Abs(rdx))
+                    prop.Pos = "behind";
+                else if (rdy < 0 && Math.Abs(rdy) >= Math.Abs(rdx))
+                    prop.Pos = rdx < 0 ? "far-left" : rdx > 0 ? "far-right" : "far";
+                else if (rdx < 0)
+                    prop.Pos = "left";
+                else if (rdx > 0)
+                    prop.Pos = "right";
+                else
+                    prop.Pos = "ahead";
+            }
+
+            props.RemoveAll(p => string.Equals(p.Pos, "behind", StringComparison.OrdinalIgnoreCase));
         }
 
         private void AddFacingRelativeInteriorProps(PlayerState player, AreaMap map, List<ScenePropView> props)

@@ -129,6 +129,25 @@ public sealed class TownLayoutReasonablenessTests
         Assert.NotEqual(north.Facing, east.Facing);
         Assert.Contains(east.Landmarks, l => l.Id == "square" || l.Id == "gate" || l.Id == "tower");
 
+        ch.X = 10;
+        ch.Y = 11;
+        ch.Facing = Direction.North;
+        ch.TownMapId = MapIds.Town;
+        world.ExecuteText("Looker", "look");
+        var square = world.BuildFirstPersonView("Looker");
+        Assert.Contains(square.Props, p => p.Type == "fountain" && p.Dx == 0 && p.Dy == 0);
+        Assert.Contains(square.Props, p => p.Type == "stall" && p.Dx == -1);
+        Assert.Contains(square.Props, p => p.Type == "noticeboard" && p.Dx == 1);
+        Assert.Contains(square.Props, p => p.Type == "pigeons");
+        var squareCell = square.Cells.Single(c => c.Depth == 0 && c.Lateral == 0);
+        Assert.False(string.IsNullOrEmpty(squareCell.LeftFacade));
+        Assert.False(string.IsNullOrEmpty(squareCell.RightFacade));
+        Assert.True(squareCell.LeftFacadeSteps >= 1);
+        Assert.True(squareCell.RightFacadeSteps >= 1);
+        Assert.Contains(square.Cells.Single(c => c.Depth == 0 && c.Lateral == 0).Markers, m => m.Label.Contains("merchant"));
+        Assert.Contains(square.Cells.Single(c => c.Depth == 0 && c.Lateral == 0).Markers, m => m.Label.Contains("pigeons"));
+        Assert.Contains(square.Cells.Single(c => c.Depth == 0 && c.Lateral == 0).Markers, m => m.Label.Contains("adventurer"));
+
         ch.Area = AreaKind.Town;
         ch.TownRoom = TownRoom.DungeonGate;
         ch.TownMapId = MapIds.Town;
