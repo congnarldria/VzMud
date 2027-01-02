@@ -60,6 +60,11 @@ namespace Game.Core
             return s;
         }
 
+        internal static IEnumerable<Mention> WebNpcMentions()
+        {
+            return Mentions.Where(m => m.Entities.Length > 0);
+        }
+
         internal static IEnumerable<Mention> Find(string? text)
         {
             if (string.IsNullOrWhiteSpace(text)) yield break;

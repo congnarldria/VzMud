@@ -1,10 +1,64 @@
 {
-  "maxCreature": 3,
-  "maxItem": 3,
-  "maxChest": 3,
-  "creatureNoneChance": 0.2,
-  "itemNoneChance": 0.3,
-  "chestNoneChance": 0.15,
+  "generatedItemNameChance": 0.05,
+  "excludedAtSpawn": [
+    "starving",
+    "enraged",
+    "wounded",
+    "weakened",
+    "diseased",
+    "poisoned",
+    "cursed",
+    "blessed",
+    "item-cursed",
+    "item-blessed",
+    "chest-cursed",
+    "chest-blessed"
+  ],
+  "innateRules": [
+    {
+      "statusId": "berserk",
+      "chance": 0.03,
+      "eliteChance": 0.1,
+      "elites": true,
+      "templates": [
+        "orc",
+        "berserker",
+        "ogre",
+        "troll",
+        "minotaur",
+        "patrol-enforcer"
+      ],
+      "excludedTemplates": [
+        "skeleton",
+        "slime"
+      ]
+    },
+    {
+      "statusId": "holy-light",
+      "chance": 0.03,
+      "eliteChance": 0.1,
+      "elites": true,
+      "templates": [
+        "angel",
+        "paladin",
+        "holy-guard",
+        "celestial"
+      ],
+      "excludedTemplates": [
+        "skeleton",
+        "slime",
+        "goblin",
+        "orc",
+        "berserker"
+      ]
+    }
+  ],
+  "maxCreature": 1,
+  "maxItem": 1,
+  "maxChest": 1,
+  "creatureNoneChance": 0.90,
+  "itemNoneChance": 0.90,
+  "chestNoneChance": 0.90,
   "modifiers": [
     {
       "id": "starving",

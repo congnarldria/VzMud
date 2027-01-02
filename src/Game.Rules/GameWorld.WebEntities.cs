@@ -114,6 +114,8 @@ namespace Game.Core
                 foreach (var ent in play.Entities)
                 {
                     var match = nodes.FirstOrDefault(n => !used.Contains(n.View.Ref) &&
+                        !string.IsNullOrEmpty(ent.Ref) && n.View.Ref == ent.Ref);
+                    if (match == null) match = nodes.FirstOrDefault(n => !used.Contains(n.View.Ref) &&
                         n.View.Type == ent.Kind &&
                         string.Equals(n.Id, ent.Id, StringComparison.OrdinalIgnoreCase) &&
                         n.Where == "room");
@@ -289,7 +291,7 @@ namespace Game.Core
                 var state = kind == "npc" ? L("NPC", "NPC") : L("Creature", "生物");
                 if (!concealed) state += " · HP " + hp + "/" + maxHp;
                 if (unit != null) state += L(" · in combat", "・戰鬥中");
-                var statuses = CleanWeb(EffectText.TagsForStatuses(m.Statuses, lang));
+                var statuses = CleanWeb(EffectText.TagsForCreatureStatuses(m.Statuses, lang));
                 if (statuses.Length > 0) state += " · " + statuses;
                 var n = NewWebNode(m, kind, id, display, state, "room");
                 n.Unit = unit;
@@ -318,6 +320,10 @@ namespace Game.Core
                                     : !string.IsNullOrWhiteSpace(xt.ClassId));
                             }).ToList();
                             AddWA(n, "talk", "Talk", "交談", "talk", WebTarget(talkList, m, id, TargetResolver.MonsterIds));
+                        }
+                        else if (NpcsHere(p).Contains(m))
+                        {
+                            AddWA(n, "talk", "Talk", "交談", "talk", WebTarget(NpcsHere(p), m, id, TargetResolver.MonsterIds));
                         }
                         if (tavern && shopNpc.Contains(m))
                         {

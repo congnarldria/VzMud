@@ -20,8 +20,9 @@ namespace Game.Core
     /// <summary>Catalog of fruits and vegetables loaded from content/foods.json.</summary>
     public sealed class FoodCatalog
     {
-        public double MonsterFoodChance { get; set; } = 0.25;
-        public int MonsterMaxFoods { get; set; } = 2;
+        // Legacy settings retained for content compatibility. Food buffs only come from players eating.
+        public double MonsterFoodChance { get; set; } = 0;
+        public int MonsterMaxFoods { get; set; } = 0;
         public List<FoodDef> Foods { get; set; } = new List<FoodDef>();
 
         public FoodDef? Find(string id)

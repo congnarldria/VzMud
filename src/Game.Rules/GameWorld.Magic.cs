@@ -13,16 +13,17 @@ namespace Game.Core
                 return;
             }
 
-            if (string.Equals(spawn.Kind, "npc", StringComparison.OrdinalIgnoreCase))
+            var template = Content.FindTemplate(spawn.TemplateId);
+            if (string.Equals(spawn.Kind, "npc", StringComparison.OrdinalIgnoreCase) ||
+                (template != null && !template.IsMonster))
             {
-                if (!IsProvokableNpc(spawn))
-                {
-                    return;
-                }
-
+                spawn.Kind = "npc";
                 EffectRuntime.RollCreature(_state.Rng, spawn);
-                // Keep the concealed strength of town NPCs even with unfavorable random modifiers.
-                spawn.Atk = Math.Max(spawn.Atk, 1100);
+                if (IsProvokableNpc(spawn))
+                {
+                    // Keep the concealed strength of town NPCs.
+                    spawn.Atk = Math.Max(spawn.Atk, 1100);
+                }
                 return;
             }
 

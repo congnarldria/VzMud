@@ -14,10 +14,24 @@ namespace Game.Core
                 return;
             }
 
+            spawn.SpawnRollVersion = CurrentSpawnVersion;
+            if (string.Equals(spawn.Kind, "npc", StringComparison.OrdinalIgnoreCase))
+            {
+                spawn.Modifiers = new List<AppliedModifier>();
+                spawn.Statuses = new List<ActiveStatus>();
+                return;
+            }
+
             spawn.Modifiers = RollModifiers(rng, "creature", EffectCatalog.Modifiers.MaxCreature, EffectCatalog.Modifiers.CreatureNoneChance);
             ApplyCreatureStats(spawn);
-            spawn.Statuses = RollInnateStatuses(rng);
-            RollCreatureFoods(rng, spawn.Statuses);
+            spawn.Statuses = RollInnateStatuses(rng, spawn);
+        }
+
+        public const int CurrentSpawnVersion = 1;
+
+        public static bool IsFoodStatus(ActiveStatus? status)
+        {
+            return status != null && status.Id != null && status.Id.StartsWith("food:", StringComparison.OrdinalIgnoreCase);
         }
 
         public static void RollChest(Random rng, Chest chest)
@@ -27,6 +41,7 @@ namespace Game.Core
                 return;
             }
 
+            chest.SpawnRollVersion = CurrentSpawnVersion;
             chest.Modifiers = RollModifiers(rng, "chest", EffectCatalog.Modifiers.MaxChest, EffectCatalog.Modifiers.ChestNoneChance);
             chest.ModifiersRolled = true;
             chest.Unlocked = !IsLocked(chest);
@@ -43,11 +58,12 @@ namespace Game.Core
             StoreBases(item);
             if (rng != null && !item.EffectsRolled)
             {
+                item.SpawnRollVersion = CurrentSpawnVersion;
                 if (!string.IsNullOrWhiteSpace(item.ScrollKind))
                 {
                     if (string.IsNullOrWhiteSpace(item.QualityId))
                     {
-                        item.QualityId = RollQuality(rng, false);
+                        item.QualityId = RollQuality(rng, true);
                     }
 
                     item.EffectsRolled = true;
@@ -655,6 +671,12 @@ namespace Game.Core
                     continue;
                 }
 
+                var excluded = EffectCatalog.Modifiers.ExcludedAtSpawn;
+                if (excluded != null && excluded.Exists(x => string.Equals(x, mod.Id, StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
                 if (!string.IsNullOrWhiteSpace(mod.Group) && usedGroups.Contains(mod.Group))
                 {
                     continue;
@@ -732,6 +754,11 @@ namespace Game.Core
         private static void RollSockets(Random rng, Item item)
         {
             var gems = EffectCatalog.Gems;
+            if (gems.SocketChance <= 0 || (gems.SocketChance < 1 && rng.NextDouble() >= gems.SocketChance))
+            {
+                item.SocketCount = 0;
+                return;
+            }
             var min = item.Kind == ItemKind.Weapon ? gems.WeaponSocketMin : gems.ArmorSocketMin;
             var max = item.Kind == ItemKind.Weapon ? gems.WeaponSocketMax : gems.ArmorSocketMax;
             if (max < min)
@@ -910,38 +937,37 @@ namespace Game.Core
         }
 
         
-        private static void RollCreatureFoods(Random rng, List<ActiveStatus> statuses)
-        {
-            var catalog = EffectCatalog.Foods;
-            if (catalog == null || catalog.Foods == null || catalog.Foods.Count == 0 || catalog.MonsterFoodChance <= 0)
-            {
-                return;
-            }
-
-            var max = Math.Max(0, catalog.MonsterMaxFoods);
-            for (var i = 0; i < max; i++)
-            {
-                if (rng.NextDouble() >= catalog.MonsterFoodChance) continue;
-                var pick = catalog.Foods[rng.Next(catalog.Foods.Count)];
-                var id = "food:" + pick.Id;
-                if (statuses.Exists(s => string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase))) continue;
-                statuses.Add(new ActiveStatus { Id = id, Stacks = 1, ExpiresAtMs = 0 });
-            }
-        }
-
-        private static List<ActiveStatus> RollInnateStatuses(Random rng)
+        private static List<ActiveStatus> RollInnateStatuses(Random rng, MonsterSpawn spawn)
         {
             var list = new List<ActiveStatus>();
-            foreach (var status in EffectCatalog.Enchantments.Statuses)
+            var rules = EffectCatalog.Modifiers.InnateRules;
+            if (rules == null || EffectCatalog.Enchantments.Statuses == null)
             {
-                if (!status.Innate || status.Weight <= 0)
-                {
-                    continue;
-                }
+                return list;
+            }
 
-                if (rng.Next(100) < Math.Min(40, status.Weight))
+            bool Contains(List<string>? values, string value) =>
+                values != null && values.Exists(x => string.Equals(x, value, StringComparison.OrdinalIgnoreCase));
+
+            foreach (var rule in rules)
+            {
+                if (rule == null || Contains(rule.ExcludedTemplates, spawn.TemplateId)) continue;
+                var status = EffectCatalog.Enchantments.FindStatus(rule.StatusId);
+                if (status == null || !status.Innate || status.Weight <= 0) continue;
+                if (status.Id.StartsWith("food:", StringComparison.OrdinalIgnoreCase)) continue;
+
+                var specific = Contains(rule.Templates, spawn.TemplateId);
+                double chance;
+                if (spawn.Elite && (rule.Elites || specific)) chance = rule.EliteChance;
+                else if (specific) chance = rule.Chance;
+                else continue;
+
+                if (chance > 0 && rng.NextDouble() < chance &&
+                    !list.Exists(x => string.Equals(x.Id, status.Id, StringComparison.OrdinalIgnoreCase)))
                 {
                     list.Add(new ActiveStatus { Id = status.Id, Stacks = 1, ExpiresAtMs = 0 });
+                    // At most one innate status per creature.
+                    break;
                 }
             }
 

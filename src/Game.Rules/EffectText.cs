@@ -180,6 +180,12 @@ namespace Game.Core
             return EnchantmentTags(item.Enchantments, lang);
         }
 
+        public static string TagsForCreatureStatuses(List<ActiveStatus>? statuses, string lang)
+        {
+            if (statuses == null || statuses.Count == 0) return "";
+            return TagsForStatuses(statuses.Where(s => s != null && !EffectRuntime.IsFoodStatus(s)).ToList(), lang);
+        }
+
         public static string TagsForStatuses(List<ActiveStatus>? statuses, string lang)
         {
             if (statuses == null || statuses.Count == 0)

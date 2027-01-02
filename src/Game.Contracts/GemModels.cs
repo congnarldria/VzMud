@@ -33,6 +33,8 @@ namespace Game.Core
         public int WeaponSocketMax { get; set; } = 3;
         public int ArmorSocketMin { get; set; }
         public int ArmorSocketMax { get; set; } = 2;
+        /// <summary>Chance that newly generated equipment receives sockets.</summary>
+        public double SocketChance { get; set; } = 0.10;
         public List<GemDef> Gems { get; set; } = new List<GemDef>();
         public List<GemTierDef> Tiers { get; set; } = new List<GemTierDef>();
 
@@ -75,6 +77,8 @@ namespace Game.Core
 
         public string? Validate()
         {
+            if (!(SocketChance >= 0 && SocketChance <= 1))
+                return "socketChance must be between 0 and 1.";
             if (WeaponSocketMin < 0 || WeaponSocketMax < WeaponSocketMin || ArmorSocketMin < 0 || ArmorSocketMax < ArmorSocketMin)
             {
                 return "Socket ranges are invalid.";

@@ -170,7 +170,11 @@ public sealed class RiftAccountingTests : IDisposable
             {
                 var damage = int.Parse(match.Groups[1].Value);
                 Assert.InRange(damage, 30, 45);
-                Assert.Equal(damage, Assert.Single(added).Damage);
+                // Critical hits record the base hit and the critical bonus separately.
+                Assert.InRange(added.Count, 1, 2);
+                Assert.Equal(damage, added.Sum(c => c.Damage));
+                if (added.Count == 2)
+                    Assert.Contains(Loc.T("en", "battle.crit"), ColorMarkup.Strip(Text(result)));
                 history.Add((_clock.NowMs, damage));
             }
             else

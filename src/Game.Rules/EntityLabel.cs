@@ -76,7 +76,7 @@ namespace Game.Core
                 ? EffectText.ChineseCreatureName(spawn) + " (" + english + ")"
                 : english;
             var kind = string.Equals(spawn.Kind, "npc", StringComparison.OrdinalIgnoreCase) ? "npc" : "monster";
-            return ColorMarkup.Wrap(kind, Format(display, CreatureId(spawn), index, sameCount) + EffectText.TagsForStatuses(spawn.Statuses, lang));
+            return ColorMarkup.Wrap(kind, Format(display, CreatureId(spawn), index, sameCount) + EffectText.TagsForCreatureStatuses(spawn.Statuses, lang));
         }
 
         public static string Player(string name)

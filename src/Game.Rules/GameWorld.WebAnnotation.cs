@@ -187,6 +187,30 @@ namespace Game.Core
             }
         }
 
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<DescriptionValidator.Mention, Regex> WebNpcMentionRegex =
+            new System.Collections.Concurrent.ConcurrentDictionary<DescriptionValidator.Mention, Regex>();
+
+        private static IEnumerable<Tuple<int, int, WebNode>> MentionsForShadow(string s, List<WebNode> npcs)
+        {
+            var shadow = npcs.FirstOrDefault(n => n.Source is MonsterSpawn m && m.TemplateId == "shadow-figure");
+            if (shadow == null) yield break;
+            foreach (Match m in Regex.Matches(s, @"(?<![A-Za-z])(?:quiet alley figure|shadowy figure|alley figure)(?![A-Za-z])|暗巷中的身影|身影", RegexOptions.IgnoreCase))
+                yield return Tuple.Create(m.Index, m.Index + m.Length, shadow);
+        }
+
+        private static bool IsPlaceNameMention(string s, int start, int end)
+        {
+            foreach (Match place in Regex.Matches(s,
+                @"Warriors' Hall|Mage Tower|Ranger Lodge|Narrow Rogue Crawlspace|Bard Stage|Minstrels' Stage|Hunters' Lodge|旅人酒館|吟遊詩人舞台|戰士訓練場|戰士大廳",
+                RegexOptions.IgnoreCase))
+            {
+                if (start < place.Index + place.Length && end > place.Index) return true;
+            }
+            var trimmed = s.Trim();
+            return (trimmed.StartsWith("[") && trimmed.EndsWith("]")) ||
+                   (trimmed.StartsWith("【") && trimmed.EndsWith("】"));
+        }
+
         private List<WebSpan> FindWebSpans(PlayerState p, string s, List<WebNode> nodes, string section, string[] roles)
         {
             var spans = new List<WebSpan>();
@@ -667,6 +691,127 @@ namespace Game.Core
                     bareCount[nm] = count + 1;
                     addNode(found, end, selected);
                     at = end;
+                }
+            }
+
+            // Descriptions often name present NPCs by role, alias or plural form.
+            if (!exitLine)
+            {
+                var npcs = entities.Where(n => !n.Historical && n.View.Type == "npc" && n.Where == "room").ToList();
+                if (npcs.Count > 0)
+                {
+                    var mentions = new List<Tuple<int, int, WebNode>>();
+                    NpcTemplate? TemplateOf(WebNode n)
+                    {
+                        var id = n.Source is MonsterSpawn m ? m.TemplateId :
+                                 n.Unit != null ? n.Unit.TemplateId : n.Id;
+                        return Content.FindTemplate(id);
+                    }
+
+                    foreach (var mention in DescriptionValidator.WebNpcMentions())
+                    {
+                        var eligible = npcs.Where(n =>
+                        {
+                            var t = TemplateOf(n);
+                            return t != null && DescriptionValidator.Matches(mention, new[] { t });
+                        }).ToList();
+                        if (eligible.Count == 0) continue;
+
+                        var preferred = eligible.FirstOrDefault(n =>
+                        {
+                            var t = TemplateOf(n);
+                            return t != null && mention.Entities.Any(e => string.Equals(e, t.Id, StringComparison.OrdinalIgnoreCase));
+                        }) ?? eligible[0];
+
+                        if (!WebNpcMentionRegex.TryGetValue(mention, out var regex))
+                        {
+                            var pattern = @"(?<![A-Za-z0-9_-])(?:" + mention.En + @")(?![A-Za-z0-9_-])";
+                            if (mention.Zh.Length > 0) pattern += "|" + string.Join("|", mention.Zh);
+                            regex = new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled);
+                            WebNpcMentionRegex[mention] = regex;
+                        }
+                        foreach (Match m in regex.Matches(s))
+                        {
+                            if (m.Length == 0) continue;
+                            var start = m.Index;
+                            var end = m.Index + m.Length;
+                            var chosen = preferred;
+
+                            // Combine a profession with the following word "trainer" and choose that trainer.
+                            if (m.Value.StartsWith("trainer", StringComparison.OrdinalIgnoreCase))
+                            {
+                                var prefix = Regex.Match(s.Substring(0, start),
+                                    @"(?<![A-Za-z])(warrior|mage|rogue|cleric|priest|ranger|bard)\s+$", RegexOptions.IgnoreCase);
+                                if (prefix.Success)
+                                {
+                                    var profession = prefix.Groups[1].Value.ToLowerInvariant();
+                                    if (profession == "priest") profession = "cleric";
+                                    var specific = eligible.FirstOrDefault(n =>
+                                        string.Equals(TemplateOf(n)?.ClassId, profession, StringComparison.OrdinalIgnoreCase));
+                                    if (specific != null)
+                                    {
+                                        chosen = specific;
+                                        start = prefix.Index;
+                                    }
+                                }
+                            }
+                            else if (m.Value == "導師")
+                            {
+                                var professions = new Dictionary<string, string>
+                                {
+                                    { "戰士", "warrior" }, { "法師", "mage" }, { "盜賊", "rogue" },
+                                    { "牧師", "cleric" }, { "遊俠", "ranger" }, { "吟遊詩人", "bard" }
+                                };
+                                foreach (var profession in professions)
+                                {
+                                    if (start >= profession.Key.Length &&
+                                        string.CompareOrdinal(s, start - profession.Key.Length, profession.Key, 0, profession.Key.Length) == 0)
+                                    {
+                                        var specific = eligible.FirstOrDefault(n =>
+                                            string.Equals(TemplateOf(n)?.ClassId, profession.Value, StringComparison.OrdinalIgnoreCase));
+                                        if (specific != null)
+                                        {
+                                            chosen = specific;
+                                            start -= profession.Key.Length;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            mentions.Add(Tuple.Create(start, end, chosen));
+                        }
+                    }
+
+                    foreach (var match in MentionsForShadow(s, npcs)) mentions.Add(match);
+
+                    foreach (var m in mentions.OrderByDescending(x => x.Item2 - x.Item1).ThenBy(x => x.Item1))
+                    {
+                        var start = m.Item1;
+                        var end = m.Item2;
+                        if (!WebFree(used, start, end)) continue;
+                        var role = roles[start];
+                        if (role.Length > 0 && role != "npc") continue;
+
+                        // Place names are not creatures.
+                        if (IsPlaceNameMention(s, start, end)) continue;
+
+                        // Do not reinterpret a parenthesized id or status tag.
+                        var open = Math.Max(s.LastIndexOf('(', start), s.LastIndexOf('（', start));
+                        var close = Math.Max(s.LastIndexOf(')', start), s.LastIndexOf('）', start));
+                        if (open > close) continue;
+
+                        // A name immediately followed by another entity's id belongs to that label.
+                        var after = end;
+                        while (after < s.Length && s[after] == ' ') after++;
+                        if (after < s.Length && s[after] == '(')
+                        {
+                            var endParen = s.IndexOf(')', after + 1);
+                            if (endParen > after &&
+                                Regex.IsMatch(s.Substring(after + 1, endParen - after - 1), @"^[a-z][a-z0-9_-]*(?: [0-9]+)?$"))
+                                continue;
+                        }
+                        addNode(start, end, m.Item3);
+                    }
                 }
             }
 

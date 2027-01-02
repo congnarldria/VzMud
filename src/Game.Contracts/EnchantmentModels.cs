@@ -91,7 +91,7 @@ namespace Game.Core
     public sealed class EnchantmentCatalog
     {
         public int MaxEnchantments { get; set; } = 2;
-        public double NoneChance { get; set; } = 0.5;
+        public double NoneChance { get; set; } = 0.96;
         public int StartingMana { get; set; } = 20;
         public List<EnchantmentDef> Enchantments { get; set; } = new List<EnchantmentDef>();
         public List<StatusDef> Statuses { get; set; } = new List<StatusDef>();

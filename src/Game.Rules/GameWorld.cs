@@ -34,6 +34,7 @@ namespace Game.Core
                 Loc.SetOverrides(_state.Content.Help);
                 ColorMarkup.SetScheme(_state.Content.Colors);
                 EnsureChestsUnlocked();
+                MigrateLegacySpawnEffectsUnlocked();
             }
         }
 

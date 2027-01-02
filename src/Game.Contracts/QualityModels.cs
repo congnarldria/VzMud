@@ -20,7 +20,7 @@ namespace Game.Core
     /// <summary>Ten quality grades rolled when equipment is created. Upgrade scrolls never change this.</summary>
     public sealed class QualityCatalog
     {
-        public double NoneChance { get; set; } = 0.35;
+        public double NoneChance { get; set; } = 0.95;
         public List<QualityGradeDef> Grades { get; set; } = new List<QualityGradeDef>();
 
         public QualityGradeDef? Find(string id)

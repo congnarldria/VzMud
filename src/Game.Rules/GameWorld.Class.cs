@@ -14,6 +14,21 @@ namespace Game.Core
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(argument) && FindTrainer(player, argument) == null)
+            {
+                var npc = TargetResolver.Resolve(NpcsHere(player), TargetResolver.MonsterIds, argument, Lang(player));
+                if (npc.Success && npc.Value != null)
+                {
+                    var lang = Lang(player);
+                    var template = Content.FindTemplate(npc.Value.TemplateId);
+                    var description = template == null ? "" : (Loc.IsChinese(lang) ? template.ZhDescription : template.Description);
+                    if (!string.IsNullOrWhiteSpace(description))
+                        result.Add(player.Name, ColorMarkup.Wrap("npc", description));
+                    result.Add(player.Name, ColorMarkup.Wrap("npc", Loc.T(lang, "npc.trainer.nod")));
+                    return;
+                }
+            }
+
             ShowTrainer(result, player, argument, false);
         }
 

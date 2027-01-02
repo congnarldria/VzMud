@@ -429,7 +429,8 @@ namespace Game.Core
                     Level = m.Level > 0 ? m.Level : m.Depth,
                     Power = m.Level > 0 ? m.Level : m.Depth,
                     Modifiers = m.Modifiers ?? new List<AppliedModifier>(),
-                    Statuses = m.Statuses ?? new List<ActiveStatus>()
+                    Statuses = m.Statuses ?? new List<ActiveStatus>(),
+                    SpawnRollVersion = m.SpawnRollVersion
                 };
                 unit.Atk = EffectRuntime.EffectiveAtk(unit, null);
                 unit.Def = EffectRuntime.EffectiveDef(unit, null);

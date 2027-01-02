@@ -56,14 +56,51 @@ namespace Game.Core
         }
     }
 
+    /// <summary>Which creatures may start with a permanent status.</summary>
+    public sealed class InnateSpawnRule
+    {
+        public string StatusId { get; set; } = "";
+        public double Chance { get; set; } = 0.03;
+        public double EliteChance { get; set; } = 0.10;
+        public bool Elites { get; set; }
+        public List<string> Templates { get; set; } = new List<string>();
+        public List<string> ExcludedTemplates { get; set; } = new List<string>();
+    }
+
     public sealed class ModifierCatalog
     {
-        public int MaxCreature { get; set; } = 3;
-        public int MaxItem { get; set; } = 3;
-        public int MaxChest { get; set; } = 3;
-        public double CreatureNoneChance { get; set; } = 0.2;
-        public double ItemNoneChance { get; set; } = 0.3;
-        public double ChestNoneChance { get; set; } = 0.15;
+        public int MaxCreature { get; set; } = 1;
+        public int MaxItem { get; set; } = 1;
+        public int MaxChest { get; set; } = 1;
+        public double CreatureNoneChance { get; set; } = 0.90;
+        public double ItemNoneChance { get; set; } = 0.90;
+        public double ChestNoneChance { get; set; } = 0.90;
+        public double GeneratedItemNameChance { get; set; } = 0.05;
+        /// <summary>Modifiers that represent conditions and should not be assigned randomly at spawn.</summary>
+        public List<string> ExcludedAtSpawn { get; set; } = DefaultExcluded();
+        public List<InnateSpawnRule> InnateRules { get; set; } = DefaultInnateRules();
+
+        public static List<string> DefaultExcluded() => new List<string>
+        {
+            "starving", "enraged", "wounded", "weakened", "diseased", "poisoned", "cursed", "blessed",
+            "item-cursed", "item-blessed", "chest-cursed", "chest-blessed"
+        };
+
+        public static List<InnateSpawnRule> DefaultInnateRules() => new List<InnateSpawnRule>
+        {
+            new InnateSpawnRule
+            {
+                StatusId = "berserk", Chance = 0.03, EliteChance = 0.10, Elites = true,
+                Templates = new List<string> { "orc", "berserker", "ogre", "troll", "minotaur", "patrol-enforcer" },
+                ExcludedTemplates = new List<string> { "skeleton", "slime" }
+            },
+            new InnateSpawnRule
+            {
+                StatusId = "holy-light", Chance = 0.03, EliteChance = 0.10, Elites = true,
+                Templates = new List<string> { "angel", "paladin", "holy-guard", "celestial" },
+                ExcludedTemplates = new List<string> { "skeleton", "slime", "goblin", "orc", "berserker" }
+            }
+        };
         public List<ModifierDef> Modifiers { get; set; } = new List<ModifierDef>();
 
         public ModifierDef? Find(string id)
@@ -94,6 +131,21 @@ namespace Game.Core
             if (!ChanceOk(CreatureNoneChance) || !ChanceOk(ItemNoneChance) || !ChanceOk(ChestNoneChance))
             {
                 return "Modifier none chances must be between 0 and 1.";
+            }
+
+            if (!ChanceOk(GeneratedItemNameChance))
+                return "generatedItemNameChance must be between 0 and 1.";
+            if (ExcludedAtSpawn == null) ExcludedAtSpawn = new List<string>();
+            if (InnateRules == null) InnateRules = new List<InnateSpawnRule>();
+            foreach (var rule in InnateRules)
+            {
+                if (rule == null || string.IsNullOrWhiteSpace(rule.StatusId) ||
+                    !ChanceOk(rule.Chance) || !ChanceOk(rule.EliteChance))
+                    return "Each innate rule needs a status id and chances between 0 and 1.";
+                if (rule.StatusId.StartsWith("food:", StringComparison.OrdinalIgnoreCase))
+                    return "Food statuses cannot be innate.";
+                if (rule.Templates == null) rule.Templates = new List<string>();
+                if (rule.ExcludedTemplates == null) rule.ExcludedTemplates = new List<string>();
             }
 
             if (Modifiers == null)

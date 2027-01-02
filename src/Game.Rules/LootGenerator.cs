@@ -44,6 +44,16 @@ namespace Game.Core
             "of the Goblin", "Fang", "Whisper", "Guardian", "Traveler", "Dungeon", "Ruin", "Novice"
         };
 
+        private static readonly string[] WeaponZh =
+        {
+            "短劍", "長劍", "斧頭", "法杖", "弓", "匕首", "長矛", "戰錘"
+        };
+
+        private static readonly string[] ArmorZh =
+        {
+            "皮甲", "鎖甲", "法袍", "盾牌", "斗篷"
+        };
+
         public static int AttackCap(int depth)
         {
             return 2 + Math.Max(1, depth) * 2;
@@ -85,6 +95,8 @@ namespace Game.Core
             var prefix = Prefixes[rng.Next(Prefixes.Length)];
             var attr = Attributes[rng.Next(Attributes.Length)];
             var suffix = Suffixes[rng.Next(Suffixes.Length)];
+            var fancyChance = EffectCatalog.Modifiers.GeneratedItemNameChance;
+            var fancy = fancyChance > 0 && rng.NextDouble() < fancyChance;
             if (weapon)
             {
                 var typeIndex = rng.Next(WeaponTypes.Length);
@@ -97,7 +109,8 @@ namespace Game.Core
 
                 return new Item
                 {
-                    Name = prefix + " " + attr + " " + WeaponTypes[typeIndex] + " " + suffix,
+                    Name = fancy ? prefix + " " + attr + " " + WeaponTypes[typeIndex] + " " + suffix : WeaponTypes[typeIndex],
+                    ZhName = fancy ? "" : WeaponZh[typeIndex],
                     ShortId = WeaponIds[typeIndex],
                     Kind = ItemKind.Weapon,
                     AtkBonus = bonus,
@@ -117,7 +130,8 @@ namespace Game.Core
 
                 return new Item
                 {
-                    Name = prefix + " " + attr + " " + ArmorTypes[typeIndex] + " " + suffix,
+                    Name = fancy ? prefix + " " + attr + " " + ArmorTypes[typeIndex] + " " + suffix : ArmorTypes[typeIndex],
+                    ZhName = fancy ? "" : ArmorZh[typeIndex],
                     ShortId = ArmorIds[typeIndex],
                     Kind = ItemKind.Armor,
                     DefBonus = bonus,

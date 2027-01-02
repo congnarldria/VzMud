@@ -1,6 +1,6 @@
 {
-  "monsterFoodChance": 0.25,
-  "monsterMaxFoods": 2,
+  "monsterFoodChance": 0,
+  "monsterMaxFoods": 0,
   "foods": [
     {
       "id": "pineapple",

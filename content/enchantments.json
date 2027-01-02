@@ -1,6 +1,6 @@
 {
   "maxEnchantments": 2,
-  "noneChance": 0.5,
+  "noneChance": 0.96,
   "startingMana": 20,
   "enchantments": [
     {

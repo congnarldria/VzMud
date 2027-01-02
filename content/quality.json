@@ -1,5 +1,5 @@
 {
-  "noneChance": 0.35,
+  "noneChance": 0.95,
   "grades": [
     {
       "id": "fine",

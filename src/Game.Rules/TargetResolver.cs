@@ -193,6 +193,15 @@ namespace Game.Core
                 return result;
             }
 
+            var fullLabel = FindDisplayedCreature(ordered, argument);
+            if (fullLabel != null)
+            {
+                result.Value = fullLabel;
+                result.Success = true;
+                result.MatchCount = 1;
+                return result;
+            }
+
             var matches = Collect(ordered, idsOf, prefix);
             result.MatchCount = matches.Count;
             if (matches.Count == 0)
@@ -303,6 +312,58 @@ namespace Game.Core
                 yield return corpse.TemplateId;
                 yield return corpse.TemplateId + "-corpse";
             }
+        }
+
+        private static T? FindDisplayedCreature<T>(IList<T>? ordered, string? argument) where T : class
+        {
+            if (ordered == null || string.IsNullOrWhiteSpace(argument)) return null;
+            var text = ColorMarkup.Strip(argument!).Trim();
+            if (text.IndexOf('(') < 0 && text.IndexOf('（') < 0)
+            {
+                if (!text.Any(ch => ch > 127)) return null;
+            }
+            var count = ordered.Count;
+            for (var i = 0; i < count; i++)
+            {
+                if (!(ordered[i] is MonsterSpawn m)) continue;
+                var index = 1;
+                var same = 0;
+                var id = EntityLabel.CreatureId(m);
+                for (var j = 0; j < count; j++)
+                {
+                    if (ordered[j] is MonsterSpawn other &&
+                        string.Equals(EntityLabel.CreatureId(other), id, StringComparison.OrdinalIgnoreCase))
+                    {
+                        same++;
+                        if (j <= i) index++;
+                    }
+                }
+
+                foreach (var lang in new[] { "en", "zh-TW" })
+                {
+                    var labels = new[]
+                    {
+                        ColorMarkup.Strip(EntityLabel.Creature(m, lang, 1, 1)),
+                        ColorMarkup.Strip(EntityLabel.Creature(m, lang, index, Math.Max(2, same))),
+                        ColorMarkup.Strip(lang == "en" ? EffectText.EnglishCreatureName(m) : EffectText.ChineseCreatureName(m))
+                    };
+                    foreach (var label in labels)
+                    {
+                        if (string.Equals(text, label, StringComparison.OrdinalIgnoreCase)) return ordered[i];
+                        var token = label.IndexOf("(" + id, StringComparison.OrdinalIgnoreCase);
+                        if (token >= 0)
+                        {
+                            var close = label.IndexOf(')', token);
+                            if (close > token && string.Equals(text, label.Substring(0, close + 1), StringComparison.OrdinalIgnoreCase))
+                                return ordered[i];
+                        }
+                    }
+                    if (lang == "zh-TW" && !string.IsNullOrWhiteSpace(m.ZhName) &&
+                        string.Equals(text, m.ZhName, StringComparison.OrdinalIgnoreCase))
+                        return ordered[i];
+                }
+            }
+            return null;
         }
 
         public static IEnumerable<string> MonsterIds(MonsterSpawn monster)

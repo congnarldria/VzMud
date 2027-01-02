@@ -33,6 +33,7 @@ namespace Game.Core
         public int BaseHealAmount { get; set; }
         public bool BasesStored { get; set; }
         public bool EffectsRolled { get; set; }
+        public int SpawnRollVersion { get; set; }
         public bool Warped { get; set; }
         public bool Anomaly { get; set; }
         public ItemQuirkyProperty? QuirkyProperty { get; set; }
@@ -83,6 +84,7 @@ namespace Game.Core
                 BaseHealAmount = BaseHealAmount,
                 BasesStored = BasesStored,
                 EffectsRolled = EffectsRolled,
+                SpawnRollVersion = SpawnRollVersion,
                 Warped = Warped,
                 Anomaly = Anomaly,
                 GearType = GearType,
@@ -321,6 +323,8 @@ namespace Game.Core
         public int Level { get; set; } = 0;
         /// <summary>When the server aggro switch is on, this monster starts a fight on sight.</summary>
         public bool Aggressive { get; set; } = true;
+        public bool Elite { get; set; }
+        public int SpawnRollVersion { get; set; }
         public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
         public List<ActiveStatus> Statuses { get; set; } = new List<ActiveStatus>();
         public List<string> Aliases { get; set; } = new List<string>();
@@ -398,6 +402,7 @@ namespace Game.Core
         public bool Unlocked { get; set; }
         public bool TrapSprung { get; set; }
         public bool ModifiersRolled { get; set; }
+        public int SpawnRollVersion { get; set; }
         public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
         public List<Item> Items { get; set; } = new List<Item>();
         public int Gold { get; set; }
@@ -433,6 +438,7 @@ namespace Game.Core
 
     public sealed class BattleUnit
     {
+        public int SpawnRollVersion { get; set; }
         public string Id { get; set; } = "";
         public string DisplayName { get; set; } = "";
         public string Glyph { get; set; } = "?";

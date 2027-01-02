@@ -201,6 +201,7 @@ namespace Game.Core
         {
             var entity = new PlayEntity
             {
+                Ref = WebRef(spawn),
                 Id = EntityLabel.CreatureId(spawn),
                 Name = ColorMarkup.Strip(EntityLabel.Creature(spawn, lang, 1, 1)),
                 Kind = kind,

@@ -1,4 +1,5 @@
 {
+  "socketChance": 0.1,
   "unsocketDestroysGem": true,
   "unsocketGoldCost": 25,
   "weaponSocketMin": 0,

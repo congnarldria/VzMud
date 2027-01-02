@@ -34,6 +34,8 @@ namespace Game.Core
         public List<BilingualText> Talk { get; set; } = new List<BilingualText>();
         /// <summary>Peaceful NPC that fights back only when a player explicitly attacks it.</summary>
         public bool Provokable { get; set; }
+        /// <summary>Elite monsters may occasionally spawn with contextual innate statuses.</summary>
+        public bool Elite { get; set; }
 
         public bool IsMonster
         {
@@ -804,6 +806,7 @@ namespace Game.Core
                 Depth = level,
                 Level = template.Level > 0 ? template.Level : 0,
                 Aggressive = template.Aggressive && template.IsMonster,
+                Elite = template.Elite,
                 Aliases = template.Aliases ?? new List<string>(),
                 ZhName = template.Zh ?? ""
             };
