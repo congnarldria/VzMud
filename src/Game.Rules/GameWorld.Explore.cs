@@ -69,8 +69,7 @@ namespace Game.Core
                 }
             }
 
-            if (!up && player.Character.Area == AreaKind.Town &&
-                (player.Character.TownRoom == TownRoom.DungeonGate || player.Character.TownRoom == TownRoom.Square))
+            if (!up && player.Character.Area == AreaKind.Town && IsTownDungeonStairs(player.Character))
             {
                 EnterDungeon(result, player);
                 return;
@@ -121,14 +120,7 @@ namespace Game.Core
 
             if (player.Character.Area == AreaKind.Town)
             {
-                if (Math.Abs(dx) + Math.Abs(dy) != 1)
-                {
-                    result.Add(player.Name, Loc.T(Lang(player), "error.noTownExit"));
-                    result.Ok = false;
-                    return;
-                }
-
-                MoveTown(result, player, facing);
+                MoveTownGrid(result, player, dx, dy, facing, updateFacing);
                 return;
             }
 
@@ -789,8 +781,8 @@ namespace Game.Core
             Reveal(player);
             if (c.Area == AreaKind.Town)
             {
-                var townDescription = TownDescriptionLive(player, c.TownRoom);
-                var townArgs = new object[] { TownNameLive(player, c.TownRoom), townDescription, ColorMarkup.Wrap("exit", TownExitsLive(player, c.TownRoom)) };
+                GetTownTileTitleAndDescription(player, out var townTitle, out var townDescription);
+                var townArgs = new object[] { townTitle, townDescription, ColorMarkup.Wrap("exit", FormatTownGridExits(player)) };
                 var townHeader = ColorMarkup.Wrap("title", Loc.F(lang, "look.town", townArgs));
                 sb.AppendLine(townHeader);
                 if (TryRoomDescriptionRange(Loc.T(lang, "look.town"), townArgs, townHeader, out var descStart, out var descEnd))
@@ -1092,7 +1084,8 @@ namespace Game.Core
 
             if (a.Character.Area == AreaKind.Town)
             {
-                return a.Character.TownRoom == b.Character.TownRoom;
+                return string.Equals(a.Character.TownMapId ?? MapIds.Town, b.Character.TownMapId ?? MapIds.Town, StringComparison.OrdinalIgnoreCase) &&
+                       a.Character.X == b.Character.X && a.Character.Y == b.Character.Y;
             }
 
             return a.Character.X == b.Character.X && a.Character.Y == b.Character.Y;
@@ -1113,11 +1106,15 @@ namespace Game.Core
             int width;
             int height;
             CurrentMapSize(player, out width, out height);
-            for (var y = cy - 2; y <= cy + 2; y++)
+            var radius = player.Character.Area == AreaKind.Town
+                ? (TownGrid.FindInteriorByMapId(mapId) != null ? Math.Max(width, height) : 3)
+                : 2;
+            for (var y = cy - radius; y <= cy + radius; y++)
             {
-                for (var x = cx - 2; x <= cx + 2; x++)
+                for (var x = cx - radius; x <= cx + radius; x++)
                 {
-                    if (x >= 0 && y >= 0 && x < width && y < height && Directions.Manhattan(cx, cy, x, y) <= 2)
+                    if (x >= 0 && y >= 0 && x < width && y < height &&
+                        (radius >= Math.Max(width, height) || Directions.Manhattan(cx, cy, x, y) <= radius))
                     {
                         player.Explored.Add(MapIds.ExploreKey(mapId, x, y));
                     }

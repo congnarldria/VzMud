@@ -65,6 +65,12 @@ namespace Game.Core
                 return false;
             }
 
+            if (player.Character.Area == AreaKind.Town && !isWallExplicit)
+            {
+                result.Add(player.Name, DescribeTownLookDirection(player, dir));
+                return true;
+            }
+
             var lang = Lang(player);
             Directions.Offset(dir, out var dx, out var dy);
             var nx = player.Character.X + dx;

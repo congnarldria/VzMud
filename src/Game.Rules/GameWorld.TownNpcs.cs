@@ -202,14 +202,26 @@ namespace Game.Core
 
         internal bool TryMapTownRoom(string mapId, int x, int y, out TownRoom room)
         {
-            if (string.Equals(mapId, MapIds.Arena, StringComparison.OrdinalIgnoreCase))
+            var interior = TownGrid.FindInteriorByMapId(mapId);
+            if (interior != null)
             {
-                room = TownRoom.Arena;
-                return x == Arena.StartX && y == Arena.StartY;
+                room = TownGridData.ParseTownRoom(interior.TownRoom);
+                return x == interior.ExitX && y == interior.ExitY;
+            }
+
+            if (string.Equals(mapId, MapIds.Town, StringComparison.OrdinalIgnoreCase) && Town.InBounds(x, y))
+            {
+                var tile = Town[x, y];
+                if (!string.IsNullOrWhiteSpace(tile.LandmarkId) &&
+                    TownGrid.Landmarks.TryGetValue(tile.LandmarkId, out var lm))
+                {
+                    room = TownGridData.ParseTownRoom(lm.TownRoom);
+                    return true;
+                }
             }
 
             room = TownRoom.Square;
-            return string.Equals(mapId, MapIds.Town, StringComparison.OrdinalIgnoreCase) && TryTownRoomAt(x, y, out room);
+            return false;
         }
 
         internal List<MonsterSpawn> AreaMonstersAt(string mapId, int x, int y) =>

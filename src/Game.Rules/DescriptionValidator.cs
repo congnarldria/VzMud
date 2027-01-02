@@ -122,6 +122,7 @@ namespace Game.Core
         {
             var errors = new List<string>();
 
+            var grid = pack.TownGrid ?? TownGridData.CreateDefault();
             List<NpcTemplate> At(string map, int x, int y) =>
                 pack.Placements
                     .Where(p => string.Equals(p.MapId, map, StringComparison.OrdinalIgnoreCase) && p.X == x && p.Y == y)
@@ -129,6 +130,23 @@ namespace Game.Core
                     .Where(t => t != null)
                     .Select(t => t!)
                     .ToList();
+
+            List<NpcTemplate> ForTownKey(string key, string fallbackMap, int? fx, int? fy)
+            {
+                if (!string.IsNullOrWhiteSpace(key) && grid.Landmarks.TryGetValue(key, out var lm))
+                {
+                    var isInterior = grid.FindInteriorByMapId(lm.MapId) != null;
+                    return pack.Placements
+                        .Where(p => string.Equals(p.MapId, lm.MapId, StringComparison.OrdinalIgnoreCase) &&
+                                    (isInterior || (p.X == lm.X && p.Y == lm.Y)))
+                        .Select(p => pack.FindTemplate(p.TemplateId))
+                        .Where(t => t != null)
+                        .Select(t => t!)
+                        .ToList();
+                }
+                if (Coordinates(fallbackMap, key, fx, fy, out var rx, out var ry)) return At(fallbackMap, rx, ry);
+                return new List<NpcTemplate>();
+            }
 
             void Check(string where, string? en, string? zh, IEnumerable<NpcTemplate> present)
             {
@@ -150,11 +168,13 @@ namespace Game.Core
             {
                 // The arena room describes the separate arena map, where the player actually arrives.
                 var map = string.Equals(room.Room, "arena", StringComparison.OrdinalIgnoreCase) ? MapIds.Arena : room.MapId;
-                List<NpcTemplate> present;
-                if (Coordinates(map, room.Room, room.X, room.Y, out var x, out var y))
-                    present = At(map, x, y);
-                else
-                    present = new List<NpcTemplate>();
+                var present = !string.IsNullOrWhiteSpace(room.Room)
+                    ? ForTownKey(room.Room!, map, room.X, room.Y)
+                    : (Coordinates(map, room.Room, room.X, room.Y, out var x, out var y)
+                        ? (string.Equals(map, MapIds.Arena, StringComparison.OrdinalIgnoreCase)
+                            ? ForTownKey("arena", map, room.X, room.Y)
+                            : At(map, x, y))
+                        : new List<NpcTemplate>());
                 Check("room " + room.MapId + ":" + (room.Room ?? (room.X + "," + room.Y)), room.Description, room.ZhDescription, present);
             }
 
@@ -163,8 +183,7 @@ namespace Game.Core
                 foreach (var key in new[] { "square", "tavern", "gate", "arena", "hall", "tower", "alley", "temple", "lodge", "stage" })
                 {
                     var map = key == "arena" ? MapIds.Arena : MapIds.Town;
-                    Coordinates(map, key, null, null, out var x, out var y);
-                    Check("fallback town." + key, Loc.T("en", "town." + key + ".desc"), Loc.T("zh-TW", "town." + key + ".desc"), At(map, x, y));
+                    Check("fallback town." + key, Loc.T("en", "town." + key + ".desc"), Loc.T("zh-TW", "town." + key + ".desc"), ForTownKey(key, map, null, null));
                 }
 
                 foreach (var key in new[] { "wall", "start", "exit", "chest", "floor1", "floor2", "floor3", "cleared" })
@@ -181,35 +200,24 @@ namespace Game.Core
                 foreach (var pair in world.Ambient)
                 {
                     if (pair.Value == null) continue;
-                    var locations = new List<Tuple<string, int, int>>();
+                    var keys = new List<string>();
                     var key = pair.Key.ToLowerInvariant();
-                    if (key == "arena") locations.Add(Tuple.Create(MapIds.Arena, 2, 2));
-                    else if (key == "town")
-                    {
-                        foreach (var room in new[] { "square", "tavern", "gate", "hall", "tower", "alley", "temple", "lodge", "stage" })
-                        {
-                            Coordinates(MapIds.Town, room, null, null, out var x, out var y);
-                            locations.Add(Tuple.Create(MapIds.Town, x, y));
-                        }
-                    }
+                    if (key == "arena") keys.Add("arena");
+                    else if (key == "town") keys.AddRange(new[] { "square", "tavern", "gate", "hall", "tower", "alley", "temple", "lodge", "stage" });
                     else if (key.StartsWith("town:", StringComparison.Ordinal))
                     {
                         var room = key.Substring(5);
-                        var map = room == "arena" ? MapIds.Arena : MapIds.Town;
-                        if (Coordinates(map, room, null, null, out var x, out var y))
-                            locations.Add(Tuple.Create(map, x, y));
-                        else
-                            errors.Add("ambient " + key + ": unknown room");
+                        if (grid.Landmarks.ContainsKey(room)) keys.Add(room);
+                        else errors.Add("ambient " + key + ": unknown room");
                     }
 
                     for (var i = 0; i < pair.Value.Count; i++)
                     {
                         var line = pair.Value[i];
-                        if (locations.Count == 0)
+                        if (keys.Count == 0)
                             Check("ambient " + key + "[" + i + "]", line.En, line.Zh, new NpcTemplate[0]);
-                        foreach (var loc in locations)
-                            Check("ambient " + key + "[" + i + "] at " + loc.Item1 + " " + loc.Item2 + "," + loc.Item3,
-                                line.En, line.Zh, At(loc.Item1, loc.Item2, loc.Item3));
+                        foreach (var k in keys)
+                            Check("ambient " + key + "[" + i + "] at " + k, line.En, line.Zh, ForTownKey(k, k == "arena" ? MapIds.Arena : MapIds.Town, null, null));
                     }
                 }
             }

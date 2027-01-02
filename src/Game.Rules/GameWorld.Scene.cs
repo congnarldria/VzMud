@@ -104,25 +104,67 @@ namespace Game.Core
             var c = player.Character;
             if (c.Area == AreaKind.Town)
             {
-                var key = TownRoomKey(c.TownRoom);
-                var room = FindSceneRoom("town", key, c.X, c.Y);
-                view.SceneKey = "town:" + key;
-                view.SceneSeed = StableSeed(view.SceneKey);
-                var style = room?.SceneStyle;
-                if (string.IsNullOrWhiteSpace(style))
+                var map = CurrentAreaMap(player);
+                var mapId = CurrentMapId(player);
+                var interior = TownGrid.FindInteriorByMapId(mapId);
+                var tile = map.InBounds(c.X, c.Y) ? map[c.X, c.Y] : null;
+
+                if (interior != null)
                 {
-                    style = c.TownRoom == TownRoom.Arena ? "arena" : OutdoorTownRooms.Contains(key) ? "city" : "interior";
+                    var key = interior.Id;
+                    var room = FindSceneRoom("town", key, c.X, c.Y) ??
+                               (string.Equals(mapId, MapIds.Arena, StringComparison.OrdinalIgnoreCase)
+                                   ? FindSceneRoom("arena", null, 2, 2)
+                                   : null);
+                    view.SceneKey = "town:" + key;
+                    view.SceneSeed = StableSeed(view.SceneKey);
+                    view.SceneStyle = string.IsNullOrWhiteSpace(interior.SceneStyle) ? "interior" : interior.SceneStyle.Trim().ToLowerInvariant();
+                    var props = NormalizeSceneProps(room?.Scene);
+                    if (tile != null && !string.IsNullOrWhiteSpace(tile.ObjectPropType) &&
+                        KnownSceneProps.Contains(tile.ObjectPropType) &&
+                        !props.Any(p => string.Equals(p.Type, tile.ObjectPropType, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        props.Insert(0, new ScenePropView { Type = tile.ObjectPropType.ToLowerInvariant(), Pos = "ahead" });
+                    }
+                    view.Scene = props;
+                    FillRelativeExits(player, view);
+                    return;
                 }
-                view.SceneStyle = style.Trim().ToLowerInvariant();
-                view.Scene = NormalizeSceneProps(room?.Scene);
+
+                if (tile != null && !string.IsNullOrWhiteSpace(tile.LandmarkId))
+                {
+                    var key = tile.LandmarkId;
+                    var room = FindSceneRoom("town", key, c.X, c.Y);
+                    view.SceneKey = "town:" + key;
+                    view.SceneSeed = StableSeed(view.SceneKey);
+                    view.SceneStyle = "city";
+                    view.Scene = NormalizeSceneProps(room?.Scene);
+                    FillRelativeExits(player, view);
+                    return;
+                }
+
+                view.SceneKey = $"town:{c.X},{c.Y}";
+                view.SceneSeed = StableSeed(view.SceneKey);
+                view.SceneStyle = "city";
+                var streetProps = new List<ScenePropView>();
+                // Show lanterns next to building doorways on the street
+                for (var i = 0; i < 4; i++)
+                {
+                    if (map.TryGetPortal(c.X, c.Y, (Direction)i, out _))
+                    {
+                        streetProps.Add(new ScenePropView { Type = "lanterns", Pos = "near-right" });
+                        break;
+                    }
+                }
+                view.Scene = streetProps;
                 FillRelativeExits(player, view);
                 return;
             }
 
-            var mapId = CurrentMapId(player);
-            view.SceneKey = mapId + ":" + c.X + "," + c.Y;
+            var dMapId = CurrentMapId(player);
+            view.SceneKey = dMapId + ":" + c.X + "," + c.Y;
             view.SceneSeed = StableSeed(view.SceneKey);
-            var over = FindSceneRoom(mapId, null, c.X, c.Y);
+            var over = FindSceneRoom(dMapId, null, c.X, c.Y);
             if (over != null && string.Equals(over.SceneStyle, "arena", StringComparison.OrdinalIgnoreCase))
             {
                 view.SceneStyle = "arena";
@@ -143,8 +185,7 @@ namespace Game.Core
         private void FillRelativeExits(PlayerState player, FirstPersonView view)
         {
             var c = player.Character;
-            var exits = new HashSet<string>(TownMoves(c.TownRoom).Select(m => m.Key), StringComparer.OrdinalIgnoreCase);
-            if (c.TownRoom == TownRoom.Square || c.TownRoom == TownRoom.DungeonGate) exits.Add("d");
+            var exits = new HashSet<string>(TownExitsAt(player).Select(e => e.Dir), StringComparer.OrdinalIgnoreCase);
             var facing = c.Facing;
             var relative = new Dictionary<string, Direction>
             {

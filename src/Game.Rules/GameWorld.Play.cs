@@ -48,14 +48,9 @@ namespace Game.Core
         {
             if (player.Character.Area == AreaKind.Town)
             {
-                foreach (var pair in TownMoves(player.Character.TownRoom))
+                foreach (var exit in TownExitsAt(player))
                 {
-                    ctx.Exits.Add(new PlayExit { Dir = pair.Key, Label = pair.Key });
-                }
-
-                foreach (var vertical in TownVerticalExits(player.Character.TownRoom))
-                {
-                    ctx.Exits.Add(new PlayExit { Dir = vertical, Label = vertical });
+                    ctx.Exits.Add(new PlayExit { Dir = exit.Dir, Label = string.IsNullOrEmpty(exit.Label) ? exit.Dir : exit.Label });
                 }
 
                 return;

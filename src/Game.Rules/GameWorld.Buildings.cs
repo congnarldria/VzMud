@@ -46,7 +46,7 @@ namespace Game.Core
         }
 
         private string? BuildingHere(PlayerState player) =>
-            player.Character.Area == AreaKind.Town ? BuildingOf(player.Character.TownRoom) : null;
+            TownGridBuildingHere(player);
 
         private void RecordBuildingMove(Character c, TownRoom next)
         {
@@ -151,6 +151,8 @@ namespace Game.Core
 
         private void LeaveBuilding(CommandResult result, PlayerState player)
         {
+            if (RefuseIfFightingMove(result, player)) return;
+            if (TryHandleTownGridLeave(result, player)) return;
             var lang = Lang(player);
             var zh = Loc.IsChinese(lang);
             if (BuildingHere(player) == null)

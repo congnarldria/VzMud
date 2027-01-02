@@ -95,6 +95,7 @@ namespace Game.Core
             }
 
             _state.Content = pack;
+            ApplyTownGridUnlocked(pack.TownGrid);
             EffectCatalog.Set(pack);
             Loc.SetOverrides(pack.Help);
             ColorMarkup.SetScheme(pack.Colors);
@@ -118,6 +119,7 @@ namespace Game.Core
             _state.LivePlacement.Clear();
             foreach (var placement in _state.Content.Placements)
             {
+                RemapLegacyPlacementUnlocked(placement);
                 var depth = 1;
                 if (string.Equals(placement.MapId, MapIds.Dungeon(1), StringComparison.OrdinalIgnoreCase) &&
                     Map.InBounds(placement.X, placement.Y))
@@ -163,6 +165,7 @@ namespace Game.Core
                 string.Equals(n.PlacementId, placementId, StringComparison.OrdinalIgnoreCase) &&
                 _state.LivePlacement.TryGetValue(placementId, out var deadPlacement) &&
                 (string.Equals(deadPlacement.MapId, MapIds.Town, StringComparison.OrdinalIgnoreCase) ||
+                 deadPlacement.MapId.StartsWith("town:", StringComparison.OrdinalIgnoreCase) ||
                  string.Equals(deadPlacement.MapId, MapIds.Arena, StringComparison.OrdinalIgnoreCase)));
 
             for (var y = 0; y < Map.Height; y++)
@@ -560,8 +563,9 @@ namespace Game.Core
                     continue;
                 }
 
+                var inInterior = player.Character.Area == AreaKind.Town && TownGrid.FindInteriorByMapId(mapId) != null;
                 if (string.Equals(placement.MapId, mapId, StringComparison.OrdinalIgnoreCase) &&
-                    placement.X == player.Character.X && placement.Y == player.Character.Y)
+                    (inInterior || (placement.X == player.Character.X && placement.Y == player.Character.Y)))
                 {
                     list.Add(spawn);
                 }
@@ -573,18 +577,22 @@ namespace Game.Core
         private RoomOverride? FindRoomOverride(PlayerState player)
         {
             var mapId = CurrentMapId(player);
+            var isTownSubMap = player.Character.Area == AreaKind.Town &&
+                (string.Equals(mapId, MapIds.Town, StringComparison.OrdinalIgnoreCase) ||
+                 mapId.StartsWith("town:", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(mapId, MapIds.Arena, StringComparison.OrdinalIgnoreCase));
             foreach (var room in _state.Content.Rooms)
             {
-                if (!string.Equals(room.MapId, mapId, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                if (!string.IsNullOrWhiteSpace(room.Room) &&
-                    player.Character.Area == AreaKind.Town &&
+                if (!string.IsNullOrWhiteSpace(room.Room) && isTownSubMap &&
+                    string.Equals(room.MapId, MapIds.Town, StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(room.Room, TownRoomKey(player.Character.TownRoom), StringComparison.OrdinalIgnoreCase))
                 {
                     return room;
+                }
+
+                if (!string.Equals(room.MapId, mapId, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
                 }
 
                 if (room.X == player.Character.X && room.Y == player.Character.Y)

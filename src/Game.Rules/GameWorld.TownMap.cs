@@ -176,6 +176,9 @@ namespace Game.Core
 
         public void AttachWebTownMap(string name, MinimapSnapshot snap)
         {
+            // Town now uses a real tile grid (AreaMap); MinimapSnapshot renders it directly.
+            snap.TownMap = null;
+            return;
             lock (_state.Sync)
             {
                 var player = Find(name);

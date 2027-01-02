@@ -119,12 +119,7 @@ namespace Game.Core
                 Bump = player.BumpSerial
             };
 
-            if (c.Area != AreaKind.Dungeon)
-            {
-                BuildFirstPersonRoom(player, view, context);
-                FillScene(player, view);
-                return view;
-            }
+            // Both dungeon and town (outdoor + building interiors) use the grid perspective view.
 
             view.Mode = "grid";
             var facing = c.Facing;
@@ -199,6 +194,15 @@ namespace Game.Core
                 return "floor";
             }
 
+            var am = CurrentAreaMap(player);
+            if (!am.InBounds(x, y)) return "floor";
+            var at = am[x, y];
+            if (at.Kind == AreaTileKind.Gate || at.Kind == AreaTileKind.Stairs) return "stairs";
+            if (at.Kind == AreaTileKind.Square || at.Kind == AreaTileKind.Plaza) return "plaza";
+            if (at.Kind == AreaTileKind.Alley) return "alley";
+            if (at.Kind == AreaTileKind.Counter) return "counter";
+            if (at.Kind == AreaTileKind.Hearth) return "hearth";
+            if (at.Kind == AreaTileKind.Altar) return "altar";
             return "floor";
         }
 

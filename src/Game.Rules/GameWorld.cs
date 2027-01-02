@@ -225,6 +225,7 @@ namespace Game.Core
                 }
 
                 SyncBattleHp(player);
+                if (player.Character.Area == AreaKind.Town) EnsureValidTownPosition(player.Character);
                 Dispatch(result, player, command);
                 return result;
             }
@@ -248,6 +249,10 @@ namespace Game.Core
 
                     if (player.Character.Mode == ControlMode.Manual)
                     {
+                        if (player.AutoWalkSteps.Count > 0)
+                        {
+                            StepAutoWalk(result, player);
+                        }
                         continue;
                     }
 
@@ -510,6 +515,11 @@ namespace Game.Core
 
         private void Dispatch(CommandResult result, PlayerState player, ActionCommand command)
         {
+            if (command.Type != ActionType.AutoWalk)
+            {
+                CancelAutoWalk(player);
+            }
+
             if (player.BattleId != null && IsCombatBlocked(command))
             {
                 if (command.Type == ActionType.Quit)
@@ -651,6 +661,9 @@ namespace Game.Core
                     break;
                 case ActionType.MoveCompass:
                     HandleMove(result, player, command.Compass ?? Direction.North, true);
+                    break;
+                case ActionType.AutoWalk:
+                    HandleAutoWalk(result, player, command.Argument);
                     break;
                 case ActionType.Go:
                     HandleGo(result, player, command);
@@ -1050,6 +1063,11 @@ namespace Game.Core
                 return MapIds.Dungeon(1);
             }
 
+            if (!string.IsNullOrWhiteSpace(player.Character.TownMapId))
+            {
+                return player.Character.TownMapId;
+            }
+
             if (player.Character.TownRoom == TownRoom.Arena)
             {
                 return MapIds.Arena;
@@ -1065,7 +1083,8 @@ namespace Game.Core
                 return "dungeon";
             }
 
-            if (player.Character.TownRoom == TownRoom.Arena)
+            if (string.Equals(player.Character.TownMapId, MapIds.Arena, StringComparison.OrdinalIgnoreCase) ||
+                player.Character.TownRoom == TownRoom.Arena)
             {
                 return "arena";
             }
@@ -1089,7 +1108,7 @@ namespace Game.Core
 
         internal AreaMap CurrentAreaMap(PlayerState player)
         {
-            return player.Character.TownRoom == TownRoom.Arena ? Arena : Town;
+            return _state.GetAreaMap(CurrentMapId(player)) ?? Town;
         }
 
         private static bool HasExplored(PlayerState player, string mapId, int x, int y)
@@ -1106,26 +1125,13 @@ namespace Game.Core
         {
             if (player.Character.Area == AreaKind.Town)
             {
-                PlaceTownCoordinates(player.Character);
+                EnsureValidTownPosition(player.Character);
             }
         }
 
         private void PlaceTownCoordinates(Character character)
         {
-            int x;
-            int y;
-            if (character.TownRoom == TownRoom.Arena)
-            {
-                x = Arena.StartX;
-                y = Arena.StartY;
-            }
-            else
-            {
-                Town.PositionOf(character.TownRoom, out x, out y);
-            }
-
-            character.X = x;
-            character.Y = y;
+            PlaceAtTownLandmark(character, character.TownRoom);
         }
 
         /// <summary>Which entity categories the map reveals on a dungeon tile.</summary>
@@ -1267,7 +1273,21 @@ namespace Game.Core
             }
 
             var am = CurrentAreaMap(player);
-            tile.Kind = AreaMap.KindName(am[x, y]);
+            var areaTile = am[x, y];
+            tile.Kind = AreaMap.KindName(areaTile);
+            var zhMap = Loc.IsChinese(Lang(player));
+            if (!string.IsNullOrWhiteSpace(areaTile.LandmarkId))
+            {
+                tile.TownName = zhMap ? areaTile.ZhLabel : areaTile.Label;
+            }
+            else if (areaTile.Kind == AreaTileKind.Building && !string.IsNullOrWhiteSpace(areaTile.Label))
+            {
+                tile.TownName = zhMap ? areaTile.ZhLabel : areaTile.Label;
+            }
+            else if (!string.IsNullOrWhiteSpace(areaTile.ObjectName))
+            {
+                tile.TownName = zhMap ? areaTile.ObjectZhName : areaTile.ObjectName;
+            }
             var nowAreaMs = _state.Clock.NowMs;
             var aN = am.GetEdge(x, y, Direction.North);
             var aS = am.GetEdge(x, y, Direction.South);
