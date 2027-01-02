@@ -786,17 +786,6 @@ namespace Game.Core
             var location = p.Name + ":" + WebLocation(p);
             var exits = new PlayContext();
             AddExits(exits, p);
-            if (c.Area == AreaKind.Town)
-            {
-                foreach (var part in Regex.Split(CleanWeb(TownExitsLive(p, c.TownRoom)), "[,，、]"))
-                {
-                    var m = Regex.Match(part.Trim(), @"^([A-Za-z]+|[一-鿿]{1,3})");
-                    if (!m.Success) continue;
-                    var direction = WebDirection(m.Groups[1].Value);
-                    if (direction != null && !exits.Exits.Any(e => WebDirection(e.Dir) == direction))
-                        exits.Exits.Add(new PlayExit { Dir = direction[0], Label = direction[0] });
-                }
-            }
             foreach (var e in exits.Exits)
             {
                 var d = WebDirection(e.Dir);

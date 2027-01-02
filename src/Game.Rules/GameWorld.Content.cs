@@ -637,16 +637,45 @@ namespace Game.Core
             return TownDescription(player, room);
         }
 
+        // Town movement is fixed. Describe the same exits used by the compass.
+        // Older content and persisted room overrides contain stale exit descriptions.
         private string TownExitsLive(PlayerState player, TownRoom room)
         {
-            var over = FindRoomOverride(player);
-            if (over != null)
+            var zh = Loc.IsChinese(Lang(player));
+            var list = new List<string>();
+            foreach (var pair in TownMoves(room))
             {
-                if (Loc.IsChinese(Lang(player)) && !string.IsNullOrWhiteSpace(over.ZhExits)) return over.ZhExits!;
-                if (!string.IsNullOrWhiteSpace(over.Exits) && (over.Custom || !Loc.IsChinese(Lang(player)))) return over.Exits!;
+                string direction;
+                switch (pair.Key)
+                {
+                    case "n": direction = zh ? "北" : "north"; break;
+                    case "e": direction = zh ? "東" : "east"; break;
+                    case "s": direction = zh ? "南" : "south"; break;
+                    case "w": direction = zh ? "西" : "west"; break;
+                    default: direction = pair.Key; break;
+                }
+
+                var destination = TownName(player, pair.Value);
+                foreach (var over in _state.Content.Rooms)
+                {
+                    var matches = pair.Value == TownRoom.Arena
+                        ? string.Equals(over.MapId, "town", StringComparison.OrdinalIgnoreCase) &&
+                          string.Equals(over.Room, "arena", StringComparison.OrdinalIgnoreCase)
+                        : string.Equals(over.MapId, "town", StringComparison.OrdinalIgnoreCase) &&
+                          string.Equals(over.Room, TownRoomKey(pair.Value), StringComparison.OrdinalIgnoreCase);
+                    if (!matches) continue;
+                    if (zh && !string.IsNullOrWhiteSpace(over.ZhName)) destination = over.ZhName!;
+                    else if (!string.IsNullOrWhiteSpace(over.Name) && (over.Custom || !zh)) destination = over.Name!;
+                    break;
+                }
+
+                list.Add(zh ? direction + "（" + destination + "）" : direction + " (" + destination + ")");
             }
 
-            return TownExits(player, room);
+            if (room == TownRoom.Square || room == TownRoom.DungeonGate)
+                list.Add(zh ? "下（地下城）" : "down (dungeon)");
+
+            return string.Join(zh ? "、" : ", ", list);
         }
     }
 }
