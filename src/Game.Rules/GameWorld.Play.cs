@@ -53,9 +53,9 @@ namespace Game.Core
                     ctx.Exits.Add(new PlayExit { Dir = pair.Key, Label = pair.Key });
                 }
 
-                if (player.Character.TownRoom == TownRoom.Square || player.Character.TownRoom == TownRoom.DungeonGate)
+                foreach (var vertical in TownVerticalExits(player.Character.TownRoom))
                 {
-                    ctx.Exits.Add(new PlayExit { Dir = "d", Label = "d" });
+                    ctx.Exits.Add(new PlayExit { Dir = vertical, Label = vertical });
                 }
 
                 return;

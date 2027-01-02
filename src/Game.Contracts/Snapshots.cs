@@ -16,6 +16,7 @@ namespace Game.Core
         public int Y { get; set; }
         public string Facing { get; set; } = "N";
         public List<MinimapTile> Tiles { get; set; } = new List<MinimapTile>();
+        public WebTownMap? TownMap { get; set; }
         public List<PartyMemberSnapshot> Party { get; set; } = new List<PartyMemberSnapshot>();
         public List<OccupantSnapshot> Occupants { get; set; } = new List<OccupantSnapshot>();
         public List<EntitySnapshot> Entities { get; set; } = new List<EntitySnapshot>();
@@ -59,6 +60,20 @@ namespace Game.Core
         public string EdgeW { get; set; } = "open";
         public List<VisibleStateSnapshot> VisibleStates { get; set; } = new List<VisibleStateSnapshot>();
         public string SensedBy { get; set; } = "";
+        public string TownRole { get; set; } = "";
+        public string TownName { get; set; } = "";
+        public string TownPath { get; set; } = "";
+        public List<string> TownVertical { get; set; } = new List<string>();
+        public MinimapTile CopyForDisplay() => (MinimapTile)MemberwiseClone();
+    }
+
+    public sealed class WebTownMap
+    {
+        public int Width { get; set; }
+        public int Height { get; set; }
+        public int X { get; set; }
+        public int Y { get; set; }
+        public List<MinimapTile> Tiles { get; set; } = new List<MinimapTile>();
     }
 
     public sealed class PartyMemberSnapshot

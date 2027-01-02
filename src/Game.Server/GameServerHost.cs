@@ -704,6 +704,8 @@ namespace Game.Server
             lock (_worldSync)
             {
                 snap = _world.BuildSnapshot(playerName);
+                if (client.Web != null && _world is IWebTownMap townWorld)
+                    townWorld.AttachWebTownMap(playerName, snap);
                 play = _world.BuildPlayContext(playerName);
                 FillIgnoreState(playerName, play);
                 if (client.Web != null && _world is IWebEntityWorld entities)

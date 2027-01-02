@@ -672,8 +672,11 @@ namespace Game.Core
                 list.Add(zh ? direction + "（" + destination + "）" : direction + " (" + destination + ")");
             }
 
-            if (room == TownRoom.Square || room == TownRoom.DungeonGate)
-                list.Add(zh ? "下（地下城）" : "down (dungeon)");
+            foreach (var vertical in TownVerticalExits(room))
+            {
+                if (vertical == "d") list.Add(zh ? "下（地下城）" : "down (dungeon)");
+                else if (vertical == "u") list.Add(zh ? "上（出口）" : "up (exit)");
+            }
 
             return string.Join(zh ? "、" : ", ", list);
         }

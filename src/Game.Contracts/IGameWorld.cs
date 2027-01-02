@@ -32,6 +32,11 @@ namespace Game.Core
     }
 
     /// <summary>Entry point loaded from Game.Rules.</summary>
+    public interface IWebTownMap
+    {
+        void AttachWebTownMap(string name, MinimapSnapshot snap);
+    }
+
     public interface IGameRulesPlugin
     {
         string? SelfCheck();

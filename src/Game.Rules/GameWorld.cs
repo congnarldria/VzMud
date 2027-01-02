@@ -8,7 +8,7 @@ namespace Game.Core
     /// Server-authoritative world. Movement, parties, combat, and loot are validated here.
     /// Client-supplied numbers are never trusted.
     /// </summary>
-    public sealed partial class GameWorld : IGameWorld
+    public sealed partial class GameWorld : IGameWorld, IWebTownMap
     {
         public const int PotionPrice = 10;
 
