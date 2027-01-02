@@ -26,19 +26,20 @@ public class SceneViewTests
     }
 
     [Theory]
-    [InlineData("", "square")]
-    [InlineData("north", "tavern")]
-    [InlineData("east", "gate")]
-    [InlineData("south", "arena")]
-    [InlineData("west", "hall")]
-    public void Every_reachable_town_room_has_scene_props(string move, string room)
+    [InlineData(TownRoom.Square, "square")]
+    [InlineData(TownRoom.Tavern, "tavern")]
+    [InlineData(TownRoom.DungeonGate, "gate")]
+    [InlineData(TownRoom.Arena, "arena")]
+    [InlineData(TownRoom.Hall, "hall")]
+    public void Every_reachable_town_room_has_scene_props(TownRoom target, string room)
     {
         var world = NewWorld(1201);
         var ch = Character.CreateNew("Seer");
         world.Join(ch);
-        if (move.Length > 0) world.ExecuteText("Seer", move);
+        ch.TownRoom = target;
+        world.ExecuteText("Seer", "look");
         var view = world.BuildFirstPersonView("Seer");
-        Assert.Equal("room", view.Mode);
+        Assert.Equal("grid", view.Mode);
         Assert.NotEmpty(view.Scene);
         Assert.False(string.IsNullOrEmpty(view.SceneStyle));
         Assert.Equal("town:" + room, view.SceneKey);
@@ -123,36 +124,23 @@ public class SceneViewTests
         var world = NewWorld(1205);
         var ch = Character.CreateNew("Guest");
         world.Join(ch);
-        world.ExecuteText("Guest", "north"); // enter the tavern heading north
+        ch.TownRoom = TownRoom.Tavern;
+        ch.Facing = Direction.North;
+        world.ExecuteText("Guest", "look");
         Assert.Equal(TownRoom.Tavern, ch.TownRoom);
         Assert.Equal(Direction.North, ch.Facing);
 
         var view = world.BuildFirstPersonView("Guest");
+        Assert.Equal("grid", view.Mode);
         Assert.Equal("n", view.Facing);
         Assert.Equal("s", view.RelativeExits["behind"]);
         Assert.Equal("e", view.RelativeExits["right"]);
-        Assert.False(view.RelativeExits.ContainsKey("ahead"));
-        Assert.Equal("open", view.RoomWalls["behind"]);
+        Assert.Equal("n", view.RelativeExits["ahead"]);
 
         world.ExecuteText("Guest", "turn around");
         Assert.Equal(Direction.South, ch.Facing);
-        view = world.BuildFirstPersonView("Guest");
-        Assert.Equal("s", view.RelativeExits["ahead"]);
-        Assert.Equal("open", view.RoomWalls["ahead"]);
-        Assert.Equal("e", view.RelativeExits["left"]);
-
-        world.ExecuteText("Guest", "turn left");
-        Assert.Equal(Direction.East, ch.Facing);
-        view = world.BuildFirstPersonView("Guest");
-        Assert.Equal("e", view.RelativeExits["ahead"]);
-        Assert.Equal("s", view.RelativeExits["right"]);
-
-        world.ExecuteText("Guest", "forward"); // east exit leads to the temple
-        Assert.Equal(TownRoom.Temple, ch.TownRoom);
-        Assert.Equal(Direction.East, ch.Facing);
-        view = world.BuildFirstPersonView("Guest");
-        Assert.Equal("w", view.RelativeExits["behind"]);
-        Assert.Equal("e", view.RelativeExits["ahead"]);
+        var flipped = world.BuildFirstPersonView("Guest");
+        Assert.Equal("s", flipped.Facing);
+        Assert.Equal("s", flipped.RelativeExits["ahead"]);
     }
-
 }

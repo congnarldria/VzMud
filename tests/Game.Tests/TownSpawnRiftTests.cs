@@ -31,8 +31,8 @@ namespace Game.Tests
             _world.Join(_admin);
             _world.Join(_guest);
             _world.Join(_other);
-            _world.ExecuteText(_admin.Name, "n");
-            _world.ExecuteText(_guest.Name, "n");
+            _admin.TownRoom = TownRoom.Tavern; _world.ExecuteText(_admin.Name, "look");
+            _guest.TownRoom = TownRoom.Tavern; _world.ExecuteText(_guest.Name, "look");
             Assert.Equal(TownRoom.Tavern, _admin.TownRoom);
             Assert.Equal(TownRoom.Tavern, _guest.TownRoom);
             Assert.Equal(TownRoom.Square, _other.TownRoom);
@@ -111,7 +111,7 @@ namespace Game.Tests
             var npc = new MonsterSpawn { Name = "Observer", Kind = "npc", PlacementId = "test-town-npc", Hp = 100, MaxHp = 100 };
             _world.State.LivePlacement[npc.PlacementId] = new NpcPlacement
             {
-                TemplateId = "goblin", MapId = MapIds.Town, X = _admin.X, Y = _admin.Y
+                TemplateId = "goblin", MapId = _admin.TownMapId, X = _admin.X, Y = _admin.Y
             };
             _world.State.LiveNpcs.Add(npc);
 

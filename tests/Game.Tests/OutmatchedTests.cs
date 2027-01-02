@@ -22,7 +22,7 @@ public sealed class OutmatchedTests : IDisposable
         _player = Character.CreateNew("cc");
         _world.Admins.Add(_player.Name);
         _world.Join(_player);
-        Run("n");
+        _player.TownRoom = TownRoom.Tavern; Run("look");
         Assert.Equal(TownRoom.Tavern, _player.TownRoom);
         Assert.True(Run("godmode on").Ok);
     }

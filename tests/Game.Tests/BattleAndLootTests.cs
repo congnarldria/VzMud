@@ -174,10 +174,12 @@ public class BattleAndLootTests
     {
         var clock = new ManualGameClock();
         var world = new GameWorld(15, clock, 1000);
-        world.Join(Character.CreateNew("Ann"));
-        world.Join(Character.CreateNew("Bob"));
-        world.ExecuteText("Ann", "s");
-        world.ExecuteText("Bob", "s");
+        var ann = Character.CreateNew("Ann");
+        var bob = Character.CreateNew("Bob");
+        world.Join(ann);
+        world.Join(bob);
+        ann.TownRoom = TownRoom.Arena; world.ExecuteText("Ann", "look");
+        bob.TownRoom = TownRoom.Arena; world.ExecuteText("Bob", "look");
         var start = world.ExecuteText("Ann", "challenge bob");
         Assert.Contains(start.Messages, m => m.Text.Contains("Arena") || m.Text.Contains("[Combat]"));
         Assert.NotNull(world.GetPlayer("Ann")!.BattleId);

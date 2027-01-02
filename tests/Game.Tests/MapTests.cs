@@ -18,13 +18,13 @@ public class MapTests
 
         var player = world.GetPlayer("Towny")!;
         Assert.Equal("town", world.BuildSnapshot("Towny").MapId);
-        Assert.Contains(MapIds.ExploreKey(MapIds.Town, 1, 3), player.Explored);
-        Assert.DoesNotContain(MapIds.ExploreKey(MapIds.Town, 5, 3), player.Explored);
+        Assert.Contains(MapIds.ExploreKey(MapIds.Town, 10, 11), player.Explored);
+        Assert.DoesNotContain(MapIds.ExploreKey(MapIds.Town, 21, 11), player.Explored);
 
         world.ExecuteText("Towny", "e");
-        var gate = world.ExecuteText("Towny", "map");
-        Assert.Contains(gate.Messages, m => m.Text.Contains("[Minimap town]"));
-        Assert.Contains(MapIds.ExploreKey(MapIds.Town, 5, 3), world.GetPlayer("Towny")!.Explored);
+        var moved = world.ExecuteText("Towny", "map");
+        Assert.Contains(moved.Messages, m => m.Text.Contains("[Minimap town]"));
+        Assert.Contains(MapIds.ExploreKey(MapIds.Town, 11, 11), world.GetPlayer("Towny")!.Explored);
     }
 
     [Fact]
@@ -33,12 +33,14 @@ public class MapTests
         var world = new GameWorld(42);
         world.Join(Character.CreateNew("Walker"));
 
-        world.ExecuteText("Walker", "s");
+        var walker = world.GetPlayer("Walker")!.Character;
+        walker.TownRoom = TownRoom.Arena;
+        world.ExecuteText("Walker", "look");
         var arena = world.ExecuteText("Walker", "map");
         Assert.Contains(arena.Messages, m => m.Text.Contains("[Minimap arena]"));
         Assert.Equal(MapIds.Arena, world.BuildSnapshot("Walker").MapId);
 
-        world.ExecuteText("Walker", "n");
+        world.ExecuteText("Walker", "leave");
         world.ExecuteText("Walker", "enter");
         var dungeon = world.ExecuteText("Walker", "map");
         Assert.Contains(dungeon.Messages, m => m.Text.Contains("[Minimap dungeon:1]"));
@@ -64,7 +66,7 @@ public class MapTests
         Assert.Contains(exported.ExploredKeys, k => k.StartsWith("town|"));
         Assert.Contains(exported.ExploredKeys, k => k.StartsWith("dungeon:1|"));
         Assert.DoesNotContain(exported.ExploredKeys, k => MapIds.IsBareTileKey(k));
-        Assert.Contains("town|1,1", exported.ExploredKeys);
+        Assert.Contains("town|10,10", exported.ExploredKeys);
         Assert.Contains("dungeon:1|1,1", exported.ExploredKeys);
 
         world.Leave("Saver");
@@ -73,7 +75,7 @@ public class MapTests
         again.ExecuteText("Saver", "leave");
         var town = again.ExecuteText("Saver", "map");
         Assert.Contains(town.Messages, m => m.Text.Contains("[Minimap town]"));
-        Assert.Contains("town|1,1", again.GetPlayer("Saver")!.Explored);
+        Assert.Contains("town|10,10", again.GetPlayer("Saver")!.Explored);
         Assert.Contains("dungeon:1|1,1", again.GetPlayer("Saver")!.Explored);
     }
 
@@ -140,7 +142,7 @@ public class MapTests
         Assert.Equal("town", snap.Area);
         Assert.Equal(world.Town.Width, snap.Width);
         Assert.Equal(world.Town.Height, snap.Height);
-        Assert.Contains(snap.Tiles, t => t.X == 1 && t.Y == 3 && t.Explored && t.Kind == "square");
+        Assert.Contains(snap.Tiles, t => t.X == 10 && t.Y == 11 && t.Explored && t.Kind == "square");
         Assert.Contains(snap.Tiles, t => !t.Explored && t.Kind == "unknown");
     }
 }

@@ -182,6 +182,9 @@ public sealed class EnglishWordTargetingTests
         _world.Join(alice);
         alice.Area = _c.Area;
         alice.TownRoom = _c.TownRoom;
+        alice.TownMapId = _c.TownMapId;
+        alice.X = _c.X;
+        alice.Y = _c.Y;
         var one = Thing("g1", "Polished Marble Ornament");
         var two = Thing("g2", "Carved Marble Trinket");
         _c.Inventory.Add(one);

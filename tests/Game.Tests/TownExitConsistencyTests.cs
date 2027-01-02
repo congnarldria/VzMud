@@ -45,10 +45,12 @@ public class TownExitConsistencyTests
         }).ToList();
     }
 
-    private static void Place(Character ch, TownRoom room)
+    private static void Place(GameWorld world, Character ch, TownRoom room)
     {
         ch.Area = AreaKind.Town;
         ch.TownRoom = room;
+        ch.TownGridVersion = 0;
+        world.ExecuteText("Visitor", "look");
     }
 
     [Theory]
@@ -63,7 +65,7 @@ public class TownExitConsistencyTests
         world.Join(ch);
         world.ExecuteText("Visitor", "lang " + lang);
 
-        // Persisted overrides from older versions must not change the displayed exits.
+        // Persisted overrides from older versions must not change the grid-derived exits.
         world.Content.Rooms.Insert(0, new RoomOverride
         {
             MapId = "town", Room = "tavern", Exits = "south (square), nw (hidden)",
@@ -72,36 +74,36 @@ public class TownExitConsistencyTests
 
         foreach (TownRoom room in Enum.GetValues(typeof(TownRoom)))
         {
-            Place(ch, room);
+            Place(world, ch, room);
             var text = TextExits(world, lang == "zh-TW");
             var compass = world.BuildPlayContext("Visitor").Exits.Select(e => e.Dir).ToList();
             Assert.Equal(compass, text);
 
-            foreach (var dir in new[] { "n", "ne", "e", "se", "s", "sw", "w", "nw" })
+            foreach (var dir in new[] { "n", "e", "s", "w" })
             {
-                Place(ch, room);
+                Place(world, ch, room);
+                var startPos = (ch.TownMapId, ch.X, ch.Y);
                 var result = world.ExecuteText("Visitor", dir);
                 Assert.True(result.Ok == text.Contains(dir), room + " " + dir + ": " + string.Join(" ", result.Messages.Select(m => m.Text)));
-                if (result.Ok) Assert.NotEqual(room, ch.TownRoom);
-                else Assert.Equal(room, ch.TownRoom);
+                if (result.Ok) Assert.NotEqual(startPos, (ch.TownMapId, ch.X, ch.Y));
+                else Assert.Equal(startPos, (ch.TownMapId, ch.X, ch.Y));
             }
         }
     }
 
     [Theory]
-    [InlineData("en", "south (Town Square), east (Sunlit Temple)")]
-    [InlineData("zh-TW", "南（城鎮廣場）、東（晨光神殿）")]
-    public void Tavern_lists_and_uses_east_exit_to_temple(string lang, string expected)
+    [InlineData("en", "south (Town Street)")]
+    [InlineData("zh-TW", "南（城鎮街道）")]
+    public void Tavern_entrance_lists_door_back_to_town_street(string lang, string expected)
     {
         var world = NewWorld(true);
         var ch = Character.CreateNew("Visitor");
         world.Join(ch);
         world.ExecuteText("Visitor", "lang " + lang);
-        world.ExecuteText("Visitor", "n");
-        Assert.Equal(TownRoom.Tavern, ch.TownRoom);
+        Place(world, ch, TownRoom.Tavern);
+        Assert.Equal("town:tavern", ch.TownMapId);
         Assert.Contains(expected, Look(world));
-        Assert.Equal(new[] { "s", "e" }, world.BuildPlayContext("Visitor").Exits.Select(e => e.Dir));
-        Assert.True(world.ExecuteText("Visitor", "e").Ok);
-        Assert.Equal(TownRoom.Temple, ch.TownRoom);
+        Assert.True(world.ExecuteText("Visitor", "s").Ok);
+        Assert.Equal(MapIds.Town, ch.TownMapId);
     }
 }

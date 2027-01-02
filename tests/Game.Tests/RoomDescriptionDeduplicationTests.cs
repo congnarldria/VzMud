@@ -132,6 +132,7 @@ public sealed class RoomDescriptionDeduplicationTests
         _world.Join(other);
         other.Area = AreaKind.Town;
         other.TownRoom = TownRoom.Tavern;
+        _world.ExecuteText(other.Name, "look");
 
         var web = Web(color);
         Assert.Null(Here(web));
@@ -159,6 +160,7 @@ public sealed class RoomDescriptionDeduplicationTests
         _world.Join(other);
         other.Area = AreaKind.Town;
         other.TownRoom = TownRoom.Tavern;
+        _world.ExecuteText(other.Name, "look");
 
         _world.State.TownGround[TownRoom.Tavern].Add(new Item { Name = "Pineapple", ZhName = "鳳梨", ShortId = "pineapple", Kind = ItemKind.Misc });
         Describe("Quiet tables fill the room.\nThe keeper waits here, and Alice might take a pineapple.",
@@ -371,6 +373,7 @@ public sealed class RoomDescriptionDeduplicationTests
         _world.Join(other);
         other.Area = AreaKind.Town;
         other.TownRoom = TownRoom.Tavern;
+        _world.ExecuteText(other.Name, "look");
         _world.State.TownGround[TownRoom.Tavern].Add(new Item
         {
             Name = "Pineapple", ZhName = "鳳梨", ShortId = "pineapple", Kind = ItemKind.Misc

@@ -27,7 +27,7 @@ public sealed class RiftAccountingTests : IDisposable
         _cc.Lang = "en";
         _world.Admins.Add(_cc.Name);
         _world.Join(_cc);
-        Run("n");
+        _cc.TownRoom = TownRoom.Tavern; Run("look");
         Assert.Equal(TownRoom.Tavern, _cc.TownRoom);
         Assert.True(Run("godmode on").Ok);
     }

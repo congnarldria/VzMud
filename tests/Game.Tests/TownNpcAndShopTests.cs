@@ -178,14 +178,10 @@ public sealed class TownNpcAndShopTests : IDisposable
         _other.TownRoom = TownRoom.Tavern;
         _world.ExecuteText(_other.Name, "look");
 
-        Move(TownRoom.Square);
         var snap = _world.BuildSnapshot(_admin.Name);
-        var tavern = snap.Tiles.Single(t => t.X == 1 && t.Y == 1);
-        Assert.Equal(2, tavern.NpcCount);
-        Assert.Equal(1, tavern.MonsterCount);
-        Assert.True(tavern.HasMonster);
-        Assert.True(tavern.HasChest);
-        Assert.Equal(1, tavern.PlayerCount);
+        Assert.Equal("town:tavern", snap.MapId);
+        Assert.Equal(2, snap.Tiles.Sum(t => t.NpcCount));
+        Assert.True(snap.Tiles.Any(t => t.PlayerCount >= 1));
 
         var raw = string.Join("\n", Run("map").Messages.Select(m => m.Text));
         var map = ColorMarkup.Strip(raw);

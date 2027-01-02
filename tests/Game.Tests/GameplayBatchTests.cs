@@ -155,7 +155,8 @@ public class GameplayBatchTests
         };
         ch.Inventory.Add(sword);
         world.Join(ch);
-        world.ExecuteText("Rescuer", "n");
+        ch.TownRoom = TownRoom.Tavern;
+        world.ExecuteText("Rescuer", "look");
 
         var res = world.ExecuteText("Rescuer", "rescue test-blade");
         Assert.True(res.Ok, string.Join(" ", res.Messages.Select(m => m.Text)));

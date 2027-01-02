@@ -72,7 +72,7 @@ public class ContentAndBridgeTests
         Assert.Contains(denied.Messages, m => m.Text.Contains("Only admins"));
 
         var here = world.ExecuteText("Owner", "here");
-        Assert.Contains(here.Messages, m => m.Text.Contains("town") && m.Text.Contains("1,3"));
+        Assert.Contains(here.Messages, m => m.Text.Contains("town") && m.Text.Contains("10,11"));
 
         var added = world.ExecuteText("Owner", "npc add person Guard");
         Assert.Contains(added.Messages, m => m.Text.Contains("Placed"));

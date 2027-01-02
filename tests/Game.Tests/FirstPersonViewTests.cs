@@ -137,22 +137,17 @@ public class FirstPersonViewTests
     }
 
     [Fact]
-    public void Town_uses_room_mode_with_relative_doorways()
+    public void Town_uses_grid_mode_with_relative_exits()
     {
         var world = NewWorld(905);
-        var ch = Character.CreateNew("Townie");
+        var ch = Character.CreateNew("Walker");
         world.Join(ch);
         ch.Facing = Direction.North;
-        var view = world.BuildFirstPersonView("Townie");
-        Assert.Equal("room", view.Mode);
-        Assert.Equal("open", view.RoomWalls["ahead"]);
-        Assert.Equal("open", view.RoomWalls["left"]);   // west -> hall
-        Assert.Equal("open", view.RoomWalls["right"]);
-        Assert.Equal("open", view.RoomWalls["behind"]);
-
-        var play = world.BuildPlayContext("Townie");
-        ((IWebEntityWorld)world).AttachWebEntities("Townie", play);
-        Assert.NotNull(play.FirstPerson);
+        var view = world.BuildFirstPersonView("Walker");
+        Assert.Equal("grid", view.Mode);
+        Assert.Equal("city", view.SceneStyle);
+        Assert.NotEmpty(view.Cells);
+        Assert.True(view.RelativeExits.ContainsKey("ahead"));
     }
 
     [Fact]
