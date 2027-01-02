@@ -44,6 +44,7 @@ public sealed class RoomDescriptionDeduplicationTests
 
     private static string Clean(string text)
     {
+        text = Regex.Replace(text, "\uE003[^\uE004]*\uE004", "");
         text = Regex.Replace(text, "\uE000[^\uE001]*\uE001", "").Replace("\uE002", "");
         return Regex.Replace(ColorMarkup.Strip(text), "\x1b\\[[0-9;]*m", "");
     }
@@ -83,6 +84,11 @@ public sealed class RoomDescriptionDeduplicationTests
         var web = _world.AnnotateWebText(_c.Name, raw, color);
         Assert.Null(Here(web));
         AssertBalanced(web);
+        foreach (var line in web.Split((char)10))
+        {
+            var marker = line.IndexOf((char)0xE003);
+            if (marker >= 0) Assert.Equal(0, marker);
+        }
 
         var clean = Clean(web);
         Assert.DoesNotContain("\n\n", clean.Replace("\r", ""));
@@ -115,6 +121,35 @@ public sealed class RoomDescriptionDeduplicationTests
     }
 
     [Theory]
+    [InlineData("en", true)]
+    [InlineData("en", false)]
+    [InlineData("zh-TW", true)]
+    [InlineData("zh-TW", false)]
+    public void Omitting_described_npcs_keeps_following_lines_separate(string lang, bool color)
+    {
+        Setup(lang);
+        var other = Character.CreateNew("Alice");
+        _world.Join(other);
+        other.Area = AreaKind.Town;
+        other.TownRoom = TownRoom.Tavern;
+
+        var web = Web(color);
+        Assert.Null(Here(web));
+        AssertBalanced(web);
+        var lines = Clean(web).Replace("\r", "").Split('\n');
+        var present = lines.Single(l => l.Contains("Alice") && l.Contains(lang == "en" ? "Present:" : "在場："));
+        Assert.StartsWith(lang == "en" ? "Present:" : "在場：", present);
+        foreach (var line in web.Split('\n'))
+        {
+            var marker = line.IndexOf('\uE003');
+            if (marker < 0) continue;
+            // Carriage returns retained from a deleted preceding line may precede the marker.
+            var prefix = Regex.Replace(line.Substring(0, marker), "\x1b\\[[0-9;]*m", "");
+            Assert.True(prefix.Length == 0 || prefix == "\r", line);
+        }
+    }
+
+    [Theory]
     [InlineData("en")]
     [InlineData("zh-TW")]
     public void Unmentioned_npcs_monsters_players_and_items_remain_listed(string lang)
@@ -140,8 +175,7 @@ public sealed class RoomDescriptionDeduplicationTests
 
         Describe("Quiet tables fill the room.", "房間裡擺著安靜的桌子。");
         var raw = Raw();
-        Assert.Equal(ColorMarkup.ToAnsi(raw, true), Regex.Replace(Regex.Replace(_world.AnnotateWebText(_c.Name, raw, true),
-            "\uE000[^\uE001]*\uE001", ""), "\uE002", ""));
+        Assert.Equal(ColorMarkup.ToAnsi(raw, true), Regex.Replace(Regex.Replace(Regex.Replace(_world.AnnotateWebText(_c.Name, raw, true), "\uE003[^\uE004]*\uE004", ""), "\uE000[^\uE001]*\uE001", ""), "\uE002", ""));
         Assert.Contains("(barkeep)", Here(Web())!);
         Assert.Contains("(scout)", Here(Web())!);
     }
@@ -322,7 +356,7 @@ public sealed class RoomDescriptionDeduplicationTests
     }
 
     private List<string> PanelButtons() => Panel().Entities
-        .Where(e => !(e.Kind == "npc" && PanelHides(e)))
+        .Where(e => !PanelHides(e))
         .Select(e => e.Kind + ":" + e.Id).ToList();
 
     private bool PanelHides(PlayEntity e) => Panel().DescribedNpcRefs.Contains(e.Ref);
@@ -330,7 +364,7 @@ public sealed class RoomDescriptionDeduplicationTests
     [Theory]
     [InlineData("en")]
     [InlineData("zh-TW")]
-    public void Panel_hides_only_npcs_linked_in_latest_description(string lang)
+    public void Panel_hides_only_entities_tappable_in_latest_room_output(string lang)
     {
         Setup(lang);
         var other = Character.CreateNew("Alice");
@@ -346,13 +380,14 @@ public sealed class RoomDescriptionDeduplicationTests
         Web();
         var buttons = PanelButtons();
         Assert.DoesNotContain("npc:barkeep", buttons);
-        Assert.Contains("npc:scout", buttons);
-        Assert.Contains("player:Alice", buttons);
-        Assert.Contains("item:pineapple", buttons);
+        Assert.DoesNotContain("npc:scout", buttons); // Listed as a tappable link on the Here line.
+        Assert.DoesNotContain("player:Alice", buttons);
+        Assert.DoesNotContain("item:pineapple", buttons);
 
         // The description link still opens the hidden NPC's actions.
         var context = Panel();
-        var hidden = Assert.Single(context.DescribedNpcRefs);
+        var hidden = context.Entities.Single(e => e.Kind == "npc" && e.Id == "barkeep").Ref;
+        Assert.Contains(hidden, context.DescribedNpcRefs);
         Assert.Contains(context.ContextEntities, e => e.Ref == hidden && e.Type == "npc" && e.Actions.Count > 0);
         Assert.True(_world.ExecuteWebEntity(_c.Name, hidden, "look", "", "").Ok);
 
@@ -360,11 +395,25 @@ public sealed class RoomDescriptionDeduplicationTests
         _world.AnnotateWebText(_c.Name, ColorMarkup.Wrap("title", "A scout waves."), true);
         Assert.Equal(buttons, PanelButtons());
 
+        _world.State.TownGround[TownRoom.Tavern].Add(new Item
+        {
+            Name = "Fresh Coin", ShortId = "freshcoin", Kind = ItemKind.Misc
+        });
+        Assert.Contains("item:freshcoin", PanelButtons());
+
         Describe("Nothing but quiet tables.", "只有安靜的桌子。");
         Assert.DoesNotContain("npc:barkeep", PanelButtons()); // Still based on the latest rendered description.
         Web();
-        Assert.Contains("npc:barkeep", PanelButtons());
+        Assert.Empty(PanelButtons()); // The fresh look lists every entity in the log.
+
+        var scoutBefore = Npc("scout");
+        _world.State.LiveNpcs.Remove(scoutBefore);
+        Web();
+        Assert.DoesNotContain(PanelButtons(), b => b == "npc:scout");
+        _world.State.LiveNpcs.Add(scoutBefore);
         Assert.Contains("npc:scout", PanelButtons());
+        Web();
+        Assert.DoesNotContain("npc:scout", PanelButtons());
 
         // The panel also tracks descriptions when plain output already removed every NPC.
         var bark = Label(Npc("barkeep"));
@@ -416,7 +465,7 @@ public sealed class RoomDescriptionDeduplicationTests
     [Theory]
     [InlineData("en")]
     [InlineData("zh-TW")]
-    public void Panel_keeps_monsters_mentioned_in_dungeon_description(string lang)
+    public void Panel_hides_dungeon_monsters_listed_as_tappable_links(string lang)
     {
         Setup(lang, TownRoom.DungeonGate);
         Assert.True(_world.ExecuteText(_c.Name, "enter").Ok);
@@ -433,7 +482,26 @@ public sealed class RoomDescriptionDeduplicationTests
 
         Web();
         var buttons = PanelButtons();
-        Assert.Contains("monster:goblin", buttons);
+        Assert.DoesNotContain("monster:goblin", buttons);
         Assert.DoesNotContain("npc:barkeep", buttons);
+
+        tile.Monsters.Add(new MonsterSpawn { PlacementId = "panel-slime", TemplateId = "slime", Kind = "monster", Name = "Slime", ZhName = "史萊姆", Hp = 10, MaxHp = 10 });
+        tile.Npcs.Add(new MonsterSpawn { PlacementId = "panel-scout", TemplateId = "scout", Kind = "npc", Name = "Scout", ZhName = "斥候", Hp = 10, MaxHp = 10 });
+        buttons = PanelButtons();
+        Assert.Contains("monster:slime", buttons);
+        Assert.Contains("npc:scout", buttons);
+
+        Web();
+        buttons = PanelButtons();
+        Assert.DoesNotContain("monster:slime", buttons);
+        Assert.DoesNotContain("npc:scout", buttons);
+
+        tile.GroundItems.Add(new Item { Name = "Coin", ShortId = "coin", Kind = ItemKind.Misc });
+        tile.Chests.Add(new Chest { Id = "chest" });
+        Assert.Contains("item:coin", PanelButtons());
+        Assert.Contains(PanelButtons(), b => b.StartsWith("chest:"));
+        Web();
+        Assert.DoesNotContain("item:coin", PanelButtons());
+        Assert.DoesNotContain(PanelButtons(), b => b.StartsWith("chest:"));
     }
 }

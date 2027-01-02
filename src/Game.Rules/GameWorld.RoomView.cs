@@ -25,6 +25,7 @@ namespace Game.Core
             public int DescriptionEnd = -1;
             public int ListLine = -1;
             public int ListStart = -1;
+            public int PlainLength = 0;
             public List<RoomViewEntry> Entries = new List<RoomViewEntry>();
         }
 
@@ -171,6 +172,8 @@ namespace Game.Core
             public int Base;
             public RoomView View = null!;
             public HashSet<string> Described = new HashSet<string>(StringComparer.Ordinal);
+            public HashSet<string> Tappable = new HashSet<string>(StringComparer.Ordinal);
+            public string Id = "";
         }
 
         private static bool[]? GetRoomViewDeletions(RoomView view, int length, HashSet<string> described,
@@ -221,7 +224,7 @@ namespace Game.Core
         private sealed class LatestPanelDescription
         {
             public string Location = "";
-            public Dictionary<string, object> Npcs = new Dictionary<string, object>(StringComparer.Ordinal);
+            public Dictionary<string, WebNode> Entities = new Dictionary<string, WebNode>(StringComparer.Ordinal);
         }
 
         private readonly Dictionary<string, LatestPanelDescription> _latestPanelDescriptions =
@@ -230,13 +233,12 @@ namespace Game.Core
         private void RememberPanelDescription(PlayerState p, List<RoomViewAnnotation> annotations, List<WebNode> current)
         {
             if (annotations.Count == 0) return;
-            var latest = annotations[annotations.Count - 1];
-            var record = new LatestPanelDescription { Location = latest.View.Location };
+            var annotation = annotations[annotations.Count - 1];
+            var record = new LatestPanelDescription { Location = annotation.View.Location };
             foreach (var n in current)
             {
-                if (n.Source is MonsterSpawn npc && IsRoomNpc(npc) && !n.Historical &&
-                    n.View.Type == "npc" && n.Where == "room" && latest.Described.Contains(n.View.Ref))
-                    record.Npcs[n.View.Ref] = npc;
+                if (!n.Historical && n.Source != null && annotation.Tappable.Contains(n.View.Ref))
+                    record.Entities[n.View.Ref] = n;
             }
             _latestPanelDescriptions[p.Name] = record;
         }
@@ -251,16 +253,17 @@ namespace Game.Core
                 return;
             }
 
-            foreach (var reference in latest.Npcs.Keys.ToList())
+            foreach (var reference in latest.Entities.Keys.ToList())
             {
-                var source = latest.Npcs[reference];
-                var present = nodes.Any(n => !n.Historical && n.View.Type == "npc" && n.Where == "room" &&
-                    n.View.Ref == reference && ReferenceEquals(n.Source, source)) &&
-                    source is MonsterSpawn npc && IsRoomNpc(npc) && npc.Hp > 0;
+                var previous = latest.Entities[reference];
+                var present = nodes.Any(n => !n.Historical && n.View.Ref == reference &&
+                    n.View.Type == previous.View.Type && n.Where == previous.Where &&
+                    ReferenceEquals(n.Source, previous.Source));
+                if (previous.Source is MonsterSpawn creature && creature.Hp <= 0) present = false;
                 if (present)
                     play.DescribedNpcRefs.Add(reference);
                 else
-                    latest.Npcs.Remove(reference);
+                    latest.Entities.Remove(reference);
             }
         }
 
@@ -271,6 +274,7 @@ namespace Game.Core
                 view.Player = player.Name;
                 view.Location = WebLocation(player);
                 view.Text = text;
+                view.PlainLength = ColorMarkup.Strip(text).Length;
                 if (!_roomViews.TryGetValue(player.Name, out var views))
                 {
                     views = new Dictionary<string, RoomView>(StringComparer.Ordinal);

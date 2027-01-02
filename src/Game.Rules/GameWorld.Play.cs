@@ -161,6 +161,7 @@ namespace Game.Core
                 {
                     var entity = new PlayEntity
                     {
+                        Ref = WebRef(item),
                         Id = EntityLabel.ItemId(item),
                         Name = ColorMarkup.Strip(EntityLabel.Item(item, lang, 1, 1)),
                         Kind = "item",

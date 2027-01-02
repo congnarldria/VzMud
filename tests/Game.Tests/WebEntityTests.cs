@@ -66,6 +66,7 @@ public sealed class WebEntityTests
 
     private static string StripWeb(string markup)
     {
+        markup = Regex.Replace(markup, "\uE003[^\uE004]*\uE004", "");
         markup = Regex.Replace(markup, "\uE000[^\uE001]*\uE001", "");
         return markup.Replace("\uE002", "");
     }

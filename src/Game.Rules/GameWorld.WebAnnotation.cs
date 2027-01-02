@@ -142,7 +142,7 @@ namespace Game.Core
                 var plainOffset = 0;
                 var roomAnnotations = (stripped == plainAll ? FindRoomViews(p, raw) : new List<KeyValuePair<int, RoomView>>())
                     .Select(v => new RoomViewAnnotation { Base = v.Key, View = v.Value }).ToList();
-                var suppressSeparator = false;
+                var previousRemoved = false;
                 var lines = ansi.Split('\n');
                 for (var li = 0; li < lines.Length; li++)
                 {
@@ -186,22 +186,42 @@ namespace Game.Core
                             if (begin >= view.DescriptionStart && finish <= view.DescriptionEnd)
                                 annotation.Described.Add(span.Ref);
                         }
+                        var relative = plainOffset - annotation.Base;
+                        if (relative >= 0 && relative < view.PlainLength)
+                        {
+                            foreach (var span in spans)
+                            {
+                                var node = span.Node;
+                                if (node == null || node.Historical) continue;
+                                if (span.Type == "exit" || span.Type == "wall" || span.Type == "door") continue;
+                                if (current.Any(n => !n.Historical && n.View.Ref == span.Ref &&
+                                    n.View.Type == span.Type && ReferenceEquals(n.Source, node.Source)))
+                                    annotation.Tappable.Add(span.Ref);
+                            }
+                        }
                         if (plainOffset == annotation.Base + view.ListStart)
                             removed = GetRoomViewDeletions(view, plain.Length, annotation.Described, current, spans, out removeLine);
                     }
 
-                    if (li > 0)
+                    // Remove only the terminator of each deleted line.
+                    if (li > 0 && !previousRemoved)
                     {
-                        if (suppressSeparator)
+                        if (!(removeLine && li == lines.Length - 1))
+                            output.Append((char)10);
+                    }
+                    previousRemoved = removeLine;
+
+                    if (!removeLine)
+                    {
+                        foreach (var annotation in roomAnnotations)
                         {
-                            suppressSeparator = false;
-                            if (removeLine && li < lines.Length - 1) suppressSeparator = true;
+                            var relative = plainOffset - annotation.Base;
+                            if (relative < 0 || relative >= annotation.View.PlainLength) continue;
+                            if (annotation.Id.Length == 0)
+                                annotation.Id = WebRef(annotation) + "-room";
+                            output.Append('\uE003').Append(annotation.Id).Append('\uE004');
+                            break;
                         }
-                        else if (removeLine)
-                        {
-                            if (li < lines.Length - 1) suppressSeparator = true;
-                        }
-                        else output.Append('\n');
                     }
 
                     var starts = spans.ToDictionary(s => s.Start);
