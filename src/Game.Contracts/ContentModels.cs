@@ -167,6 +167,23 @@ namespace Game.Core
         public bool Custom { get; set; }
         /// <summary>Building id. Rooms sharing an id form one building; empty means outdoors. Null uses the default.</summary>
         public string? Building { get; set; }
+        /// <summary>First-person scenery style: city, interior, arena or dungeon. Empty picks a default from the room.</summary>
+        public string? SceneStyle { get; set; }
+        /// <summary>Scenery props drawn in the first-person view, taken from the room description.</summary>
+        public List<SceneProp>? Scene { get; set; }
+    }
+
+    /// <summary>One scenery prop in the first-person view.</summary>
+    public sealed class SceneProp
+    {
+        /// <summary>Prop kind, for example fountain, stall, hearth or bookshelves. Unknown kinds are ignored.</summary>
+        public string Type { get; set; } = "";
+        /// <summary>Placement: ahead, center, left, right, far, near, far-left, far-right, near-left or near-right.</summary>
+        public string Pos { get; set; } = "ahead";
+        public string? Color { get; set; }
+        public string? Color2 { get; set; }
+        /// <summary>Optional entity id that is drawn next to this prop, for example merchant.</summary>
+        public string? Near { get; set; }
     }
 
     public sealed class ShopEntry

@@ -122,6 +122,7 @@ namespace Game.Core
             if (c.Area != AreaKind.Dungeon)
             {
                 BuildFirstPersonRoom(player, view, context);
+                FillScene(player, view);
                 return view;
             }
 
@@ -185,6 +186,7 @@ namespace Game.Core
             }
 
             view.Cells.Sort((a, b) => a.Depth != b.Depth ? a.Depth.CompareTo(b.Depth) : a.Lateral.CompareTo(b.Lateral));
+            FillScene(player, view);
             return view;
         }
 

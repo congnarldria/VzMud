@@ -23,6 +23,26 @@ namespace Game.Core
         public Dictionary<string, string> RoomLabels { get; set; } = new Dictionary<string, string>();
         public List<FirstPersonMarker> RoomMarkers { get; set; } = new List<FirstPersonMarker>();
         public string Floor { get; set; } = "";
+        /// <summary>Scenery style: city (outdoor town street), interior, arena or dungeon.</summary>
+        public string SceneStyle { get; set; } = "";
+        /// <summary>Stable seed from the room or tile id, used to vary procedural scenery.</summary>
+        public int SceneSeed { get; set; }
+        /// <summary>Room or tile key, for example town:square.</summary>
+        public string SceneKey { get; set; } = "";
+        /// <summary>Public scenery props for the current room or tile. Unknown prop types are removed.</summary>
+        public List<ScenePropView> Scene { get; set; } = new List<ScenePropView>();
+        /// <summary>Relative exits: ahead, left, right, behind, up, down. Values are the compass direction.</summary>
+        public Dictionary<string, string> RelativeExits { get; set; } = new Dictionary<string, string>();
+    }
+
+    public sealed class ScenePropView
+    {
+        public string Type { get; set; } = "";
+        public string Pos { get; set; } = "ahead";
+        public string Color { get; set; } = "";
+        public string Color2 { get; set; } = "";
+        /// <summary>Entity id drawn next to this prop, or empty.</summary>
+        public string Near { get; set; } = "";
     }
 
     public sealed class FirstPersonCell
