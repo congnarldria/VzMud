@@ -355,9 +355,7 @@ namespace Game.Core
                 {
                     for (var x = 0; x < width; x++)
                     {
-                        var explored = HasExplored(player, mapId, x, y);
-                        var visible = explored && Directions.Manhattan(c.X, c.Y, x, y) <= 3;
-                        snap.Tiles.Add(BuildTileSnapshot(player, x, y, explored, visible));
+                        snap.Tiles.Add(BuildMapTileForPlayer(player, x, y));
                     }
                 }
 
@@ -1121,7 +1119,27 @@ namespace Game.Core
             character.Y = y;
         }
 
-        private MinimapTile BuildTileSnapshot(PlayerState player, int x, int y, bool explored, bool visible)
+        /// <summary>Which entity categories the map reveals on a dungeon tile.</summary>
+        private sealed class MapEntityPermissions
+        {
+            public bool Monsters;
+            public bool Npcs;
+            public bool Players;
+            public bool Party;
+            public bool Chests;
+            public bool Loot;
+        }
+
+        /// <summary>Builds the map tile with the map's exploration and distance rules.</summary>
+        private MinimapTile BuildMapTileForPlayer(PlayerState player, int x, int y, MapEntityPermissions? permissions = null)
+        {
+            var c = player.Character;
+            var explored = HasExplored(player, CurrentMapId(player), x, y);
+            var visible = explored && Directions.Manhattan(c.X, c.Y, x, y) <= 3;
+            return BuildTileSnapshot(player, x, y, explored, visible, permissions);
+        }
+
+        private MinimapTile BuildTileSnapshot(PlayerState player, int x, int y, bool explored, bool visible, MapEntityPermissions? permissions = null)
         {
             var tile = new MinimapTile
             {
@@ -1199,13 +1217,21 @@ namespace Game.Core
                     }
                 }
 
+                var currentDungeon = x == player.Character.X && y == player.Character.Y;
+                var shared = permissions ?? new MapEntityPermissions();
+                shared.Monsters = visible && !foggy && canSeeMonsters;
+                shared.Npcs = currentDungeon || (visible && !foggy && mapReveal);
+                shared.Players = visible && !foggy && canSeeOthers;
+                shared.Party = visible && !foggy;
+                shared.Chests = (currentDungeon || (visible && !foggy)) && canSeeChests;
+                shared.Loot = visible && (isCurrentTile || mapReveal);
+
                 if (visible && !foggy)
                 {
-                    tile.MonsterCount = canSeeMonsters ? dungeon.Monsters.Count(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)) : 0;
-                    tile.NpcCount = (isCurrentTile || mapReveal) ? dungeon.Npcs.Count : 0;
+                    tile.MonsterCount = shared.Monsters ? dungeon.Monsters.Count(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)) : 0;
                     CountPlayersOnTile(player, x, y, out var pCount, out var partyCount);
-                    tile.PlayerCount = canSeeOthers ? pCount : 0;
-                    tile.PartyCount = partyCount;
+                    tile.PlayerCount = shared.Players ? pCount : 0;
+                    tile.PartyCount = shared.Party ? partyCount : 0;
                     if (!isCurrentTile && !mapReveal && !canSeeMonsters && !canSeeOthers && partyCount == 0)
                     {
                         tile.OccupantCount = 0;
@@ -1217,16 +1243,10 @@ namespace Game.Core
                     tile.OccupantCount = 0;
                 }
 
-                var currentDungeon = x == player.Character.X && y == player.Character.Y;
-                if (currentDungeon || (visible && !foggy && IsMapRevealEnabled(MapIds.Dungeon(1))))
-                {
-                    tile.NpcCount = !foggy || currentDungeon ? dungeon.Npcs.Count : 0;
-                }
+                tile.NpcCount = shared.Npcs ? dungeon.Npcs.Count : 0;
                 if (currentDungeon || (visible && !foggy))
                 {
-                    tile.ChestCount = currentDungeon || IsMapRevealEnabled(MapIds.Dungeon(1)) ||
-                                      CanSenseDynamicOnTile(player, x, y, "chest", out _)
-                        ? dungeon.Chests.Count : 0;
+                    tile.ChestCount = shared.Chests ? dungeon.Chests.Count : 0;
                     tile.EntitySummary = ColorMarkup.Strip(MapEntitiesLine(player, x, y, Lang(player)));
                 }
 

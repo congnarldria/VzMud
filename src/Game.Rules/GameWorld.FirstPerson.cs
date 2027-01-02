@@ -253,21 +253,47 @@ namespace Game.Core
                 return display + "(" + id + ")";
             }
 
-            var foggy = dungeon && Map[x, y].TileEffects.Any(e => e != null && e.ExpiresAtMs > nowMs && string.Equals(e.SkillId, "fog", StringComparison.OrdinalIgnoreCase));
-            var reveal = IsMapRevealEnabled(mapId);
-            var dist = Math.Abs(c.X - x) + Math.Abs(c.Y - y);
+            // Same visibility rules as the map. The player's own tile always shows its entities.
+            var permissions = new MapEntityPermissions
+            {
+                Monsters = true, Npcs = true, Players = true, Party = true, Chests = true, Loot = true
+            };
+            MinimapTile? mapTile = null;
+            if (dungeon && !here)
+            {
+                mapTile = BuildMapTileForPlayer(player, x, y, permissions);
+                if (!mapTile.Explored)
+                {
+                    permissions.Monsters = false;
+                    permissions.Npcs = false;
+                    permissions.Players = false;
+                    permissions.Party = false;
+                    permissions.Chests = false;
+                    permissions.Loot = false;
+                }
+            }
 
-            // Creatures and floor objects on visible tiles.
+            var ownFog = dungeon && here && Map[x, y].TileEffects.Any(e => e != null && e.ExpiresAtMs > nowMs && string.Equals(e.SkillId, "fog", StringComparison.OrdinalIgnoreCase));
+            if (ownFog)
+            {
+                permissions.Monsters = false;
+                permissions.Npcs = false;
+                permissions.Chests = false;
+                permissions.Loot = false;
+            }
+
             var monsters = new List<MonsterSpawn>();
             var npcs = new List<MonsterSpawn>();
             if (dungeon)
             {
-                // Creatures in the line of sight are seen directly, so they appear live as they approach.
-                if (!foggy)
+                var t = Map[x, y];
+                if (permissions.Monsters)
+                    monsters.AddRange(t.Monsters.Where(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)));
+                if (permissions.Npcs)
                 {
-                    monsters.AddRange(Map[x, y].Monsters.Where(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)));
-                    npcs.AddRange(Map[x, y].Npcs);
-                    monsters.AddRange(Map[x, y].Monsters.Where(m => string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)));
+                    npcs.AddRange(t.Npcs);
+                    if (here)
+                        monsters.AddRange(t.Monsters.Where(m => string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)));
                 }
             }
             else if (here)
@@ -296,9 +322,8 @@ namespace Game.Core
             {
                 if (!o.Online || ReferenceEquals(o, player) || !SameMap(player, o)) continue;
                 if (o.Character.X != x || o.Character.Y != y) continue;
-                if (foggy && !here) continue;
                 var party = !string.IsNullOrEmpty(player.PartyId) && player.PartyId == o.PartyId;
-                if (dungeon && !here && !reveal && !party && !CanSenseDynamicOnTile(player, x, y, "player", out _)) continue;
+                if (!(party ? permissions.Party : permissions.Players)) continue;
                 var reference = WebRef(o);
                 markers.Add(new FirstPersonMarker { Ref = reference, Type = "player", Label = o.Name });
                 AddContext(reference, "player", o.Name, zh ? "玩家" : "Player");
@@ -312,10 +337,15 @@ namespace Game.Core
             if (dungeon)
             {
                 var t = Map[x, y];
-                chests = !foggy ? t.Chests.ToList() : new List<Chest>();
-                corpses = !foggy ? t.Corpses.ToList() : new List<Corpse>();
-                items = !foggy ? t.GroundItems.ToList() : new List<Item>();
-                gold = !foggy ? t.GroundGold : 0;
+                chests = permissions.Chests ? t.Chests.ToList() : new List<Chest>();
+                corpses = permissions.Loot ? t.Corpses.ToList() : new List<Corpse>();
+                items = permissions.Loot ? t.GroundItems.ToList() : new List<Item>();
+                gold = permissions.Loot ? t.GroundGold : 0;
+                if (!here)
+                {
+                    // On distant tiles the map only reports corpses that still hold loot.
+                    corpses = corpses.Where(co => co.Items.Count > 0 || co.Gold > 0).ToList();
+                }
             }
             else if (here)
             {
@@ -369,7 +399,8 @@ namespace Game.Core
             }
 
             // Tile and edge states (traps) only when this viewer can perceive them.
-            foreach (var st in CollectVisibleStatesForTile(player, x, y))
+            var tileStates = mapTile != null ? mapTile.VisibleStates : CollectVisibleStatesForTile(player, x, y);
+            foreach (var st in tileStates)
             {
                 markers.Add(new FirstPersonMarker { Type = "trap", Label = st.Name, Side = st.Side });
             }

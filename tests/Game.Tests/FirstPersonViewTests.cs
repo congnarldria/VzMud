@@ -156,7 +156,7 @@ public class FirstPersonViewTests
     }
 
     [Fact]
-    public void Monsters_on_visible_tiles_ahead_are_shown()
+    public void Monsters_ahead_need_the_same_sensing_as_the_map()
     {
         var world = NewWorld(906);
         var ch = Character.CreateNew("Plain");
@@ -167,7 +167,10 @@ public class FirstPersonViewTests
         var view = world.BuildFirstPersonView("Plain");
         var ahead = Cell(view, 1, 0);
         Assert.NotNull(ahead);
-        Assert.NotNull(ahead);
-        Assert.Contains(ahead!.Markers, m => m.Type == "monster" && m.Label.Contains("(goblin)"));
+        Assert.DoesNotContain(ahead!.Markers, m => m.Type == "monster");
+
+        ch.SkillLevels["beast-sense"] = 2;
+        var sensed = world.BuildFirstPersonView("Plain");
+        Assert.Contains(Cell(sensed, 1, 0)!.Markers, m => m.Type == "monster" && m.Label.Contains("(goblin)"));
     }
 }
