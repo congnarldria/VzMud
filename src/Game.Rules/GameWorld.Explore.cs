@@ -770,6 +770,7 @@ namespace Game.Core
             var c = player.Character;
             var lang = Lang(player);
             var sb = new StringBuilder();
+            var view = new RoomView();
             if (player.BattleId != null && _state.Battles.ContainsKey(player.BattleId))
             {
                 sb.AppendLine(BattleEngine.Render(_state.Battles[player.BattleId], lang));
@@ -780,7 +781,15 @@ namespace Game.Core
             Reveal(player);
             if (c.Area == AreaKind.Town)
             {
-                sb.AppendLine(ColorMarkup.Wrap("title", Loc.F(lang, "look.town", TownNameLive(player, c.TownRoom), TownDescriptionLive(player, c.TownRoom), ColorMarkup.Wrap("exit", TownExitsLive(player, c.TownRoom)))));
+                var townDescription = TownDescriptionLive(player, c.TownRoom);
+                var townArgs = new object[] { TownNameLive(player, c.TownRoom), townDescription, ColorMarkup.Wrap("exit", TownExitsLive(player, c.TownRoom)) };
+                var townHeader = ColorMarkup.Wrap("title", Loc.F(lang, "look.town", townArgs));
+                sb.AppendLine(townHeader);
+                if (TryRoomDescriptionRange(Loc.T(lang, "look.town"), townArgs, townHeader, out var descStart, out var descEnd))
+                {
+                    view.DescriptionStart = descStart;
+                    view.DescriptionEnd = descEnd;
+                }
                 var townMonsters = TownMonsters(c.TownRoom);
                 if (townMonsters.Count > 0)
                 {
@@ -796,7 +805,7 @@ namespace Game.Core
                 var npcs = NpcsHere(player);
                 if (npcs.Count > 0)
                 {
-                    sb.AppendLine(Loc.F(lang, "look.npcs", EntityLabel.JoinCreatures(npcs, lang)));
+                    AppendRoomNpcs(sb, view, npcs, lang, townDescription);
                 }
 
                 AppendTownChests(sb, player);
@@ -807,12 +816,15 @@ namespace Game.Core
                 }
 
                 AppendGround(sb, player);
-                return sb.ToString().TrimEnd();
+                return RememberRoomView(player, view, sb.ToString().TrimEnd());
             }
 
             var tile = Map[c.X, c.Y];
             sb.AppendLine(ColorMarkup.Wrap("title", Loc.F(lang, "look.dungeon", c.X, c.Y, tile.Depth, Loc.DirectionName(lang, c.Facing))));
-            sb.AppendLine(TileDescription(player, tile));
+            var tileDescription = TileDescription(player, tile);
+            view.DescriptionStart = ColorMarkup.Strip(sb.ToString()).Length;
+            view.DescriptionEnd = view.DescriptionStart + ColorMarkup.Strip(tileDescription).Length;
+            sb.AppendLine(tileDescription);
             var effLines = FormatTileEffectLines(tile, lang);
             if (!string.IsNullOrEmpty(effLines)) sb.Append(effLines);
             var exits = Map.Exits(c.X, c.Y).Select(d => Loc.DirectionName(lang, d));
@@ -824,7 +836,7 @@ namespace Game.Core
 
             if (tile.Npcs.Count > 0)
             {
-                sb.AppendLine(Loc.F(lang, "look.npcs", EntityLabel.JoinCreatures(tile.Npcs, lang)));
+                AppendRoomNpcs(sb, view, tile.Npcs, lang, tileDescription);
             }
 
             AppendChests(sb, player);
@@ -838,7 +850,7 @@ namespace Game.Core
             }
 
             sb.Append(Loc.F(lang, "look.party", PartyMembers(player).Count, CountOnTile(c.X, c.Y), DungeonMap.MaxOccupantsPerTile));
-            return sb.ToString();
+            return RememberRoomView(player, view, sb.ToString());
         }
 
         private void AppendGround(StringBuilder sb, PlayerState player)

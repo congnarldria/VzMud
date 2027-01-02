@@ -140,10 +140,12 @@ namespace Game.Core
                 var output = new StringBuilder();
                 var section = "";
                 var plainOffset = 0;
+                var roomAnnotations = (stripped == plainAll ? FindRoomViews(p, raw) : new List<KeyValuePair<int, RoomView>>())
+                    .Select(v => new RoomViewAnnotation { Base = v.Key, View = v.Value }).ToList();
+                var suppressSeparator = false;
                 var lines = ansi.Split('\n');
                 for (var li = 0; li < lines.Length; li++)
                 {
-                    if (li > 0) output.Append('\n');
                     var line = lines[li].Replace("\uE000", "").Replace("\uE001", "").Replace("\uE002", "");
                     var chars = new StringBuilder();
                     var before = new List<StringBuilder> { new StringBuilder() };
@@ -170,12 +172,45 @@ namespace Game.Core
                         lineRoles[j] = useRoles && plainOffset + j < roles.Count ? roles[plainOffset + j] : "";
                     var spans = FindWebSpans(p, plain, all, section, lineRoles);
                     spans.Sort((a, b) => a.Start.CompareTo(b.Start));
+                    bool[]? removed = null;
+                    var removeLine = false;
+                    foreach (var annotation in roomAnnotations)
+                    {
+                        var view = annotation.View;
+                        foreach (var span in spans)
+                        {
+                            if (span.Type != "npc" || span.Node == null || span.Node.Historical ||
+                                span.Node.Where != "room") continue;
+                            var begin = plainOffset + span.Start - annotation.Base;
+                            var finish = plainOffset + span.End - annotation.Base;
+                            if (begin >= view.DescriptionStart && finish <= view.DescriptionEnd)
+                                annotation.Described.Add(span.Ref);
+                        }
+                        if (plainOffset == annotation.Base + view.ListStart)
+                            removed = GetRoomViewDeletions(view, plain.Length, annotation.Described, current, spans, out removeLine);
+                    }
+
+                    if (li > 0)
+                    {
+                        if (suppressSeparator)
+                        {
+                            suppressSeparator = false;
+                            if (removeLine && li < lines.Length - 1) suppressSeparator = true;
+                        }
+                        else if (removeLine)
+                        {
+                            if (li < lines.Length - 1) suppressSeparator = true;
+                        }
+                        else output.Append('\n');
+                    }
+
                     var starts = spans.ToDictionary(s => s.Start);
                     var ends = spans.ToDictionary(s => s.End - 1);
                     for (var j = 0; j <= plain.Length; j++)
                     {
                         output.Append(before[j]);
                         if (j == plain.Length) break;
+                        if (removeLine || (removed != null && removed[j])) continue;
                         if (starts.TryGetValue(j, out var start))
                             output.Append(WebEntityMarkup.Open).Append(start.Type).Append('|').Append(start.Ref).Append(WebEntityMarkup.Sep);
                         output.Append(plain[j]);
