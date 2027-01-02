@@ -1,0 +1,383 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Game.Core
+{
+    public sealed partial class GameWorld
+    {
+        /// <summary>How many tiles ahead the first-person grid view reaches.</summary>
+        public const int FirstPersonDepth = 4;
+
+        private const int FirstPersonHalfWidth = 2;
+
+        private bool FirstPersonWalkable(PlayerState player, int x, int y)
+        {
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                return Map.Walkable(x, y) && !IsTileBlockedByWall(x, y);
+            }
+
+            var am = CurrentAreaMap(player);
+            return am.InBounds(x, y) && am.Walkable(x, y);
+        }
+
+        private bool FirstPersonInBounds(PlayerState player, int x, int y)
+        {
+            if (player.Character.Area == AreaKind.Dungeon) return Map.InBounds(x, y);
+            return CurrentAreaMap(player).InBounds(x, y);
+        }
+
+        private SecretPassageDef? FindSecretPassageEitherSide(PlayerState player, int x, int y, Direction dir)
+        {
+            var mapId = CurrentMapId(player);
+            var sp = FindSecretPassage(mapId, x, y, dir);
+            if (sp != null) return sp;
+            Directions.Offset(dir, out var dx, out var dy);
+            var list = Content.World?.SecretPassages;
+            if (list == null) return null;
+            var back = Directions.Opposite(dir);
+            foreach (var other in list)
+            {
+                if (other == null || other.OneWay) continue;
+                if (!string.Equals(other.MapId, mapId, StringComparison.OrdinalIgnoreCase)) continue;
+                if (other.DestX == x && other.DestY == y && other.X == x + dx && other.Y == y + dy &&
+                    Directions.TryParse(other.Side, out var od) && od == back)
+                {
+                    return other;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Edge code as the viewer perceives it: open, wall, door-open, door-closed, door-locked or secret.
+        /// Undiscovered secret passages and secret edges are plain walls.
+        /// </summary>
+        private string FirstPersonEdgeCode(PlayerState player, int x, int y, Direction dir)
+        {
+            if (!FirstPersonInBounds(player, x, y))
+            {
+                return "wall";
+            }
+
+            var edge = GetCurrentEdge(player, x, y, dir);
+            var code = edge.SnapshotCode(IsSecretEdgeDiscovered(player, edge), _state.Clock.NowMs);
+            Directions.Offset(dir, out var dx, out var dy);
+            var beyondWalkable = FirstPersonWalkable(player, x + dx, y + dy);
+
+            var sp = FindSecretPassageEitherSide(player, x, y, dir);
+            if (sp != null)
+            {
+                if (!HasDiscoveredSecret(player, sp.Id)) return "wall";
+                // A discovered passage to an adjacent tile is an opening; otherwise it is a passage in the wall face.
+                if (sp.DestX == x + dx && sp.DestY == y + dy && beyondWalkable) return "open";
+                if (sp.X == x + dx && sp.Y == y + dy && beyondWalkable) return "open";
+                return "secret";
+            }
+
+            if ((code == "open" || code == "door-open") && !beyondWalkable)
+            {
+                return "wall";
+            }
+
+            if (code.StartsWith("door-", StringComparison.Ordinal) && !beyondWalkable && code != "door-open")
+            {
+                return code;
+            }
+
+            return code;
+        }
+
+        private static bool FirstPersonSightPasses(string code)
+        {
+            return code == "open" || code == "door-open";
+        }
+
+        /// <summary>Computes the visible cells of the first-person grid view for a player.</summary>
+        public FirstPersonView BuildFirstPersonView(string name)
+        {
+            lock (_state.Sync)
+            {
+                var p = Find(name);
+                if (p == null) return new FirstPersonView();
+                return BuildFirstPersonView(p, null);
+            }
+        }
+
+        private FirstPersonView BuildFirstPersonView(PlayerState player, List<WebEntity>? context)
+        {
+            SyncMapPosition(player);
+            var c = player.Character;
+            var lang = Lang(player);
+            var view = new FirstPersonView
+            {
+                Area = CurrentAreaName(player),
+                Facing = Directions.ToGlyph(c.Facing).ToLowerInvariant(),
+                FacingName = Loc.DirectionName(lang, c.Facing),
+                Depth = FirstPersonDepth,
+                Bump = player.BumpSerial
+            };
+
+            if (c.Area != AreaKind.Dungeon)
+            {
+                BuildFirstPersonRoom(player, view, context);
+                return view;
+            }
+
+            view.Mode = "grid";
+            var facing = c.Facing;
+            var left = Directions.TurnLeft(facing);
+            var right = Directions.TurnRight(facing);
+            Directions.Offset(facing, out var fx, out var fy);
+            Directions.Offset(right, out var rx, out var ry);
+
+            // Relative (depth, lateral) -> visible
+            var visible = new HashSet<long>();
+            long Key(int d, int l) => ((long)(d + 16) << 8) | (long)(l + 16);
+            void World(int d, int l, out int x, out int y)
+            {
+                x = c.X + fx * d + rx * l;
+                y = c.Y + fy * d + ry * l;
+            }
+
+            var queue = new Queue<Tuple<int, int>>();
+            visible.Add(Key(0, 0));
+            queue.Enqueue(Tuple.Create(0, 0));
+            while (queue.Count > 0)
+            {
+                var cur = queue.Dequeue();
+                var d = cur.Item1;
+                var l = cur.Item2;
+                World(d, l, out var x, out var y);
+
+                void TryAdd(int nd, int nl)
+                {
+                    if (nd < 0 || nd > FirstPersonDepth || Math.Abs(nl) > FirstPersonHalfWidth) return;
+                    World(nd, nl, out var nx, out var ny);
+                    if (!FirstPersonWalkable(player, nx, ny)) return;
+                    if (visible.Add(Key(nd, nl))) queue.Enqueue(Tuple.Create(nd, nl));
+                }
+
+                if (FirstPersonSightPasses(FirstPersonEdgeCode(player, x, y, facing))) TryAdd(d + 1, l);
+                // Sideways sight only spreads outward, which keeps the view a forward cone.
+                if (l <= 0 && FirstPersonSightPasses(FirstPersonEdgeCode(player, x, y, left))) TryAdd(d, l - 1);
+                if (l >= 0 && FirstPersonSightPasses(FirstPersonEdgeCode(player, x, y, right))) TryAdd(d, l + 1);
+            }
+
+            foreach (var key in visible.OrderBy(k => k))
+            {
+                var d = (int)(key >> 8) - 16;
+                var l = (int)(key & 0xff) - 16;
+                World(d, l, out var x, out var y);
+                var cell = new FirstPersonCell
+                {
+                    Depth = d,
+                    Lateral = l,
+                    Front = FirstPersonEdgeCode(player, x, y, facing),
+                    Left = FirstPersonEdgeCode(player, x, y, left),
+                    Right = FirstPersonEdgeCode(player, x, y, right),
+                    Back = FirstPersonEdgeCode(player, x, y, Directions.Opposite(facing)),
+                    Floor = FirstPersonFloor(player, x, y)
+                };
+                AddFirstPersonMarkers(player, cell.Markers, x, y, d == 0 && l == 0, context);
+                view.Cells.Add(cell);
+            }
+
+            view.Cells.Sort((a, b) => a.Depth != b.Depth ? a.Depth.CompareTo(b.Depth) : a.Lateral.CompareTo(b.Lateral));
+            return view;
+        }
+
+        private string FirstPersonFloor(PlayerState player, int x, int y)
+        {
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                var t = Map[x, y];
+                if (t.Kind == TileKind.Start || t.Kind == TileKind.Exit) return "stairs";
+                return "floor";
+            }
+
+            return "floor";
+        }
+
+        private void BuildFirstPersonRoom(PlayerState player, FirstPersonView view, List<WebEntity>? context)
+        {
+            view.Mode = "room";
+            var c = player.Character;
+            var lang = Lang(player);
+            var exits = new HashSet<string>(TownMoves(c.TownRoom).Select(m => m.Key), StringComparer.OrdinalIgnoreCase);
+            var facing = c.Facing;
+            var relative = new Dictionary<string, Direction>
+            {
+                ["ahead"] = facing,
+                ["left"] = Directions.TurnLeft(facing),
+                ["right"] = Directions.TurnRight(facing),
+                ["behind"] = Directions.Opposite(facing)
+            };
+            foreach (var pair in relative)
+            {
+                var token = Directions.ToGlyph(pair.Value).ToLowerInvariant();
+                view.RoomWalls[pair.Key] = exits.Contains(token) ? "open" : "wall";
+                view.RoomLabels[pair.Key] = Loc.DirectionName(lang, pair.Value);
+            }
+
+            if (c.TownRoom == TownRoom.Square || c.TownRoom == TownRoom.DungeonGate)
+            {
+                view.Floor = "stairs";
+            }
+
+            AddFirstPersonMarkers(player, view.RoomMarkers, c.X, c.Y, true, context);
+        }
+
+        private void AddFirstPersonMarkers(PlayerState player, List<FirstPersonMarker> markers, int x, int y, bool here, List<WebEntity>? context)
+        {
+            var c = player.Character;
+            var lang = Lang(player);
+            var zh = Loc.IsChinese(lang);
+            var mapId = CurrentMapId(player);
+            var dungeon = c.Area == AreaKind.Dungeon;
+            var nowMs = _state.Clock.NowMs;
+
+            void AddContext(string reference, string type, string label, string state)
+            {
+                if (context == null || string.IsNullOrEmpty(reference)) return;
+                if (context.Any(e => e.Ref == reference)) return;
+                context.Add(new WebEntity { Ref = reference, Type = type, Name = label, State = state });
+            }
+
+            string CreatureLabel(MonsterSpawn m)
+            {
+                var id = EntityLabel.CreatureId(m);
+                var display = zh ? EffectText.ChineseCreatureName(m) : EffectText.EnglishCreatureName(m);
+                display = EntityLabel.BaseName(CleanWeb(display), id);
+                return display + "(" + id + ")";
+            }
+
+            var foggy = dungeon && Map[x, y].TileEffects.Any(e => e != null && e.ExpiresAtMs > nowMs && string.Equals(e.SkillId, "fog", StringComparison.OrdinalIgnoreCase));
+            var reveal = IsMapRevealEnabled(mapId);
+            var dist = Math.Abs(c.X - x) + Math.Abs(c.Y - y);
+
+            // Creatures and floor objects on visible tiles.
+            var monsters = new List<MonsterSpawn>();
+            var npcs = new List<MonsterSpawn>();
+            if (dungeon)
+            {
+                // Creatures in the line of sight are seen directly, so they appear live as they approach.
+                if (!foggy)
+                {
+                    monsters.AddRange(Map[x, y].Monsters.Where(m => !string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)));
+                    npcs.AddRange(Map[x, y].Npcs);
+                    monsters.AddRange(Map[x, y].Monsters.Where(m => string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)));
+                }
+            }
+            else if (here)
+            {
+                monsters.AddRange(TownMonsters(c.TownRoom));
+                npcs.AddRange(NpcsHere(player));
+            }
+
+            foreach (var m in monsters)
+            {
+                var label = CreatureLabel(m);
+                var reference = WebRef(m);
+                markers.Add(new FirstPersonMarker { Ref = reference, Type = "monster", Label = label });
+                AddContext(reference, "monster", label, zh ? "生物" : "Creature");
+            }
+
+            foreach (var m in npcs)
+            {
+                var label = CreatureLabel(m);
+                var reference = WebRef(m);
+                markers.Add(new FirstPersonMarker { Ref = reference, Type = "npc", Label = label });
+                AddContext(reference, "npc", label, "NPC");
+            }
+
+            foreach (var o in _state.Players.Values)
+            {
+                if (!o.Online || ReferenceEquals(o, player) || !SameMap(player, o)) continue;
+                if (o.Character.X != x || o.Character.Y != y) continue;
+                if (foggy && !here) continue;
+                var party = !string.IsNullOrEmpty(player.PartyId) && player.PartyId == o.PartyId;
+                if (dungeon && !here && !reveal && !party && !CanSenseDynamicOnTile(player, x, y, "player", out _)) continue;
+                var reference = WebRef(o);
+                markers.Add(new FirstPersonMarker { Ref = reference, Type = "player", Label = o.Name });
+                AddContext(reference, "player", o.Name, zh ? "玩家" : "Player");
+            }
+
+            // Chests, corpses and floor items
+            List<Chest> chests;
+            List<Corpse> corpses;
+            List<Item> items;
+            var gold = 0;
+            if (dungeon)
+            {
+                var t = Map[x, y];
+                chests = !foggy ? t.Chests.ToList() : new List<Chest>();
+                corpses = !foggy ? t.Corpses.ToList() : new List<Corpse>();
+                items = !foggy ? t.GroundItems.ToList() : new List<Item>();
+                gold = !foggy ? t.GroundGold : 0;
+            }
+            else if (here)
+            {
+                chests = AreaChestsAt(mapId, x, y);
+                corpses = new List<Corpse>();
+                items = new List<Item>();
+            }
+            else
+            {
+                chests = new List<Chest>();
+                corpses = new List<Corpse>();
+                items = new List<Item>();
+            }
+
+            foreach (var chest in chests)
+            {
+                var id = EntityLabel.ChestId(chest);
+                var label = EntityLabel.ChestName(chest, lang) + "(" + id + ")";
+                var reference = WebRef(chest);
+                markers.Add(new FirstPersonMarker { Ref = reference, Type = "chest", Label = label });
+                AddContext(reference, "chest", label, zh ? "寶箱" : "Chest");
+            }
+
+            foreach (var corpse in corpses)
+            {
+                var id = string.IsNullOrWhiteSpace(corpse.TemplateId) ? "corpse" : corpse.TemplateId;
+                var corpseId = id == "corpse" ? "corpse" : id + "-corpse";
+                var display = zh && !string.IsNullOrWhiteSpace(corpse.TemplateId) ? Loc.MonsterName(lang, corpse.TemplateId) : corpse.Name;
+                if (string.IsNullOrWhiteSpace(display)) display = id;
+                display = EntityLabel.BaseName(CleanWeb(display), id);
+                var label = display + (zh ? "的屍體" : " corpse") + "(" + corpseId + ")";
+                var reference = WebRef(corpse);
+                markers.Add(new FirstPersonMarker { Ref = reference, Type = "corpse", Label = label });
+                AddContext(reference, "corpse", label, zh ? "屍體" : "Corpse");
+            }
+
+            foreach (var item in items)
+            {
+                var id = EntityLabel.ItemId(item);
+                var display = zh ? EffectText.ChineseItemName(item) : EffectText.EnglishItemName(item);
+                display = EntityLabel.BaseName(CleanWeb(display), id);
+                var label = display + "(" + id + ")";
+                var reference = WebRef(item);
+                markers.Add(new FirstPersonMarker { Ref = reference, Type = "item", Label = label });
+                AddContext(reference, "item", label, zh ? "物品・在地上" : "Item · on the ground");
+            }
+
+            if (gold > 0)
+            {
+                markers.Add(new FirstPersonMarker { Type = "gold", Label = gold + (zh ? " 金幣" : " gold") });
+            }
+
+            // Tile and edge states (traps) only when this viewer can perceive them.
+            foreach (var st in CollectVisibleStatesForTile(player, x, y))
+            {
+                markers.Add(new FirstPersonMarker { Type = "trap", Label = st.Name, Side = st.Side });
+            }
+
+            if (FirstPersonFloor(player, x, y) == "stairs")
+            {
+                markers.Add(new FirstPersonMarker { Type = "stairs", Label = zh ? "出入口" : "Stairs" });
+            }
+        }
+    }
+}

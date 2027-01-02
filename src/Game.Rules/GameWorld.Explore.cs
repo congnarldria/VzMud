@@ -208,6 +208,11 @@ namespace Game.Core
             }
         }
 
+        private void HandleTurnAround(CommandResult result, PlayerState player)
+        {
+            TurnParty(result, player, Directions.Opposite(player.Character.Facing));
+        }
+
         private void TurnParty(CommandResult result, PlayerState player, Direction facing)
         {
             if (!CanLeadExploration(player) && player.PartyId != null)
@@ -295,6 +300,7 @@ namespace Game.Core
 
             if (!moved)
             {
+                player.BumpSerial++;
                 result.Add(player.Name, Loc.T(Lang(player), "error.noTownExit"));
                 result.Ok = false;
                 return;

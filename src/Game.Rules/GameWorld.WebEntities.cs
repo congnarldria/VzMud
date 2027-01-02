@@ -134,6 +134,7 @@ namespace Game.Core
                 var nodes = CollectWebNodes(p, true);
                 RememberWebNodes(p, nodes);
                 play.ContextEntities = nodes.Select(n => n.View).ToList();
+                play.FirstPerson = BuildFirstPersonView(p, play.ContextEntities);
                 var used = new HashSet<string>();
                 foreach (var ent in play.Entities)
                 {

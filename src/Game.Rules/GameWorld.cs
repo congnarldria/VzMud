@@ -665,6 +665,16 @@ namespace Game.Core
                 case ActionType.TurnRight:
                     TurnParty(result, player, Directions.TurnRight(player.Character.Facing));
                     break;
+                case ActionType.TurnAround:
+                    if (Directions.TryParse(command.Argument ?? "", out var faceTo))
+                    {
+                        TurnParty(result, player, faceTo);
+                    }
+                    else
+                    {
+                        HandleTurnAround(result, player);
+                    }
+                    break;
                 case ActionType.EnterDungeon:
                     EnterDungeon(result, player);
                     break;

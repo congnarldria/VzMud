@@ -55,6 +55,7 @@ namespace Game.Core
                 case ActionType.Back:
                 case ActionType.TurnLeft:
                 case ActionType.TurnRight:
+                case ActionType.TurnAround:
                 case ActionType.Go:
                 case ActionType.Look:
                 case ActionType.Say:

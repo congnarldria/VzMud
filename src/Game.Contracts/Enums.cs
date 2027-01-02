@@ -122,7 +122,8 @@ namespace Game.Core
         Stabilize,
         Consider,
         Track,
-        Feed
+        Feed,
+        TurnAround
     }
 
     public enum AreaKind

@@ -102,5 +102,7 @@ namespace Game.Core
         public List<WebEntity> ContextEntities { get; set; } = new List<WebEntity>();
         // NPCs already tappable in the latest web description of the current room.
         public List<string> DescribedNpcRefs { get; set; } = new List<string>();
+        /// <summary>First-person grid view computed for this player (web client).</summary>
+        public FirstPersonView? FirstPerson { get; set; }
     }
 }

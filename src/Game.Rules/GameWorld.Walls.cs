@@ -37,6 +37,7 @@ namespace Game.Core
                     : idx == 1 ? "You bump into the wall, shaking loose a pinch of dust."
                     : "You bump into the wall; solid stone blocks the way.";
             }
+            player.BumpSerial++;
             result.Add(player.Name, msg);
             result.Ok = false;
             return true;

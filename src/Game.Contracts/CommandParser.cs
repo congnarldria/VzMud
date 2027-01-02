@@ -25,6 +25,7 @@ namespace Game.Core
                 ["back"] = ActionType.Back, ["backward"] = ActionType.Back,
                 ["left"] = ActionType.TurnLeft, ["turnleft"] = ActionType.TurnLeft,
                 ["right"] = ActionType.TurnRight, ["turnright"] = ActionType.TurnRight,
+                ["turnaround"] = ActionType.TurnAround, ["aboutface"] = ActionType.TurnAround,
                 ["enter"] = ActionType.EnterDungeon, ["dungeon"] = ActionType.EnterDungeon,
                 ["leave"] = ActionType.LeaveDungeon, ["town"] = ActionType.LeaveDungeon,
                 ["open"] = ActionType.OpenChest,
@@ -142,6 +143,21 @@ namespace Game.Core
         private static ActionCommand ParseVerb(ActionCommand cmd, string verb, string rest, string text)
         {
             var v = verb.ToLowerInvariant();
+
+            if (v == "turn" || v == "face")
+            {
+                var dir = rest.Trim().ToLowerInvariant();
+                if (dir == "left" || dir == "l") cmd.Type = ActionType.TurnLeft;
+                else if (dir == "right" || dir == "r") cmd.Type = ActionType.TurnRight;
+                else if (dir == "around" || dir == "back" || dir == "behind" || dir == "180") cmd.Type = ActionType.TurnAround;
+                else if (Directions.TryParse(dir, out var faceDir))
+                {
+                    cmd.Type = ActionType.TurnAround;
+                    cmd.Argument = Directions.ToGlyph(faceDir);
+                }
+
+                return cmd;
+            }
 
             if (v == "go")
             {

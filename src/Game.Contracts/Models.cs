@@ -560,6 +560,8 @@ namespace Game.Core
         public long LinkDeadSinceMs { get; set; }
         public int LinkDeadGraceSeconds { get; set; }
         public bool PassingThrough { get; set; }
+        /// <summary>Counts wall bumps so clients can flash bump feedback.</summary>
+        public int BumpSerial { get; set; }
         public long PassingThroughSinceMs { get; set; }
         public int PassingThroughFromX { get; set; }
         public int PassingThroughFromY { get; set; }
