@@ -208,6 +208,7 @@ namespace Game.Core
         {
             foreach (var id in TargetResolver.ItemIds(item)) yield return id;
             var food = FeedFood(item);
+            if (food != null && TargetResolver.IsEnglishId(food.En)) yield return food.En;
             if (food != null && !string.IsNullOrWhiteSpace(food.Zh)) yield return food.Zh;
             else if (!string.IsNullOrWhiteSpace(item.ZhName)) yield return item.ZhName;
         }

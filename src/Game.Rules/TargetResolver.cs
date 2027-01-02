@@ -6,7 +6,7 @@ namespace Game.Core
 {
     /// <summary>
     /// Shared target matcher for every command that names a thing or a player.
-    /// A target may be any case-insensitive prefix of an id, from the first letter
+    /// A target may be any case-insensitive prefix of an id or of any word of the English name, from the first letter
     /// through the full id. When several entries match, list order wins.
     /// An optional trailing number selects the Nth match; index 1 is the first.
     /// </summary>
@@ -97,16 +97,47 @@ namespace Game.Core
                 return true;
             }
 
-            var words = id.Split(new[] { ' ', '-', '+' }, StringSplitOptions.RemoveEmptyEntries);
-            for (var i = 0; i < words.Length; i++)
+            // A later word starts another possible match, including consecutive words of the full name.
+            for (var i = 1; i < id.Length; i++)
             {
-                if (words[i].StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                if (!IsWordSeparator(id[i - 1]) || IsWordSeparator(id[i])) continue;
+                if (id.Length - i >= prefix.Length &&
+                    string.Compare(id, i, prefix, 0, prefix.Length, StringComparison.OrdinalIgnoreCase) == 0)
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        private static bool IsWordSeparator(char ch)
+        {
+            return char.IsWhiteSpace(ch) || ch == '-' || ch == '_' || ch == '+' ||
+                   ch == '(' || ch == ')' || ch == '[' || ch == ']' || ch == ',' || ch == '/' || ch == ':';
+        }
+
+        private static IEnumerable<string> EnglishNameWords(string? name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) yield break;
+            var plain = ColorMarkup.Strip(name);
+            if (IsEnglishId(plain))
+            {
+                yield return plain;
+                yield break;
+            }
+            var start = -1;
+            for (var i = 0; i <= plain.Length; i++)
+            {
+                var ascii = i < plain.Length &&
+                    ((plain[i] >= 'a' && plain[i] <= 'z') || (plain[i] >= 'A' && plain[i] <= 'Z'));
+                if (ascii && start < 0) start = i;
+                if (!ascii && start >= 0)
+                {
+                    yield return plain.Substring(start, i - start);
+                    start = -1;
+                }
+            }
         }
 
         public static bool MatchesAny(IEnumerable<string> ids, string prefix)
@@ -237,6 +268,16 @@ namespace Game.Core
             {
                 yield return item.Name;
             }
+            else
+            {
+                var template = EffectCatalog.Items.FirstOrDefault(t => string.Equals(t.Id, item.ShortId, StringComparison.OrdinalIgnoreCase));
+                if (template != null && !string.IsNullOrWhiteSpace(template.Name)) yield return template.Name;
+            }
+            if (item.Kind == ItemKind.Food)
+            {
+                var food = EffectCatalog.Foods?.Find(item.ShortId ?? "");
+                if (food != null && IsEnglishId(food.En)) yield return food.En;
+            }
 
             foreach (var word in EffectText.VisibleWords(item.Modifiers))
             {
@@ -293,6 +334,7 @@ namespace Game.Core
 
             yield return string.IsNullOrWhiteSpace(chest.Id) ? "chest" : chest.Id;
             yield return "chest";
+            foreach (var name in EnglishNameWords(chest.Name)) yield return name;
             foreach (var word in EffectText.VisibleWords(chest.Modifiers))
             {
                 yield return word;
@@ -312,6 +354,12 @@ namespace Game.Core
                 yield return corpse.TemplateId;
                 yield return corpse.TemplateId + "-corpse";
             }
+            foreach (var name in EnglishNameWords(corpse.Name)) yield return name;
+            if (string.IsNullOrWhiteSpace(corpse.Name) && !string.IsNullOrEmpty(corpse.TemplateId))
+            {
+                foreach (var name in EnglishNameWords(Loc.MonsterName("en", corpse.TemplateId))) yield return name;
+            }
+            foreach (var word in EffectText.VisibleWords(corpse.Modifiers)) yield return word;
         }
 
         private static T? FindDisplayedCreature<T>(IList<T>? ordered, string? argument) where T : class
@@ -392,9 +440,14 @@ namespace Game.Core
                 yield return word;
             }
 
-            if (IsEnglishId(monster.Name))
+            if (string.IsNullOrWhiteSpace(monster.Name))
             {
-                yield return monster.Name;
+                if (!string.IsNullOrEmpty(monster.TemplateId))
+                    foreach (var name in EnglishNameWords(Loc.MonsterName("en", monster.TemplateId))) yield return name;
+            }
+            else
+            {
+                foreach (var name in EnglishNameWords(monster.Name)) yield return name;
             }
 
             if (monster.Aliases != null)
@@ -446,6 +499,9 @@ namespace Game.Core
 
             if (unit.IsMonster)
             {
+                if (string.IsNullOrWhiteSpace(unit.DisplayName) && !string.IsNullOrEmpty(unit.TemplateId))
+                    foreach (var name in EnglishNameWords(Loc.MonsterName("en", unit.TemplateId))) yield return name;
+                foreach (var word in EffectText.VisibleWords(unit.Modifiers)) yield return word;
                 foreach (var alias in Loc.MonsterAliases(unit.TemplateId))
                 {
                     if (IsEnglishId(alias))

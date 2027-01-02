@@ -387,11 +387,17 @@ namespace Game.Core
         {
             if (p.Character.Area != AreaKind.Dungeon || string.IsNullOrWhiteSpace(argument)) return null;
             TargetResolver.ParseArgument(argument, out var prefix, out _);
-            if (!string.Equals(prefix, "corpse", StringComparison.OrdinalIgnoreCase) &&
-                !prefix.EndsWith("-corpse", StringComparison.OrdinalIgnoreCase))
-                return null;
             var chests = ChestsHere(p);
             if (chests.Any(c => string.Equals(c.Id, prefix, StringComparison.OrdinalIgnoreCase))) return null;
+            if (!string.Equals(prefix, "corpse", StringComparison.OrdinalIgnoreCase) &&
+                !prefix.EndsWith("-corpse", StringComparison.OrdinalIgnoreCase))
+            {
+                // Keep existing chest targeting before accepting English words of a corpse name.
+                if (string.IsNullOrWhiteSpace(prefix) ||
+                    TargetResolver.Collect(chests, TargetResolver.ChestIds, prefix).Count > 0)
+                    return null;
+                if (!TargetResolver.IsEnglishId(prefix)) return null;
+            }
             var corpses = Map[p.Character.X, p.Character.Y].Corpses;
             if (corpses == null) return null;
             var match = TargetResolver.Resolve(corpses, TargetResolver.CorpseIds, argument, Lang(p));
