@@ -46,6 +46,7 @@ namespace Game.Core
 
     public sealed class PlayItem
     {
+        public string Ref { get; set; } = "";
         public string Id { get; set; } = "";
         public string Name { get; set; } = "";
         public string Kind { get; set; } = "";

@@ -256,6 +256,7 @@ namespace Game.Core
         {
             var play = new PlayItem
             {
+                Ref = item.Id + (equipped ? ":equipped" : ""),
                 Id = EntityLabel.ItemId(item),
                 Name = ColorMarkup.Strip(EntityLabel.Item(item, lang, 1, 1)),
                 Kind = item.Kind.ToString().ToLowerInvariant(),
