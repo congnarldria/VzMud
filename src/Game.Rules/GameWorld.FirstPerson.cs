@@ -76,9 +76,15 @@ namespace Game.Core
                 return "secret";
             }
 
-            if ((code == "open" || code == "door-open") && !beyondWalkable)
+            if (code == "open" && !beyondWalkable)
             {
                 return "wall";
+            }
+
+            // Building doors stay visible even though the outdoor building tile is not walkable.
+            if (code == "door-open")
+            {
+                return code;
             }
 
             if (code.StartsWith("door-", StringComparison.Ordinal) && !beyondWalkable && code != "door-open")
@@ -122,6 +128,9 @@ namespace Game.Core
             // Both dungeon and town (outdoor + building interiors) use the grid perspective view.
 
             view.Mode = "grid";
+            view.X = c.X;
+            view.Y = c.Y;
+            view.MapId = CurrentMapId(player);
             var facing = c.Facing;
             var left = Directions.TurnLeft(facing);
             var right = Directions.TurnRight(facing);
@@ -176,13 +185,244 @@ namespace Game.Core
                     Back = FirstPersonEdgeCode(player, x, y, Directions.Opposite(facing)),
                     Floor = FirstPersonFloor(player, x, y)
                 };
+                FillFirstPersonCellPlace(player, cell, x, y, facing, left, right);
                 AddFirstPersonMarkers(player, cell.Markers, x, y, d == 0 && l == 0, context);
                 view.Cells.Add(cell);
             }
 
             view.Cells.Sort((a, b) => a.Depth != b.Depth ? a.Depth.CompareTo(b.Depth) : a.Lateral.CompareTo(b.Lateral));
             FillScene(player, view);
+            FillFirstPersonOrientation(player, view);
+            FillFirstPersonProps(player, view);
             return view;
+        }
+
+        private void FillFirstPersonProps(PlayerState player, FirstPersonView view)
+        {
+            if (player.Character.Area != AreaKind.Town) return;
+            if (TownGrid.FindInteriorByMapId(CurrentMapId(player)) != null) return;
+            var c = player.Character;
+            foreach (var prop in OutdoorTownProps())
+            {
+                var dx = prop.X - c.X;
+                var dy = prop.Y - c.Y;
+                if (Math.Abs(dx) + Math.Abs(dy) > 8) continue;
+                view.Props.Add(new FirstPersonProp
+                {
+                    Type = prop.Type,
+                    Dx = dx,
+                    Dy = dy,
+                    Color = prop.Color,
+                    Near = prop.Near
+                });
+            }
+        }
+
+        private readonly struct OutdoorProp
+        {
+            public OutdoorProp(int x, int y, string type, string color = "", string near = "")
+            {
+                X = x; Y = y; Type = type; Color = color; Near = near;
+            }
+            public int X { get; }
+            public int Y { get; }
+            public string Type { get; }
+            public string Color { get; }
+            public string Near { get; }
+        }
+
+        private static List<OutdoorProp> OutdoorTownProps()
+        {
+            return new List<OutdoorProp>
+            {
+                new OutdoorProp(10, 11, "fountain", near: "fountain"),
+                new OutdoorProp(10, 11, "pigeons", near: "pigeons"),
+                new OutdoorProp(9, 11, "stall", "#c8453a", "merchant"),
+                new OutdoorProp(9, 12, "crates", "#e08a2e"),
+                new OutdoorProp(9, 11, "fruit"),
+                new OutdoorProp(11, 11, "noticeboard"),
+                new OutdoorProp(11, 11, "adventurers", near: "adventurer"),
+                new OutdoorProp(23, 11, "pillar"),
+                new OutdoorProp(23, 11, "brazier"),
+                new OutdoorProp(22, 11, "stairwell"),
+                new OutdoorProp(3, 19, "barrel"),
+                new OutdoorProp(3, 19, "laundry"),
+                new OutdoorProp(8, 9, "lanterns"),
+                new OutdoorProp(14, 5, "lanterns"),
+                new OutdoorProp(5, 9, "lanterns"),
+                new OutdoorProp(16, 9, "forgeglow"),
+                new OutdoorProp(11, 17, "pennants")
+            };
+        }
+
+        private void FillFirstPersonCellPlace(PlayerState player, FirstPersonCell cell, int x, int y, Direction facing, Direction left, Direction right)
+        {
+            if (player.Character.Area == AreaKind.Dungeon)
+            {
+                cell.Facade = "dungeon";
+                return;
+            }
+
+            var map = CurrentAreaMap(player);
+            if (!map.InBounds(x, y)) return;
+            var tile = map[x, y];
+            cell.District = tile.District ?? "";
+            cell.BuildingId = tile.BuildingId ?? "";
+            cell.ObjectProp = tile.ObjectPropType ?? "";
+            cell.ObjectName = tile.ObjectName ?? "";
+            cell.Facade = FacadeForBuilding(tile.BuildingId, tile.District, tile.TileType);
+            cell.FrontBuilding = NeighborBuildingId(map, x, y, facing);
+            cell.LeftBuilding = NeighborBuildingId(map, x, y, left);
+            cell.RightBuilding = NeighborBuildingId(map, x, y, right);
+            cell.BackBuilding = NeighborBuildingId(map, x, y, Directions.Opposite(facing));
+            FindFacade(map, x, y, left, out var leftFacade, out var leftSteps);
+            FindFacade(map, x, y, right, out var rightFacade, out var rightSteps);
+            FindFacade(map, x, y, facing, out var frontFacade, out var frontSteps);
+            cell.LeftFacade = leftFacade;
+            cell.RightFacade = rightFacade;
+            cell.FrontFacade = frontFacade;
+            cell.LeftFacadeSteps = leftSteps;
+            cell.RightFacadeSteps = rightSteps;
+            cell.FrontFacadeSteps = frontSteps;
+        }
+
+        private static void FindFacade(AreaMap map, int x, int y, Direction dir, out string facade, out int steps)
+        {
+            facade = "";
+            steps = 0;
+            Directions.Offset(dir, out var dx, out var dy);
+            var limit = Math.Max(map.Width, map.Height);
+            for (var i = 1; i <= limit; i++)
+            {
+                var nx = x + dx * i;
+                var ny = y + dy * i;
+                if (!map.InBounds(nx, ny))
+                {
+                    facade = "citywall";
+                    steps = i;
+                    return;
+                }
+                var tile = map[nx, ny];
+                if (tile.Kind == AreaTileKind.Building && !string.IsNullOrWhiteSpace(tile.BuildingId))
+                {
+                    facade = tile.BuildingId;
+                    steps = i;
+                    return;
+                }
+                if (!tile.Walkable)
+                {
+                    facade = "citywall";
+                    steps = i;
+                    return;
+                }
+            }
+
+            facade = "citywall";
+            steps = limit;
+        }
+
+        private static string NeighborBuildingId(AreaMap map, int x, int y, Direction dir)
+        {
+            Directions.Offset(dir, out var dx, out var dy);
+            var nx = x + dx;
+            var ny = y + dy;
+            if (!map.InBounds(nx, ny)) return "";
+            var tile = map[nx, ny];
+            if (tile.Kind == AreaTileKind.Building && !string.IsNullOrWhiteSpace(tile.BuildingId))
+                return tile.BuildingId;
+            return "";
+        }
+
+        private static string FacadeForBuilding(string? buildingId, string? district, string? tileType)
+        {
+            switch ((buildingId ?? "").ToLowerInvariant())
+            {
+                case "tavern": return "tavern";
+                case "smithy": return "smithy";
+                case "temple": return "temple";
+                case "bakery": return "bakery";
+                case "herbalist": return "herbalist";
+                case "cottage": return "cottage";
+                case "hall": return "hall";
+                case "tower": return "tower";
+                case "arena": return "arena";
+                case "lodge": return "lodge";
+                case "stage": return "stage";
+            }
+            if (string.Equals(tileType, "wall", StringComparison.OrdinalIgnoreCase)) return "citywall";
+            return string.IsNullOrWhiteSpace(district) ? "house" : district!;
+        }
+
+        private void FillFirstPersonOrientation(PlayerState player, FirstPersonView view)
+        {
+            var c = player.Character;
+            var lang = Lang(player);
+            var zh = Loc.IsChinese(lang);
+            view.Skyline["n"] = "mountains";
+            view.Skyline["e"] = "dungeon-arch";
+            view.Skyline["s"] = "arena-walls";
+            view.Skyline["w"] = "sun";
+
+            if (c.Area == AreaKind.Dungeon)
+            {
+                view.District = "dungeon";
+                view.DistrictName = zh ? "地城" : "Dungeon";
+                view.Skyline["n"] = "dripstone";
+                view.Skyline["e"] = "torchglow";
+                view.Skyline["s"] = "deepdark";
+                view.Skyline["w"] = "mosswall";
+                return;
+            }
+
+            var map = CurrentAreaMap(player);
+            var interior = TownGrid.FindInteriorByMapId(CurrentMapId(player));
+            if (interior != null)
+            {
+                view.District = interior.BuildingId;
+                view.DistrictName = zh ? interior.ZhName : interior.Name;
+                view.Skyline["n"] = "interior";
+                view.Skyline["e"] = "interior";
+                view.Skyline["s"] = "interior";
+                view.Skyline["w"] = "interior";
+                return;
+            }
+
+            if (map.InBounds(c.X, c.Y))
+            {
+                var tile = map[c.X, c.Y];
+                view.District = tile.District ?? "";
+                if (!string.IsNullOrWhiteSpace(tile.District) && TownGrid.Districts.TryGetValue(tile.District, out var dist))
+                    view.DistrictName = zh ? dist.ZhName : dist.Name;
+            }
+
+            foreach (var lm in TownGrid.Landmarks.Values)
+            {
+                int lx, ly;
+                string kind;
+                if (string.Equals(lm.MapId, MapIds.Town, StringComparison.OrdinalIgnoreCase))
+                {
+                    lx = lm.X; ly = lm.Y; kind = lm.Id;
+                }
+                else if (lm.OutsideX.HasValue && lm.OutsideY.HasValue)
+                {
+                    lx = lm.OutsideX.Value; ly = lm.OutsideY.Value; kind = lm.BuildingId ?? lm.Id;
+                }
+                else continue;
+
+                var dx = lx - c.X;
+                var dy = ly - c.Y;
+                var dist = Math.Abs(dx) + Math.Abs(dy);
+                if (dist == 0 || dist > 14) continue;
+                view.Landmarks.Add(new FirstPersonLandmark
+                {
+                    Id = lm.Id,
+                    Name = zh ? lm.ZhName : lm.Name,
+                    Dx = dx,
+                    Dy = dy,
+                    Dist = dist,
+                    Kind = kind
+                });
+            }
         }
 
         private string FirstPersonFloor(PlayerState player, int x, int y)
@@ -302,10 +542,10 @@ namespace Game.Core
                         monsters.AddRange(t.Monsters.Where(m => string.Equals(m.Kind, "npc", StringComparison.OrdinalIgnoreCase)));
                 }
             }
-            else if (here)
+            else
             {
-                monsters.AddRange(TownMonsters(c.TownRoom));
-                npcs.AddRange(NpcsHere(player));
+                if (here) monsters.AddRange(TownMonsters(c.TownRoom));
+                npcs.AddRange(AreaNpcsAt(mapId, x, y));
             }
 
             foreach (var m in monsters)

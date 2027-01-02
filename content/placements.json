@@ -77,7 +77,7 @@
       "templateId": "duelist",
       "name": "",
       "mapId": "arena",
-      "x": 3,
+      "x": 5,
       "y": 2
     },
     {
@@ -110,7 +110,7 @@
       "name": "",
       "mapId": "town:tower",
       "x": 2,
-      "y": 2
+      "y": 3
     },
     {
       "id": "trainer-rogue",
@@ -134,14 +134,14 @@
       "name": "",
       "mapId": "town:lodge",
       "x": 2,
-      "y": 2
+      "y": 3
     },
     {
       "id": "trainer-bard",
       "templateId": "bardmaster",
       "name": "",
       "mapId": "town:stage",
-      "x": 2,
+      "x": 3,
       "y": 1
     }
   ]

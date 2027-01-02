@@ -120,6 +120,8 @@ namespace Game.Core
                     view.SceneSeed = StableSeed(view.SceneKey);
                     view.SceneStyle = string.IsNullOrWhiteSpace(interior.SceneStyle) ? "interior" : interior.SceneStyle.Trim().ToLowerInvariant();
                     var props = NormalizeSceneProps(room?.Scene);
+                    OrientInteriorSceneProps(player, props);
+                    AddFacingRelativeInteriorProps(player, map, props);
                     if (tile != null && !string.IsNullOrWhiteSpace(tile.ObjectPropType) &&
                         KnownSceneProps.Contains(tile.ObjectPropType) &&
                         !props.Any(p => string.Equals(p.Type, tile.ObjectPropType, StringComparison.OrdinalIgnoreCase)))
@@ -201,6 +203,87 @@ namespace Game.Core
             }
             if (exits.Contains("u")) view.RelativeExits["up"] = "u";
             if (exits.Contains("d")) view.RelativeExits["down"] = "d";
+        }
+
+        /// <summary>
+        /// Authored interior props assume the visitor faces north. Rotate those positions
+        /// so the hearth, counter, and door stay on the correct wall after turning.
+        /// </summary>
+        private static void OrientInteriorSceneProps(PlayerState player, List<ScenePropView> props)
+        {
+            var facing = player.Character.Facing;
+            if (facing == Direction.North) return;
+
+            foreach (var prop in props)
+            {
+                var pos = (prop.Pos ?? "ahead").ToLowerInvariant();
+                var (lateral, depth) = pos switch
+                {
+                    "left" or "near-left" or "far-left" => (-1, pos.StartsWith("far", StringComparison.Ordinal) ? 2 : pos.StartsWith("near", StringComparison.Ordinal) ? 0 : 1),
+                    "right" or "near-right" or "far-right" => (1, pos.StartsWith("far", StringComparison.Ordinal) ? 2 : pos.StartsWith("near", StringComparison.Ordinal) ? 0 : 1),
+                    "near" => (0, 0),
+                    "far" => (0, 2),
+                    "center" => (0, 1),
+                    _ => (0, 1)
+                };
+
+                // Canonical view faces north: ahead is -Y, right is +X.
+                var dx = lateral;
+                var dy = -depth;
+                int rdx, rdy;
+                switch (facing)
+                {
+                    case Direction.East:
+                        rdx = -dy; rdy = dx; break;
+                    case Direction.South:
+                        rdx = -dx; rdy = -dy; break;
+                    case Direction.West:
+                        rdx = dy; rdy = -dx; break;
+                    default:
+                        rdx = dx; rdy = dy; break;
+                }
+
+                if (rdy > 0 && Math.Abs(rdy) >= Math.Abs(rdx))
+                    prop.Pos = "behind";
+                else if (rdy < 0 && Math.Abs(rdy) >= Math.Abs(rdx))
+                    prop.Pos = rdx < 0 ? "far-left" : rdx > 0 ? "far-right" : "far";
+                else if (rdx < 0)
+                    prop.Pos = "left";
+                else if (rdx > 0)
+                    prop.Pos = "right";
+                else
+                    prop.Pos = "ahead";
+            }
+
+            props.RemoveAll(p => string.Equals(p.Pos, "behind", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void AddFacingRelativeInteriorProps(PlayerState player, AreaMap map, List<ScenePropView> props)
+        {
+            var c = player.Character;
+            var facing = c.Facing;
+            var left = Directions.TurnLeft(facing);
+            var right = Directions.TurnRight(facing);
+            Directions.Offset(facing, out var fx, out var fy);
+            Directions.Offset(left, out var lx, out var ly);
+            Directions.Offset(right, out var rx, out var ry);
+
+            void Consider(int x, int y, string pos)
+            {
+                if (!map.InBounds(x, y)) return;
+                var tile = map[x, y];
+                if (string.IsNullOrWhiteSpace(tile.ObjectPropType) || !KnownSceneProps.Contains(tile.ObjectPropType)) return;
+                var type = tile.ObjectPropType.ToLowerInvariant();
+                if (props.Any(p => string.Equals(p.Type, type, StringComparison.OrdinalIgnoreCase) &&
+                                   string.Equals(p.Pos, pos, StringComparison.OrdinalIgnoreCase))) return;
+                props.Add(new ScenePropView { Type = type, Pos = pos });
+            }
+
+            Consider(c.X, c.Y, "near");
+            Consider(c.X + fx, c.Y + fy, "ahead");
+            Consider(c.X + lx, c.Y + ly, "left");
+            Consider(c.X + rx, c.Y + ry, "right");
+            Consider(c.X - fx, c.Y - fy, "near");
         }
 
         /// <summary>Keyword fallback: scenery inferred from the tile description in both languages.</summary>

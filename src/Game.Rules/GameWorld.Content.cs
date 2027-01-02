@@ -585,7 +585,8 @@ namespace Game.Core
             {
                 if (!string.IsNullOrWhiteSpace(room.Room) && isTownSubMap &&
                     string.Equals(room.MapId, MapIds.Town, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(room.Room, TownRoomKey(player.Character.TownRoom), StringComparison.OrdinalIgnoreCase))
+                    string.Equals(room.Room, TownRoomKey(player.Character.TownRoom), StringComparison.OrdinalIgnoreCase) &&
+                    TownRoomOverrideApplies(player, room.Room!))
                 {
                     return room;
                 }
@@ -602,6 +603,29 @@ namespace Game.Core
             }
 
             return null;
+        }
+
+        /// <summary>Room-graph overrides apply only on the matching landmark tile or inside that building.</summary>
+        private bool TownRoomOverrideApplies(PlayerState player, string roomKey)
+        {
+            var c = player.Character;
+            var interior = TownGrid.FindInteriorByMapId(CurrentMapId(player));
+            if (interior != null)
+            {
+                var key = TownRoomKey(TownGridData.ParseTownRoom(interior.TownRoom));
+                if (TownGridData.ParseTownRoom(interior.TownRoom) == TownRoom.Square)
+                    return false;
+                return string.Equals(key, roomKey, StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(interior.Id, roomKey, StringComparison.OrdinalIgnoreCase);
+            }
+
+            var map = _state.Town;
+            if (!map.InBounds(c.X, c.Y)) return false;
+            var tile = map[c.X, c.Y];
+            if (string.IsNullOrWhiteSpace(tile.LandmarkId)) return false;
+            if (string.Equals(tile.LandmarkId, roomKey, StringComparison.OrdinalIgnoreCase)) return true;
+            return roomKey.Equals("gate", StringComparison.OrdinalIgnoreCase) &&
+                   tile.LandmarkId.Equals("gate", StringComparison.OrdinalIgnoreCase);
         }
 
         private static string TownRoomKey(TownRoom room)

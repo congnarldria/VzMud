@@ -109,6 +109,12 @@ namespace Game.Core
             var building = BuildingHere(player);
             if (building == null) return null;
 
+            var interior = TownGrid.FindInteriorByMapId(c.TownMapId);
+            if (interior != null)
+            {
+                return new BuildingStep { Dir = "leave", Next = TownRoom.Square, Outside = true };
+            }
+
             TownRoom? entrance = null;
             var validDoor = false;
             if (c.BuildingEntrance.HasValue && c.BuildingEnteredFrom.HasValue &&
@@ -200,7 +206,8 @@ namespace Game.Core
             if (building == null) return;
             var c = player.Character;
             var lang = Lang(player);
-            var view = new PlayBuilding { Id = building, Room = TownRoomKey(c.TownRoom), Name = TownNameLive(player, c.TownRoom) };
+            GetTownTileTitleAndDescription(player, out var buildingTitle, out _);
+            var view = new PlayBuilding { Id = building, Room = building, Name = buildingTitle };
             ctx.Building = view;
             var actions = view.Actions;
 
@@ -363,8 +370,9 @@ namespace Game.Core
             {
                 // The destination shown is the next room reached by this tap.
                 var destination = step.Next;
-                var en = Loc.T("en", "town." + TownRoomKey(destination));
-                var zhName = Loc.T("zh-TW", "town." + TownRoomKey(destination));
+                var interior = TownGrid.FindInteriorByMapId(c.TownMapId);
+                var en = interior != null ? "the street" : Loc.T("en", "town." + TownRoomKey(destination));
+                var zhName = interior != null ? "街道" : Loc.T("zh-TW", "town." + TownRoomKey(destination));
                 view.Leave = BuildingAction("leave",
                     step.Outside ? "Leave" : "Toward exit",
                     step.Outside ? "離開" : "前往出口",
