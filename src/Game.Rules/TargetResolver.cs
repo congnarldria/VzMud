@@ -345,7 +345,8 @@ namespace Game.Core
                     {
                         ColorMarkup.Strip(EntityLabel.Creature(m, lang, 1, 1)),
                         ColorMarkup.Strip(EntityLabel.Creature(m, lang, index, Math.Max(2, same))),
-                        ColorMarkup.Strip(lang == "en" ? EffectText.EnglishCreatureName(m) : EffectText.ChineseCreatureName(m))
+                        ColorMarkup.Strip(lang == "en" ? EffectText.EnglishCreatureName(m) : EffectText.ChineseCreatureName(m)),
+                        LegacyCreatureLabel(m, lang, index, same)
                     };
                     foreach (var label in labels)
                     {
@@ -364,6 +365,14 @@ namespace Game.Core
                 }
             }
             return null;
+        }
+
+        private static string LegacyCreatureLabel(MonsterSpawn m, string lang, int index, int same)
+        {
+            var english = EffectText.EnglishCreatureName(m);
+            var name = Loc.IsChinese(lang) ? EffectText.ChineseCreatureName(m) + " (" + english + ")" : english;
+            var id = EntityLabel.CreatureId(m);
+            return ColorMarkup.Strip(name + " (" + (same > 1 ? id + " " + index : id) + ")");
         }
 
         public static IEnumerable<string> MonsterIds(MonsterSpawn monster)

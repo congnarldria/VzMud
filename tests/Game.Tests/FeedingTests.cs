@@ -103,8 +103,8 @@ public sealed class FeedingTests
         var zhLabel = ColorMarkup.Strip(EntityLabel.Creature(npc, "zh-TW", 1, 1));
         Assert.EndsWith("(芒果)", zhLabel);
 
-        Assert.Contains("You offer Mango (mango)", Text(r, _c.Name));
-        Assert.Contains("Feeder把芒果 (mango)遞給", Text(r, "Witness"));
+        Assert.Contains("You offer Mango(mango)", Text(r, _c.Name));
+        Assert.Contains("Feeder把芒果(mango)遞給", Text(r, "Witness"));
         Assert.Contains("offers you", ColorMarkup.Strip(npc.Feeding!.LastTargetMessage.En));
         Assert.Contains("遞給你", ColorMarkup.Strip(npc.Feeding.LastTargetMessage.Zh));
         Assert.DoesNotMatch(@"\d", Text(r));

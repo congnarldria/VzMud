@@ -429,7 +429,7 @@ namespace Game.Core
         }
 
         private static string FeedFoodName(FoodDef food, string lang) =>
-            Loc.IsChinese(lang) ? food.Zh + " (" + food.Id + ")" : food.En + " (" + food.Id + ")";
+            EntityLabel.Format(EntityLabel.BaseName(Loc.IsChinese(lang) ? food.Zh : food.En, food.Id, food.En), food.Id, 1, 1);
 
         private void SendFeedingMessage(CommandResult result, PlayerState player, MonsterSpawn npc, FoodDef food,
             string key, Dictionary<string, BilingualText>? reaction = null, bool allergic = false)

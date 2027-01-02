@@ -98,8 +98,8 @@ namespace Game.Core
                 var food = FeedFood(item)!;
                 var itemArg = WebTarget(p.Character.Inventory, item, EntityLabel.ItemId(item), FeedItemIds);
                 feed.Choices.Add(WA("feed:" + WebRef(item),
-                    food.En + " (" + EntityLabel.ItemId(item) + ")",
-                    food.Zh + " (" + EntityLabel.ItemId(item) + ")",
+                    EntityLabel.Format(EntityLabel.BaseName(food.En, EntityLabel.ItemId(item), food.En), EntityLabel.ItemId(item), 1, 1),
+                    EntityLabel.Format(EntityLabel.BaseName(food.Zh, EntityLabel.ItemId(item), food.En), EntityLabel.ItemId(item), 1, 1),
                     "feed " + npcArg + " " + itemArg, npcArg));
             }
             n.View.Actions.Add(feed);
@@ -536,7 +536,7 @@ namespace Game.Core
                 {
                     var label = CleanWeb(EntityLabel.Corpse(corpse, labelLang, 1, 1));
                     n.Labels.Add(label);
-                    var at = label.LastIndexOf(" (" + id + ")", StringComparison.OrdinalIgnoreCase);
+                    var at = label.LastIndexOf("(" + id + ")", StringComparison.OrdinalIgnoreCase);
                     if (at > 0) AddWebName(n.Names, label.Substring(0, at));
                 }
                 AddWebName(n.Names, display);

@@ -160,7 +160,7 @@ namespace Game.Core
             var en = EffectText.EnglishCreatureName(spawn);
             var zhName = EffectText.ChineseCreatureName(spawn);
             var label = zh ? zhName : en;
-            label += " (" + EntityLabel.CreatureId(spawn) + ")";
+            label = EntityLabel.Format(EntityLabel.BaseName(label, EntityLabel.CreatureId(spawn), en, spawn.Name), EntityLabel.CreatureId(spawn), 1, 1);
             string text;
             if (string.Equals(spawn.Kind, "npc", StringComparison.OrdinalIgnoreCase))
             {

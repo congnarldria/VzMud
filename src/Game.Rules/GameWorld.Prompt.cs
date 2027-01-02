@@ -152,9 +152,9 @@ namespace Game.Core
                 });
             }
 
-            var displayFood = (Loc.IsChinese(lang) ? food.Zh : food.En) + "(" + EntityLabel.ItemId(item) + ")";
+            var displayFood = EntityLabel.Format(EntityLabel.BaseName(Loc.IsChinese(lang) ? food.Zh : food.En, EntityLabel.ItemId(item), food.En), EntityLabel.ItemId(item), 1, 1);
             var desc = Loc.IsChinese(lang) ? food.DescriptionZh : food.DescriptionEn;
-            result.Add(player.Name, Loc.F(lang, "ok.eat", displayFood, displayFood, desc));
+            result.Add(player.Name, Loc.F(lang, "ok.eat", displayFood, EntityLabel.BaseName(Loc.IsChinese(lang) ? food.Zh : food.En, EntityLabel.ItemId(item), food.En), desc));
         }
 
         private void TickAmbient(CommandResult result)

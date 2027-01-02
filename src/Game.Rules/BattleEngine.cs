@@ -302,8 +302,9 @@ namespace Game.Core
             if (unit.IsMonster && unit.ConcealedNpc)
             {
                 var npcName = Loc.IsChinese(lang) && !string.IsNullOrWhiteSpace(unit.ConcealedZhName)
-                    ? unit.ConcealedZhName + " (" + unit.DisplayName + ")"
+                    ? unit.ConcealedZhName
                     : unit.DisplayName;
+                npcName = EntityLabel.BaseName(npcName, unit.TemplateId, unit.DisplayName);
                 return ColorMarkup.Wrap("npc", EntityLabel.Format(npcName, unit.TemplateId, 1, 1));
             }
 

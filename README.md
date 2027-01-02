@@ -254,7 +254,7 @@ Commands, aliases, target ids, and player names (including login) are all case-i
 
 ## Command list
 
-Input follows classic MUD-style commands: English verbs, short abbreviations, and English ids. Shown creature and item names include the English id in parentheses, for example `Goblin (goblin)`.
+Input follows classic MUD-style commands: English verbs, short abbreviations, and English ids. Shown creature and item names include the English id in parentheses, for example `Goblin(goblin)`.
 
 | Group | Commands |
 | --- | --- |
@@ -279,7 +279,7 @@ Telnet output uses ANSI colours by default: monsters red, NPCs yellow, items gre
 
 Killing a monster leaves a corpse. Loot is rolled on the server into that corpse. Corpses decay after the time in `content/world.json` (default 180 seconds). A killed monster returns at its original placement after its `respawnSeconds` (default 60 seconds; tougher monsters wait longer), and only if that placement is not already present.
 
-Chests are room objects. `look` lists them with the English id, for example `Dusty Chest (chest)`. `look chest`, `examine chest`, and `open chest` use the same prefix and index rules as other targets. Contents stay in the chest until you `get` them, including `get all from chest`. `get chest` is refused because the chest is fixed in place. An opened chest stays listed until it refills after `chestRespawnSeconds` in `content/world.json` (default 600 seconds). The map still marks an unopened chest with `C`.
+Chests are room objects. `look` lists them with the English id, for example `Dusty Chest(chest)`. `look chest`, `examine chest`, and `open chest` use the same prefix and index rules as other targets. Contents stay in the chest until you `get` them, including `get all from chest`. `get chest` is refused because the chest is fixed in place. An opened chest stays listed until it refills after `chestRespawnSeconds` in `content/world.json` (default 600 seconds). The map still marks an unopened chest with `C`.
 
 ## Architecture
 

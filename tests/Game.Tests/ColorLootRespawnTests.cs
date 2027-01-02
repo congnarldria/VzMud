@@ -14,7 +14,7 @@ public class ColorLootRespawnTests
         world.ExecuteText("Ann", "e");
         var room = world.ExecuteText("Ann", "e");
         var text = string.Join("\n", room.Messages.Select(m => m.Text));
-        Assert.Contains("Goblin (goblin)", ColorMarkup.Strip(text));
+        Assert.Contains("Goblin(goblin)", ColorMarkup.Strip(text));
         Assert.Contains(ColorMarkup.Start, text);
 
         var inv = world.ExecuteText("Ann", "i");
@@ -38,11 +38,11 @@ public class ColorLootRespawnTests
     [Fact]
     public void Color_markup_strips_for_plain_text_and_emits_ansi_when_enabled()
     {
-        var marked = ColorMarkup.Wrap("monster", "Goblin (goblin)");
-        Assert.Equal("Goblin (goblin)", ColorMarkup.Strip(marked));
+        var marked = ColorMarkup.Wrap("monster", "Goblin(goblin)");
+        Assert.Equal("Goblin(goblin)", ColorMarkup.Strip(marked));
         var ansi = ColorMarkup.ToAnsi(marked, true);
         Assert.Contains("\u001b[31m", ansi);
-        Assert.Equal("Goblin (goblin)", ColorMarkup.ToAnsi(marked, false));
+        Assert.Equal("Goblin(goblin)", ColorMarkup.ToAnsi(marked, false));
     }
 
     [Fact]

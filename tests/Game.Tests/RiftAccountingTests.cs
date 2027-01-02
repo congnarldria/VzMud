@@ -90,7 +90,7 @@ public sealed class RiftAccountingTests : IDisposable
             var added = CopyNewContributors(() => _world.TickCombat(), out var result);
             var text = Text(result);
             var pattern = lang == "en"
-                ? @"Barkeep \(barkeep\) attacks cc for (\d+) damage\."
+                ? @"Barkeep\(barkeep\) attacks cc for (\d+) damage\."
                 : @"攻擊 cc，造成 (\d+) 傷害。";
             var matches = Regex.Matches(text, pattern);
             var displayed = matches.Sum(m => long.Parse(m.Groups[1].Value));

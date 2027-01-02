@@ -10,7 +10,7 @@ public class ChestTests
     {
         var world = EnterChestRoom(81);
         var look = Strip(world.ExecuteText("Ann", "look"));
-        Assert.Contains("Chest (chest)", look);
+        Assert.Contains("Chest(chest)", look);
         Assert.Contains("Chests:", look);
         Assert.DoesNotContain("chance", look);
         Assert.DoesNotContain("0.45", look);
@@ -23,7 +23,7 @@ public class ChestTests
         Assert.Contains("closed", Strip(world.ExecuteText("Ann", "look chest")));
         Assert.Contains("closed", Strip(world.ExecuteText("Ann", "l ch")));
         Assert.Contains("closed", Strip(world.ExecuteText("Ann", "examine chest")));
-        Assert.Contains("Chest (chest)", Strip(world.ExecuteText("Ann", "examine c")));
+        Assert.Contains("Chest(chest)", Strip(world.ExecuteText("Ann", "examine c")));
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class ChestTests
         chest.Items.Add(new Item { Name = "Healing Potion", ShortId = "potion", Kind = ItemKind.Potion, HealAmount = 12, Depth = 1 });
 
         var look = Strip(world.ExecuteText("Ann", "look"));
-        Assert.Contains("Chest (chest)", look);
+        Assert.Contains("Chest(chest)", look);
         Assert.Contains("(open)", look);
         Assert.Contains("In the chest:", look);
         Assert.Contains("Healing Potion", look);
@@ -88,8 +88,8 @@ public class ChestTests
         var world = EnterChestRoom(85);
         world.Map[12, 1].Chests.Add(new Chest { Id = "chest" });
         var look = Strip(world.ExecuteText("Ann", "look"));
-        Assert.Contains("Chest (chest 1)", look);
-        Assert.Contains("Chest (chest 2)", look);
+        Assert.Contains("Chest(chest 1)", look);
+        Assert.Contains("Chest(chest 2)", look);
 
         world.ExecuteText("Ann", "open c 2");
         Assert.False(world.Map[12, 1].Chests[0].Opened);
@@ -138,7 +138,7 @@ public class ChestTests
         Assert.False(world.Map[12, 1].Chests[0].Opened);
         Assert.True(world.Map[12, 1].HasUnopenedChest);
         player.Character.X = 12;
-        Assert.Contains("Chest (chest)", Strip(world.ExecuteText("Ann", "look")));
+        Assert.Contains("Chest(chest)", Strip(world.ExecuteText("Ann", "look")));
         Assert.DoesNotContain("(empty)", Strip(world.ExecuteText("Ann", "look")));
         player.Character.X = 13;
         world.ExecuteText("Ann", "look");

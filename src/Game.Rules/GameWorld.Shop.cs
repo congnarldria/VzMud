@@ -126,7 +126,8 @@ namespace Game.Core
                 if (string.IsNullOrWhiteSpace(name) && template != null) name = template.Name;
             }
 
-            var result = ColorMarkup.Strip(name) + "(" + EntityLabel.ItemId(item) + ")";
+            var cleaned = EntityLabel.BaseName(name, EntityLabel.ItemId(item), EffectText.EnglishItemName(item), item.Name, item.Kind.ToString());
+            var result = EntityLabel.Format(ColorMarkup.Strip(cleaned), EntityLabel.ItemId(item), 1, 1);
             if (stats)
             {
                 if (item.Kind == ItemKind.Weapon)

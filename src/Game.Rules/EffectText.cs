@@ -39,10 +39,29 @@ namespace Game.Core
         public static string ChineseItemName(Item item)
         {
             var baseName = !string.IsNullOrWhiteSpace(item.ZhName) ? item.ZhName : item.Name;
-            if (string.Equals(item.ShortId, "sword", StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(item.Name, Loc.T("en", "item.starter"), StringComparison.Ordinal))
+            if (string.IsNullOrWhiteSpace(item.ZhName))
             {
-                baseName = Loc.T("zh-TW", "item.starter");
+                var translated = "";
+                if (item.Name == Loc.T("en", "item.potion")) translated = Loc.T("zh-TW", "item.potion");
+                else if (item.Name == Loc.T("en", "item.potionStrong")) translated = Loc.T("zh-TW", "item.potionStrong");
+                else if (item.Name == "Potion") translated = "藥水";
+                else if (item.Name == Loc.T("en", "item.starter")) translated = Loc.T("zh-TW", "item.starter");
+                if (translated.Length == 0)
+                {
+                    var template = EffectCatalog.Items.FirstOrDefault(t =>
+                        string.Equals(t.Id, item.ShortId, StringComparison.OrdinalIgnoreCase) &&
+                        !string.IsNullOrWhiteSpace(t.Zh) &&
+                        (string.Equals(t.Name, item.Name, StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(item.Name)));
+                    if (template == null)
+                        template = EffectCatalog.Items.FirstOrDefault(t => string.Equals(t.Name, item.Name, StringComparison.OrdinalIgnoreCase));
+                    if (template != null) translated = template.Zh ?? "";
+                }
+                if (translated.Length == 0)
+                {
+                    var food = EffectCatalog.Foods?.Find(item.ShortId ?? "");
+                    if (food != null) translated = food.Zh;
+                }
+                if (translated.Length > 0) baseName = translated;
             }
 
             var name = PrefixQuality(item, PrefixModifiers(item.Modifiers, baseName, "zh-TW"), "zh-TW");

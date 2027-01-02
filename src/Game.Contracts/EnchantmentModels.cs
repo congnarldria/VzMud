@@ -260,8 +260,11 @@ namespace Game.Core
         public static ModifierCatalog Modifiers { get; private set; } = ModifierCatalog.CreateDefault();
         public static EnchantmentCatalog Enchantments { get; private set; } = EnchantmentCatalog.CreateDefault();
 
+        public static List<ItemTemplate> Items { get; private set; } = new List<ItemTemplate>();
+
         public static void Set(ContentPack? pack)
         {
+            Items = pack != null && pack.Items != null ? pack.Items : new List<ItemTemplate>();
             Modifiers = pack != null && pack.Modifiers != null ? pack.Modifiers : ModifierCatalog.CreateDefault();
             Enchantments = pack != null && pack.Enchantments != null ? pack.Enchantments : EnchantmentCatalog.CreateDefault();
             Gems = pack != null && pack.Gems != null ? pack.Gems : GemCatalog.CreateDefault();
