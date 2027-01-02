@@ -313,4 +313,127 @@ public sealed class RoomDescriptionDeduplicationTests
         room.ZhExits = "南（廣場）、酒館老闆";
         Assert.Contains("(barkeep)", Here(Web())!);
     }
+
+    private PlayContext Panel()
+    {
+        var context = _world.BuildPlayContext(_c.Name);
+        _world.AttachWebEntities(_c.Name, context);
+        return context;
+    }
+
+    private List<string> PanelButtons() => Panel().Entities
+        .Where(e => !(e.Kind == "npc" && PanelHides(e)))
+        .Select(e => e.Kind + ":" + e.Id).ToList();
+
+    private bool PanelHides(PlayEntity e) => Panel().DescribedNpcRefs.Contains(e.Ref);
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("zh-TW")]
+    public void Panel_hides_only_npcs_linked_in_latest_description(string lang)
+    {
+        Setup(lang);
+        var other = Character.CreateNew("Alice");
+        _world.Join(other);
+        other.Area = AreaKind.Town;
+        other.TownRoom = TownRoom.Tavern;
+        _world.State.TownGround[TownRoom.Tavern].Add(new Item
+        {
+            Name = "Pineapple", ZhName = "鳳梨", ShortId = "pineapple", Kind = ItemKind.Misc
+        });
+
+        Describe("The keeper, Alice, and a pineapple.", "酒館老闆、Alice 和鳳梨。");
+        Web();
+        var buttons = PanelButtons();
+        Assert.DoesNotContain("npc:barkeep", buttons);
+        Assert.Contains("npc:scout", buttons);
+        Assert.Contains("player:Alice", buttons);
+        Assert.Contains("item:pineapple", buttons);
+
+        // The description link still opens the hidden NPC's actions.
+        var context = Panel();
+        var hidden = Assert.Single(context.DescribedNpcRefs);
+        Assert.Contains(context.ContextEntities, e => e.Ref == hidden && e.Type == "npc" && e.Actions.Count > 0);
+        Assert.True(_world.ExecuteWebEntity(_c.Name, hidden, "look", "", "").Ok);
+
+        // Unrelated output does not replace the latest room description.
+        _world.AnnotateWebText(_c.Name, ColorMarkup.Wrap("title", "A scout waves."), true);
+        Assert.Equal(buttons, PanelButtons());
+
+        Describe("Nothing but quiet tables.", "只有安靜的桌子。");
+        Assert.DoesNotContain("npc:barkeep", PanelButtons()); // Still based on the latest rendered description.
+        Web();
+        Assert.Contains("npc:barkeep", PanelButtons());
+        Assert.Contains("npc:scout", PanelButtons());
+
+        // The panel also tracks descriptions when plain output already removed every NPC.
+        var bark = Label(Npc("barkeep"));
+        var scout = Label(Npc("scout"));
+        Describe(bark + " and " + scout + ".", bark + " 和 " + scout + "。");
+        Web();
+        Assert.DoesNotContain(PanelButtons(), b => b.StartsWith("npc:"));
+
+        _c.TownRoom = TownRoom.Square;
+        Assert.Empty(Panel().DescribedNpcRefs);
+        Assert.Contains("npc:merchant", PanelButtons());
+        Web();
+        Assert.DoesNotContain("npc:merchant", PanelButtons());
+
+        _c.TownRoom = TownRoom.Tavern;
+        Assert.Contains("npc:barkeep", PanelButtons());
+        Web();
+        Assert.DoesNotContain("npc:barkeep", PanelButtons());
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("zh-TW")]
+    public void Panel_updates_when_described_npc_dies_and_respawns(string lang)
+    {
+        Setup(lang);
+        Web();
+        Assert.Empty(PanelButtons().Where(b => b.StartsWith("npc:")));
+
+        var barkeep = Npc("barkeep");
+        _world.State.LiveNpcs.Remove(barkeep);
+        _world.State.DeadPlacements.Add(barkeep.PlacementId);
+        _world.State.RespawnAt[barkeep.PlacementId] = _clock.NowMs + 1000;
+        Assert.DoesNotContain("npc:barkeep", PanelButtons());
+        Web();
+        Assert.DoesNotContain("npc:barkeep", PanelButtons());
+
+        _clock.Advance(2000);
+        _world.TickCombat();
+
+        // The old description did not link to the respawned NPC, so give it a button.
+        Assert.Contains("npc:barkeep", PanelButtons());
+        Assert.DoesNotContain("npc:scout", PanelButtons());
+
+        Web();
+        Assert.DoesNotContain("npc:barkeep", PanelButtons());
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("zh-TW")]
+    public void Panel_keeps_monsters_mentioned_in_dungeon_description(string lang)
+    {
+        Setup(lang, TownRoom.DungeonGate);
+        Assert.True(_world.ExecuteText(_c.Name, "enter").Ok);
+        var tile = _world.Map[_c.X, _c.Y];
+        tile.Monsters.Clear();
+        tile.Npcs.Clear();
+        tile.Monsters.Add(new MonsterSpawn { PlacementId = "panel-goblin", TemplateId = "goblin", Kind = "monster", Name = "Goblin", ZhName = "哥布林", Hp = 10, MaxHp = 10 });
+        tile.Npcs.Add(new MonsterSpawn { PlacementId = "panel-barkeep", TemplateId = "barkeep", Kind = "npc", Name = "Barkeep", ZhName = "酒館老闆", Hp = 10, MaxHp = 10 });
+        _world.State.Content.Rooms.Insert(0, new RoomOverride
+        {
+            MapId = MapIds.Dungeon(1), X = _c.X, Y = _c.Y, Custom = true,
+            Description = "A keeper watches a goblin.", ZhDescription = "酒館老闆看著一隻哥布林。"
+        });
+
+        Web();
+        var buttons = PanelButtons();
+        Assert.Contains("monster:goblin", buttons);
+        Assert.DoesNotContain("npc:barkeep", buttons);
+    }
 }

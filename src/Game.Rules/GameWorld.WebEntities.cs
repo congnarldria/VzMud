@@ -147,6 +147,7 @@ namespace Game.Core
                     ent.Ref = match.View.Ref;
                     used.Add(ent.Ref);
                 }
+                AttachPanelDescription(p, play, nodes);
             }
         }
 

@@ -218,6 +218,7 @@ namespace Game.Core
                     }
                     plainOffset += plain.Length + (li < lines.Length - 1 ? 1 : 0);
                 }
+                RememberPanelDescription(p, roomAnnotations, current);
                 return output.ToString();
             }
         }

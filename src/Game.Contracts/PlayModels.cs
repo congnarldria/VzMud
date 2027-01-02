@@ -100,5 +100,7 @@ namespace Game.Core
         public List<PlayItem> GearTargets { get; set; } = new List<PlayItem>();
         public List<PlayEntity> People { get; set; } = new List<PlayEntity>();
         public List<WebEntity> ContextEntities { get; set; } = new List<WebEntity>();
+        // NPCs already tappable in the latest web description of the current room.
+        public List<string> DescribedNpcRefs { get; set; } = new List<string>();
     }
 }
