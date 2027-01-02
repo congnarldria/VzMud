@@ -232,6 +232,8 @@ namespace Game.Core
         public List<BuildingVisit> BuildingHistory { get; set; } = new List<BuildingVisit>();
         /// <summary>Last map id, for example town, arena, or dungeon:1.</summary>
         public string MapId { get; set; } = "";
+        public string TownMapId { get; set; } = MapIds.Town;
+        public int TownGridVersion { get; set; }
         public int X { get; set; } = 1;
         public int Y { get; set; } = 1;
         public Direction Facing { get; set; } = Direction.North;
@@ -555,6 +557,8 @@ namespace Game.Core
         public bool HasAiKey { get; set; }
         public string? FollowTarget { get; set; }
         public string? LastTellFrom { get; set; }
+        public List<string> AutoWalkSteps { get; set; } = new List<string>();
+        public string? AutoWalkTarget { get; set; }
         public List<string> History { get; set; } = new List<string>();
         public long LastAskMs { get; set; }
         public string LastTarget { get; set; } = "";

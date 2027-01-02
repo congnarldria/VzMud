@@ -204,6 +204,7 @@ namespace Game.Core
             new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
         public ColorScheme Colors { get; set; } = ColorScheme.CreateDefault();
         public WorldSettings World { get; set; } = new WorldSettings();
+        public TownGridData TownGrid { get; set; } = TownGridData.CreateDefault();
         public ModifierCatalog Modifiers { get; set; } = ModifierCatalog.CreateDefault();
         public EnchantmentCatalog Enchantments { get; set; } = EnchantmentCatalog.CreateDefault();
         public GemCatalog Gems { get; set; } = GemCatalog.CreateDefault();
@@ -388,12 +389,12 @@ namespace Game.Core
             pack.Templates.Add(Trainer("highpriest", "High Priest", "大祭司", "priest", "highpriest", "cleric"));
             pack.Templates.Add(Trainer("rangermaster", "Ranger Master", "遊俠大師", "ranger", "rangermaster", "ranger"));
             pack.Templates.Add(Trainer("bardmaster", "Bard Master", "吟遊詩人導師", "bard", "bardmaster", "bard"));
-            pack.Placements.Add(Place("trainer-warrior", "guildmaster", 3, 3));
-            pack.Placements.Add(Place("trainer-mage", "archmage", 5, 4));
-            pack.Placements.Add(Place("trainer-rogue", "roguemaster", 1, 4));
-            pack.Placements.Add(Place("trainer-cleric", "highpriest", 3, 1));
-            pack.Placements.Add(Place("trainer-ranger", "rangermaster", 3, 4));
-            pack.Placements.Add(Place("trainer-bard", "bardmaster", 5, 1));
+            pack.Placements.Add(new NpcPlacement { Id = "trainer-warrior", TemplateId = "guildmaster", MapId = "town:hall", X = 2, Y = 2 });
+            pack.Placements.Add(new NpcPlacement { Id = "trainer-mage", TemplateId = "archmage", MapId = "town:tower", X = 2, Y = 2 });
+            pack.Placements.Add(new NpcPlacement { Id = "trainer-rogue", TemplateId = "roguemaster", MapId = MapIds.Town, X = 3, Y = 19 });
+            pack.Placements.Add(new NpcPlacement { Id = "trainer-cleric", TemplateId = "highpriest", MapId = "town:temple", X = 2, Y = 1 });
+            pack.Placements.Add(new NpcPlacement { Id = "trainer-ranger", TemplateId = "rangermaster", MapId = "town:lodge", X = 2, Y = 2 });
+            pack.Placements.Add(new NpcPlacement { Id = "trainer-bard", TemplateId = "bardmaster", MapId = "town:stage", X = 2, Y = 1 });
         }
 
         private static NpcTemplate Trainer(string id, string name, string zh, string aliasA, string aliasB, string classId)

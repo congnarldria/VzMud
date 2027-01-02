@@ -9,6 +9,17 @@ namespace Game.Core
     /// </summary>
     public sealed class WorldState
     {
+        public AreaMap? GetAreaMap(string? mapId)
+        {
+            if (string.IsNullOrWhiteSpace(mapId) || string.Equals(mapId, MapIds.Town, StringComparison.OrdinalIgnoreCase))
+                return Town;
+            if (TownInteriors != null && TownInteriors.TryGetValue(mapId, out var interior))
+                return interior;
+            if (string.Equals(mapId, MapIds.Arena, StringComparison.OrdinalIgnoreCase))
+                return Arena;
+            return Town;
+        }
+
         public WorldState(int seed = 20261231, IGameClock? clock = null, int combatIntervalMs = GameConstants.DefaultCombatIntervalMs, bool aggro = false)
         {
             Rng = new Random(seed);
@@ -17,8 +28,10 @@ namespace Game.Core
             CombatIntervalMs = combatIntervalMs < 200 ? 200 : combatIntervalMs;
             AggroEnabled = aggro;
             Map = DungeonMap.CreateDefault();
-            Town = AreaMap.CreateTown();
-            Arena = AreaMap.CreateArena();
+            TownGrid = TownGridData.CreateDefault();
+            Town = AreaMap.BuildTownAndInteriors(TownGrid, out var interiors);
+            TownInteriors = interiors;
+            Arena = TownInteriors.TryGetValue(MapIds.Arena, out var ar) ? ar : AreaMap.CreateArena();
             foreach (TownRoom room in Enum.GetValues(typeof(TownRoom)))
             {
                 TownGround[room] = new List<Item>();
@@ -39,8 +52,10 @@ namespace Game.Core
         public Dictionary<TownRoom, List<Item>> TownGround { get; } = new Dictionary<TownRoom, List<Item>>();
         public Dictionary<TownRoom, int> TownGold { get; } = new Dictionary<TownRoom, int>();
         public DungeonMap Map { get; }
-        public AreaMap Town { get; }
-        public AreaMap Arena { get; }
+        public TownGridData TownGrid { get; set; }
+        public AreaMap Town { get; set; }
+        public Dictionary<string, AreaMap> TownInteriors { get; set; }
+        public AreaMap Arena { get; set; }
         public int CombatIntervalMs { get; }
         public bool AggroEnabled { get; }
         public ContentPack Content { get; set; } = ContentPack.CreateBuiltIn();

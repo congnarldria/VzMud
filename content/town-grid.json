@@ -1,0 +1,1107 @@
+{
+  "version": 1,
+  "width": 24,
+  "height": 24,
+  "startX": 10,
+  "startY": 11,
+  "rows": [
+    "########################",
+    "#rrrrrrrrrr.ttttttttttt#",
+    "#rHHHrCCCr..PPPPtBBBBBt#",
+    "#rHHHrCCCr..PPPPtBBBBBt#",
+    "#rHHHrrrrr..PPPPtBBBBBt#",
+    "#rrrrrrrrrr.ttttttttttt#",
+    "#g...gTTTT..mmmFFFggggg#",
+    "#g...gTTTT..mmmFFFggggg#",
+    "#gWWWgTTTT..mmmFFFggggg#",
+    "#gWWWg,,,...,,,,..ggggg#",
+    "#gWWWg,,,,,,,,,,..ggggg#",
+    "#ggggg,,,,S,,,,......G.#",
+    "#ggggg,,,,,,,,,,..ggggg#",
+    "#ggggg,,,...,,,,..ggggg#",
+    "#;;;;;EEE..a....gMMMggg#",
+    "#;;;;;EEE..a....gMMMggg#",
+    "#;;;;;EEE..a....gMMMggg#",
+    "#;;;;;aaaa.aaaaaaaaaaaa#",
+    "#;;#;;aaaAAAAAaaRRRRaaa#",
+    "#;;K;;aaaAAAAAaaRRRRaaa#",
+    "#;;;;;aaaAAAAAaaRRRRaaa#",
+    "#;;#;;aaaAAAAAaaaaaaaaa#",
+    "#;;;;;aaaaaaaaaaaaaaaaa#",
+    "########################"
+  ],
+  "districts": {
+    "market": {
+      "id": "market",
+      "name": "Market Plaza",
+      "zhName": "市集廣場",
+      "description": "Wide flagstones hum with merchants' calls, lantern light, and the gentle rush of the central spring.",
+      "zhDescription": "寬闊的石板路上商販叫賣聲不斷，燈火映照著中央石泉的潺潺水聲。"
+    },
+    "temple": {
+      "id": "temple",
+      "name": "Temple Quarter",
+      "zhName": "神殿區",
+      "description": "Pale limestone paving leads beneath carved arches scented with cedar incense and distant lute strings.",
+      "zhDescription": "淡色石灰岩步道穿過雕花拱門，空氣裡飄著雪松薰香與遠方的魯特琴聲。"
+    },
+    "guild": {
+      "id": "guild",
+      "name": "Guild District",
+      "zhName": "公會區",
+      "description": "Pennants of the martial and arcane orders snap above broad avenues lined with training yards and tall spires.",
+      "zhDescription": "戰士與奧術公會的旗幟在寬敞大道上方飄揚，兩旁是演武場與高聳石塔。"
+    },
+    "arena": {
+      "id": "arena",
+      "name": "Arena Quarter",
+      "zhName": "競技場區",
+      "description": "Cheerful shouts and the clatter of practice blades echo down the sanded promenade toward the fighting ring.",
+      "zhDescription": "喝采聲與木劍交擊的清脆聲響沿著鋪沙大道迴盪，一路通往競技場。"
+    },
+    "gate": {
+      "id": "gate",
+      "name": "East Gate",
+      "zhName": "東城門區",
+      "description": "Heavy iron-bound watchtowers guard the eastern road where torchlit stairs descend into the dungeon.",
+      "zhDescription": "鐵皮加固的哨塔守衛著東門大道，火把照亮的石階從這裡一路通往地城深處。"
+    },
+    "residential": {
+      "id": "residential",
+      "name": "Residential Quarter",
+      "zhName": "住宅區",
+      "description": "Timber-framed cottages with warm shuttered windows and hanging herb bundles line the quiet northern lanes.",
+      "zhDescription": "安靜的北區巷弄兩旁是木造小屋，窗扉透出暖光，屋簷下掛著成束乾燥藥草。"
+    },
+    "alley": {
+      "id": "alley",
+      "name": "Shadow Lane",
+      "zhName": "暗影小巷",
+      "description": "Narrow damp flagstones wind between leaning eaves, chalk marks, and rusted rainpipes in the southwestern shadows.",
+      "zhDescription": "狹窄潮濕的石板路在西南角的斜簷、粉筆暗號與生鏽排水管之間曲折延伸。"
+    }
+  },
+  "legend": {
+    "#": {
+      "tileType": "wall",
+      "district": "gate",
+      "walkable": false,
+      "name": "City Wall",
+      "zhName": "城牆"
+    },
+    ".": {
+      "tileType": "street",
+      "district": "market",
+      "walkable": true,
+      "name": "Main Avenue",
+      "zhName": "主幹大道"
+    },
+    ",": {
+      "tileType": "plaza",
+      "district": "market",
+      "walkable": true,
+      "name": "Market Plaza",
+      "zhName": "市集廣場"
+    },
+    "m": {
+      "tileType": "street",
+      "district": "market",
+      "walkable": true,
+      "name": "Market Street",
+      "zhName": "市集街道"
+    },
+    "r": {
+      "tileType": "street",
+      "district": "residential",
+      "walkable": true,
+      "name": "Residential Lane",
+      "zhName": "住宅小路"
+    },
+    "t": {
+      "tileType": "street",
+      "district": "temple",
+      "walkable": true,
+      "name": "Temple Walk",
+      "zhName": "神殿步道"
+    },
+    "g": {
+      "tileType": "street",
+      "district": "guild",
+      "walkable": true,
+      "name": "Guild Avenue",
+      "zhName": "公會大道"
+    },
+    "a": {
+      "tileType": "street",
+      "district": "arena",
+      "walkable": true,
+      "name": "Arena Promenade",
+      "zhName": "競技場大道"
+    },
+    ";": {
+      "tileType": "alley",
+      "district": "alley",
+      "walkable": true,
+      "name": "Shadow Lane",
+      "zhName": "暗影小巷"
+    },
+    "S": {
+      "tileType": "plaza",
+      "district": "market",
+      "walkable": true,
+      "landmarkId": "square",
+      "name": "Town Square",
+      "zhName": "城鎮廣場"
+    },
+    "G": {
+      "tileType": "stairs",
+      "district": "gate",
+      "walkable": true,
+      "landmarkId": "gate",
+      "name": "Dungeon Gate",
+      "zhName": "地城入口"
+    },
+    "K": {
+      "tileType": "alley",
+      "district": "alley",
+      "walkable": true,
+      "landmarkId": "alley",
+      "name": "Shadow Alley",
+      "zhName": "暗影小巷"
+    },
+    "T": {
+      "tileType": "building",
+      "district": "market",
+      "walkable": false,
+      "buildingId": "tavern",
+      "name": "Tavern",
+      "zhName": "旅人酒館"
+    },
+    "P": {
+      "tileType": "building",
+      "district": "temple",
+      "walkable": false,
+      "buildingId": "temple",
+      "name": "Sunlit Temple",
+      "zhName": "晨光神殿"
+    },
+    "B": {
+      "tileType": "building",
+      "district": "temple",
+      "walkable": false,
+      "buildingId": "stage",
+      "name": "Minstrels' Stage",
+      "zhName": "吟遊舞台"
+    },
+    "W": {
+      "tileType": "building",
+      "district": "guild",
+      "walkable": false,
+      "buildingId": "hall",
+      "name": "Warriors' Hall",
+      "zhName": "戰士大廳"
+    },
+    "F": {
+      "tileType": "building",
+      "district": "market",
+      "walkable": false,
+      "buildingId": "smithy",
+      "name": "Ironspark Smithy",
+      "zhName": "鐵火鍛造鋪"
+    },
+    "M": {
+      "tileType": "building",
+      "district": "guild",
+      "walkable": false,
+      "buildingId": "tower",
+      "name": "Arcane Tower",
+      "zhName": "奧術高塔"
+    },
+    "A": {
+      "tileType": "building",
+      "district": "arena",
+      "walkable": false,
+      "buildingId": "arena",
+      "name": "Arena",
+      "zhName": "競技場"
+    },
+    "R": {
+      "tileType": "building",
+      "district": "arena",
+      "walkable": false,
+      "buildingId": "lodge",
+      "name": "Hunters' Lodge",
+      "zhName": "獵人木屋"
+    },
+    "E": {
+      "tileType": "building",
+      "district": "market",
+      "walkable": false,
+      "buildingId": "bakery",
+      "name": "Golden Crust Bakery",
+      "zhName": "金殼麵包坊"
+    },
+    "H": {
+      "tileType": "building",
+      "district": "residential",
+      "walkable": false,
+      "buildingId": "herbalist",
+      "name": "Moonleaf Herbalist",
+      "zhName": "月葉藥草鋪"
+    },
+    "C": {
+      "tileType": "building",
+      "district": "residential",
+      "walkable": false,
+      "buildingId": "cottage",
+      "name": "Lanternmaker's Cottage",
+      "zhName": "提燈匠小屋"
+    }
+  },
+  "landmarks": {
+    "square": {
+      "id": "square",
+      "townRoom": "Square",
+      "name": "Town Square",
+      "zhName": "城鎮廣場",
+      "district": "market",
+      "mapId": "town",
+      "x": 10,
+      "y": 11,
+      "aliases": [
+        "square",
+        "plaza",
+        "spring",
+        "center",
+        "fountain",
+        "廣場",
+        "石泉"
+      ],
+      "sceneStyle": "city"
+    },
+    "gate": {
+      "id": "gate",
+      "townRoom": "DungeonGate",
+      "name": "Dungeon Gate",
+      "zhName": "地城入口",
+      "district": "gate",
+      "mapId": "town",
+      "x": 21,
+      "y": 11,
+      "aliases": [
+        "gate",
+        "dungeon",
+        "eastgate",
+        "地城",
+        "入口",
+        "東門"
+      ],
+      "sceneStyle": "city"
+    },
+    "alley": {
+      "id": "alley",
+      "townRoom": "Alley",
+      "name": "Shadow Alley",
+      "zhName": "暗影小巷",
+      "district": "alley",
+      "mapId": "town",
+      "x": 3,
+      "y": 19,
+      "aliases": [
+        "alley",
+        "shadow",
+        "rogue",
+        "小巷",
+        "暗影"
+      ],
+      "sceneStyle": "city"
+    },
+    "tavern": {
+      "id": "tavern",
+      "townRoom": "Tavern",
+      "buildingId": "tavern",
+      "name": "Tavern",
+      "zhName": "旅人酒館",
+      "district": "market",
+      "mapId": "town:tavern",
+      "x": 2,
+      "y": 3,
+      "outsideX": 8,
+      "outsideY": 9,
+      "doorDir": "n",
+      "outsideFacing": "s",
+      "aliases": [
+        "tavern",
+        "inn",
+        "pub",
+        "shop",
+        "bar",
+        "酒館",
+        "旅店"
+      ],
+      "sceneStyle": "interior"
+    },
+    "temple": {
+      "id": "temple",
+      "townRoom": "Temple",
+      "buildingId": "temple",
+      "name": "Sunlit Temple",
+      "zhName": "晨光神殿",
+      "district": "temple",
+      "mapId": "town:temple",
+      "x": 2,
+      "y": 3,
+      "outsideX": 14,
+      "outsideY": 5,
+      "doorDir": "n",
+      "outsideFacing": "s",
+      "aliases": [
+        "temple",
+        "church",
+        "cleric",
+        "shrine",
+        "神殿",
+        "晨光"
+      ],
+      "sceneStyle": "interior"
+    },
+    "stage": {
+      "id": "stage",
+      "townRoom": "Stage",
+      "buildingId": "stage",
+      "name": "Minstrels' Stage",
+      "zhName": "吟遊舞台",
+      "district": "temple",
+      "mapId": "town:stage",
+      "x": 2,
+      "y": 2,
+      "outsideX": 19,
+      "outsideY": 5,
+      "doorDir": "n",
+      "outsideFacing": "s",
+      "aliases": [
+        "stage",
+        "bard",
+        "minstrel",
+        "theater",
+        "舞台",
+        "吟遊"
+      ],
+      "sceneStyle": "interior"
+    },
+    "hall": {
+      "id": "hall",
+      "townRoom": "Hall",
+      "buildingId": "hall",
+      "name": "Warriors' Hall",
+      "zhName": "戰士大廳",
+      "district": "guild",
+      "mapId": "town:hall",
+      "x": 3,
+      "y": 2,
+      "outsideX": 5,
+      "outsideY": 9,
+      "doorDir": "w",
+      "outsideFacing": "e",
+      "aliases": [
+        "hall",
+        "warriors",
+        "warrior",
+        "guild",
+        "戰士",
+        "大廳"
+      ],
+      "sceneStyle": "interior"
+    },
+    "smithy": {
+      "id": "smithy",
+      "townRoom": "Square",
+      "buildingId": "smithy",
+      "name": "Ironspark Smithy",
+      "zhName": "鐵火鍛造鋪",
+      "district": "market",
+      "mapId": "town:smithy",
+      "x": 1,
+      "y": 2,
+      "outsideX": 16,
+      "outsideY": 9,
+      "doorDir": "n",
+      "outsideFacing": "s",
+      "aliases": [
+        "smithy",
+        "forge",
+        "blacksmith",
+        "anvil",
+        "鐵匠",
+        "鍛造"
+      ],
+      "sceneStyle": "interior"
+    },
+    "tower": {
+      "id": "tower",
+      "townRoom": "Tower",
+      "buildingId": "tower",
+      "name": "Arcane Tower",
+      "zhName": "奧術高塔",
+      "district": "guild",
+      "mapId": "town:tower",
+      "x": 1,
+      "y": 1,
+      "outsideX": 18,
+      "outsideY": 13,
+      "doorDir": "s",
+      "outsideFacing": "n",
+      "aliases": [
+        "tower",
+        "arcane",
+        "mage",
+        "wizard",
+        "高塔",
+        "奧術"
+      ],
+      "sceneStyle": "interior"
+    },
+    "arena": {
+      "id": "arena",
+      "townRoom": "Arena",
+      "buildingId": "arena",
+      "name": "Arena",
+      "zhName": "競技場",
+      "district": "arena",
+      "mapId": "arena",
+      "x": 2,
+      "y": 1,
+      "outsideX": 11,
+      "outsideY": 17,
+      "doorDir": "s",
+      "outsideFacing": "n",
+      "aliases": [
+        "arena",
+        "ring",
+        "duel",
+        "pvp",
+        "競技場",
+        "擂台"
+      ],
+      "sceneStyle": "arena"
+    },
+    "lodge": {
+      "id": "lodge",
+      "townRoom": "Lodge",
+      "buildingId": "lodge",
+      "name": "Hunters' Lodge",
+      "zhName": "獵人木屋",
+      "district": "arena",
+      "mapId": "town:lodge",
+      "x": 2,
+      "y": 1,
+      "outsideX": 17,
+      "outsideY": 17,
+      "doorDir": "s",
+      "outsideFacing": "n",
+      "aliases": [
+        "lodge",
+        "hunter",
+        "hunters",
+        "ranger",
+        "獵人",
+        "木屋"
+      ],
+      "sceneStyle": "interior"
+    },
+    "bakery": {
+      "id": "bakery",
+      "townRoom": "Square",
+      "buildingId": "bakery",
+      "name": "Golden Crust Bakery",
+      "zhName": "金殼麵包坊",
+      "district": "market",
+      "mapId": "town:bakery",
+      "x": 2,
+      "y": 1,
+      "outsideX": 7,
+      "outsideY": 13,
+      "doorDir": "s",
+      "outsideFacing": "n",
+      "aliases": [
+        "bakery",
+        "bread",
+        "baker",
+        "麵包坊",
+        "麵包"
+      ],
+      "sceneStyle": "interior"
+    },
+    "herbalist": {
+      "id": "herbalist",
+      "townRoom": "Square",
+      "buildingId": "herbalist",
+      "name": "Moonleaf Herbalist",
+      "zhName": "月葉藥草鋪",
+      "district": "residential",
+      "mapId": "town:herbalist",
+      "x": 2,
+      "y": 3,
+      "outsideX": 3,
+      "outsideY": 5,
+      "doorDir": "n",
+      "outsideFacing": "s",
+      "aliases": [
+        "herbalist",
+        "herbs",
+        "apothecary",
+        "藥草",
+        "藥草鋪"
+      ],
+      "sceneStyle": "interior"
+    },
+    "cottage": {
+      "id": "cottage",
+      "townRoom": "Square",
+      "buildingId": "cottage",
+      "name": "Lanternmaker's Cottage",
+      "zhName": "提燈匠小屋",
+      "district": "residential",
+      "mapId": "town:cottage",
+      "x": 2,
+      "y": 3,
+      "outsideX": 7,
+      "outsideY": 4,
+      "doorDir": "n",
+      "outsideFacing": "s",
+      "aliases": [
+        "cottage",
+        "lantern",
+        "house",
+        "小屋",
+        "提燈"
+      ],
+      "sceneStyle": "interior"
+    }
+  },
+  "interiors": {
+    "tavern": {
+      "id": "tavern",
+      "mapId": "town:tavern",
+      "townRoom": "Tavern",
+      "buildingId": "tavern",
+      "name": "Tavern",
+      "zhName": "旅人酒館",
+      "sceneStyle": "interior",
+      "description": "Warm hearthfire dances beneath oak beams. Travelers trade rumours over carved wooden tables while mugs gleam behind the long oak counter.",
+      "zhDescription": "溫暖的爐火在橡木橫樑下躍動，旅人們圍著木桌交換傳聞，長吧檯後方整齊排列著發亮的酒杯。",
+      "rows": [
+        "######",
+        "#....#",
+        "#....#",
+        "#....#",
+        "######"
+      ],
+      "exitX": 2,
+      "exitY": 3,
+      "exitDir": "s",
+      "enterFacing": "n",
+      "outsideX": 8,
+      "outsideY": 9,
+      "outsideFacing": "s",
+      "objects": [
+        {
+          "x": 1,
+          "y": 1,
+          "tileType": "hearth",
+          "propType": "hearth",
+          "name": "Stone Hearth",
+          "zhName": "石造壁爐",
+          "passable": true
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "tileType": "counter",
+          "propType": "counter",
+          "name": "Oak Bar Counter",
+          "zhName": "橡木吧檯",
+          "passable": true
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "tileType": "table",
+          "propType": "table",
+          "name": "Travelers' Table",
+          "zhName": "旅人木桌",
+          "passable": true
+        }
+      ],
+      "npcHomes": [
+        {
+          "placementId": "ambient-barkeep",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "placementId": "ambient-scout",
+          "x": 4,
+          "y": 2
+        }
+      ]
+    },
+    "temple": {
+      "id": "temple",
+      "mapId": "town:temple",
+      "townRoom": "Temple",
+      "buildingId": "temple",
+      "name": "Sunlit Temple",
+      "zhName": "晨光神殿",
+      "sceneStyle": "interior",
+      "description": "Amber shafts of light pour through tall stained glass onto neat rows of pews and a white stone altar fragrant with incense.",
+      "zhDescription": "琥珀色的陽光穿過高聳彩繪玻璃，灑在整齊的長椅與飄著薰香的白石祭壇上。",
+      "rows": [
+        "#####",
+        "#...#",
+        "#...#",
+        "#...#",
+        "#####"
+      ],
+      "exitX": 2,
+      "exitY": 3,
+      "exitDir": "s",
+      "enterFacing": "n",
+      "outsideX": 14,
+      "outsideY": 5,
+      "outsideFacing": "s",
+      "objects": [
+        {
+          "x": 2,
+          "y": 1,
+          "tileType": "altar",
+          "propType": "altar",
+          "name": "Sunlit Altar",
+          "zhName": "晨光祭壇",
+          "passable": true
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "tileType": "pews",
+          "propType": "pews",
+          "name": "Timber Pews",
+          "zhName": "木製長椅",
+          "passable": true
+        }
+      ],
+      "npcHomes": [
+        {
+          "placementId": "trainer-cleric",
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    "stage": {
+      "id": "stage",
+      "mapId": "town:stage",
+      "townRoom": "Stage",
+      "buildingId": "stage",
+      "name": "Minstrels' Stage",
+      "zhName": "吟遊舞台",
+      "sceneStyle": "interior",
+      "description": "Paper lanterns sway above a raised cedar stage surrounded by benches where bards tune lutes and swap ballads.",
+      "zhDescription": "紙燈籠在架高的雪松木舞台上方輕輕搖曳，周圍長椅上吟遊詩人們正調著魯特琴弦、交換歌謠。",
+      "rows": [
+        "#####",
+        "#...#",
+        "#...#",
+        "#####"
+      ],
+      "exitX": 2,
+      "exitY": 2,
+      "exitDir": "s",
+      "enterFacing": "n",
+      "outsideX": 19,
+      "outsideY": 5,
+      "outsideFacing": "s",
+      "objects": [
+        {
+          "x": 2,
+          "y": 1,
+          "tileType": "stage",
+          "propType": "stage",
+          "name": "Cedar Stage",
+          "zhName": "雪松舞台",
+          "passable": true
+        }
+      ],
+      "npcHomes": [
+        {
+          "placementId": "trainer-bard",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "placementId": "ambient-traveler",
+          "x": 1,
+          "y": 2
+        }
+      ]
+    },
+    "hall": {
+      "id": "hall",
+      "mapId": "town:hall",
+      "townRoom": "Hall",
+      "buildingId": "hall",
+      "name": "Warriors' Hall",
+      "zhName": "戰士大廳",
+      "sceneStyle": "interior",
+      "description": "Banners hang over polished weapon racks, scarred shields, and straw practice dummies in the sturdy stone hall.",
+      "zhDescription": "旗幟高掛在厚實石廳上方，兩旁是擦亮的兵器架、滿是戰痕的盾牌與稻草演武人偶。",
+      "rows": [
+        "#####",
+        "#...#",
+        "#...#",
+        "#...#",
+        "#####"
+      ],
+      "exitX": 3,
+      "exitY": 2,
+      "exitDir": "e",
+      "enterFacing": "w",
+      "outsideX": 5,
+      "outsideY": 9,
+      "outsideFacing": "e",
+      "objects": [
+        {
+          "x": 1,
+          "y": 1,
+          "tileType": "rack",
+          "propType": "weaponrack",
+          "name": "Weapon Rack",
+          "zhName": "兵器架",
+          "passable": true
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "tileType": "dummy",
+          "propType": "dummy",
+          "name": "Training Dummy",
+          "zhName": "演武木偶",
+          "passable": true
+        }
+      ],
+      "npcHomes": [
+        {
+          "placementId": "trainer-warrior",
+          "x": 2,
+          "y": 2
+        }
+      ]
+    },
+    "smithy": {
+      "id": "smithy",
+      "mapId": "town:smithy",
+      "townRoom": "Square",
+      "buildingId": "smithy",
+      "name": "Ironspark Smithy",
+      "zhName": "鐵火鍛造鋪",
+      "sceneStyle": "interior",
+      "description": "A roaring coal forge bathes the stone floor in orange light beside a heavy iron anvil, quench trough, and racks of tempered steel.",
+      "zhDescription": "熊熊燃燒的炭爐將橘紅火光灑滿石地，一旁是厚重的鐵砧、淬火水槽與整排精鋼兵器。",
+      "rows": [
+        "####",
+        "#..#",
+        "#..#",
+        "####"
+      ],
+      "exitX": 1,
+      "exitY": 2,
+      "exitDir": "s",
+      "enterFacing": "n",
+      "outsideX": 16,
+      "outsideY": 9,
+      "outsideFacing": "s",
+      "objects": [
+        {
+          "x": 1,
+          "y": 1,
+          "tileType": "hearth",
+          "propType": "forgeglow",
+          "name": "Coal Forge",
+          "zhName": "鍛造炭爐",
+          "passable": true
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "tileType": "counter",
+          "propType": "weaponrack",
+          "name": "Iron Anvil & Rack",
+          "zhName": "鐵砧與兵器架",
+          "passable": true
+        }
+      ],
+      "npcHomes": []
+    },
+    "tower": {
+      "id": "tower",
+      "mapId": "town:tower",
+      "townRoom": "Tower",
+      "buildingId": "tower",
+      "name": "Arcane Tower",
+      "zhName": "奧術高塔",
+      "sceneStyle": "interior",
+      "description": "Curved bookshelves climb toward a brass astrolabe while glass alembics and flickering tallow candles encircle a rune-etched floor.",
+      "zhDescription": "弧形書架一路攀向黃銅星盤，玻璃蒸餾器與搖曳的燭火環繞著刻滿符文的石地。",
+      "rows": [
+        "####",
+        "#..#",
+        "#..#",
+        "####"
+      ],
+      "exitX": 1,
+      "exitY": 1,
+      "exitDir": "n",
+      "enterFacing": "s",
+      "outsideX": 18,
+      "outsideY": 13,
+      "outsideFacing": "n",
+      "objects": [
+        {
+          "x": 2,
+          "y": 2,
+          "tileType": "altar",
+          "propType": "astrolabe",
+          "name": "Brass Astrolabe",
+          "zhName": "黃銅星盤",
+          "passable": true
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "tileType": "bookshelf",
+          "propType": "bookshelves",
+          "name": "Arcane Bookshelves",
+          "zhName": "奧術書架",
+          "passable": true
+        }
+      ],
+      "npcHomes": [
+        {
+          "placementId": "trainer-mage",
+          "x": 2,
+          "y": 2
+        }
+      ]
+    },
+    "arena": {
+      "id": "arena",
+      "mapId": "arena",
+      "townRoom": "Arena",
+      "buildingId": "arena",
+      "name": "Arena",
+      "zhName": "競技場",
+      "sceneStyle": "arena",
+      "description": "Bright sand fills the open-air fighting ring encircled by tiered timber stands and fluttering cloth pennants.",
+      "zhDescription": "明亮的細沙鋪滿露天擂台，四周是階梯狀木造看台與迎風飄揚的布質三角旗。",
+      "rows": [
+        "#####",
+        "#...#",
+        "#...#",
+        "#...#",
+        "#####"
+      ],
+      "exitX": 2,
+      "exitY": 1,
+      "exitDir": "n",
+      "enterFacing": "s",
+      "outsideX": 11,
+      "outsideY": 17,
+      "outsideFacing": "n",
+      "objects": [
+        {
+          "x": 2,
+          "y": 2,
+          "tileType": "sand",
+          "propType": "sand",
+          "name": "Fighting Ring",
+          "zhName": "競技擂台",
+          "passable": true
+        }
+      ],
+      "npcHomes": [
+        {
+          "placementId": "ambient-spectator",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "placementId": "ambient-duelist",
+          "x": 3,
+          "y": 2
+        }
+      ]
+    },
+    "lodge": {
+      "id": "lodge",
+      "mapId": "town:lodge",
+      "townRoom": "Lodge",
+      "buildingId": "lodge",
+      "name": "Hunters' Lodge",
+      "zhName": "獵人木屋",
+      "sceneStyle": "interior",
+      "description": "Pine beams smell of resin and leather. Yew bows line the timber rack opposite cured pelts and trail maps.",
+      "zhDescription": "松木樑柱散發著松脂與皮革的氣息，紫杉長弓排在木架上，對面掛著鞣製毛皮與山林地圖。",
+      "rows": [
+        "#####",
+        "#...#",
+        "#...#",
+        "#####"
+      ],
+      "exitX": 2,
+      "exitY": 1,
+      "exitDir": "n",
+      "enterFacing": "s",
+      "outsideX": 17,
+      "outsideY": 17,
+      "outsideFacing": "n",
+      "objects": [
+        {
+          "x": 1,
+          "y": 2,
+          "tileType": "rack",
+          "propType": "bowrack",
+          "name": "Yew Bow Rack",
+          "zhName": "長弓木架",
+          "passable": true
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "tileType": "pelts",
+          "propType": "pelts",
+          "name": "Cured Pelts",
+          "zhName": "鞣製毛皮",
+          "passable": true
+        }
+      ],
+      "npcHomes": [
+        {
+          "placementId": "trainer-ranger",
+          "x": 2,
+          "y": 2
+        }
+      ]
+    },
+    "bakery": {
+      "id": "bakery",
+      "mapId": "town:bakery",
+      "townRoom": "Square",
+      "buildingId": "bakery",
+      "name": "Golden Crust Bakery",
+      "zhName": "金殼麵包坊",
+      "sceneStyle": "interior",
+      "description": "The sweet scent of warm rye loaves, honey pastries, and pineapple tarts drifts from a brick hearth behind the flour-dusted counter.",
+      "zhDescription": "剛出爐的黑麥麵包、蜂蜜糕點與鳳梨酥的甜香從磚窯飄出，沾著麵粉的木櫃檯上擺滿了點心。",
+      "rows": [
+        "#####",
+        "#...#",
+        "#...#",
+        "#...#",
+        "#####"
+      ],
+      "exitX": 2,
+      "exitY": 1,
+      "exitDir": "n",
+      "enterFacing": "s",
+      "outsideX": 7,
+      "outsideY": 13,
+      "outsideFacing": "n",
+      "objects": [
+        {
+          "x": 2,
+          "y": 3,
+          "tileType": "counter",
+          "propType": "counter",
+          "name": "Bakery Counter",
+          "zhName": "麵包櫃檯",
+          "passable": true
+        }
+      ],
+      "npcHomes": []
+    },
+    "herbalist": {
+      "id": "herbalist",
+      "mapId": "town:herbalist",
+      "townRoom": "Square",
+      "buildingId": "herbalist",
+      "name": "Moonleaf Herbalist",
+      "zhName": "月葉藥草鋪",
+      "sceneStyle": "interior",
+      "description": "Bundles of dried mint, chamomile, and silverleaf hang from the rafters above shelves of stoppered glass vials.",
+      "zhDescription": "成束乾燥薄荷、洋甘菊與銀葉草垂掛在屋樑下，木架上擺滿了封口玻璃藥瓶。",
+      "rows": [
+        "#####",
+        "#...#",
+        "#...#",
+        "#...#",
+        "#####"
+      ],
+      "exitX": 2,
+      "exitY": 3,
+      "exitDir": "s",
+      "enterFacing": "n",
+      "outsideX": 3,
+      "outsideY": 5,
+      "outsideFacing": "s",
+      "objects": [
+        {
+          "x": 2,
+          "y": 1,
+          "tileType": "bookshelf",
+          "propType": "shelves",
+          "name": "Herb Shelves",
+          "zhName": "藥草木架",
+          "passable": true
+        }
+      ],
+      "npcHomes": []
+    },
+    "cottage": {
+      "id": "cottage",
+      "mapId": "town:cottage",
+      "townRoom": "Square",
+      "buildingId": "cottage",
+      "name": "Lanternmaker's Cottage",
+      "zhName": "提燈匠小屋",
+      "sceneStyle": "interior",
+      "description": "Rows of brass and colored-glass lanterns glow softly across the workbench beside a tidy stone hearth.",
+      "zhDescription": "一排黃銅與彩繪玻璃提燈在工作台上柔和發光，一旁是整潔的小石爐。",
+      "rows": [
+        "#####",
+        "#...#",
+        "#...#",
+        "#...#",
+        "#####"
+      ],
+      "exitX": 2,
+      "exitY": 3,
+      "exitDir": "s",
+      "enterFacing": "n",
+      "outsideX": 7,
+      "outsideY": 4,
+      "outsideFacing": "s",
+      "objects": [
+        {
+          "x": 2,
+          "y": 1,
+          "tileType": "table",
+          "propType": "lanterns",
+          "name": "Lantern Workbench",
+          "zhName": "提燈工作台",
+          "passable": true
+        }
+      ],
+      "npcHomes": []
+    }
+  }
+}

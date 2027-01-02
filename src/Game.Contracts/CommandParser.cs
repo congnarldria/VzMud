@@ -65,6 +65,7 @@ namespace Game.Core
                 ["search"] = ActionType.Search, ["push"] = ActionType.Search, ["pull"] = ActionType.Search, ["touch"] = ActionType.Search,
                 ["ptell"] = ActionType.PartyChat, ["gtell"] = ActionType.PartyChat, ["p"] = ActionType.PartyChat,
                 ["follow"] = ActionType.Follow,
+                ["go"] = ActionType.AutoWalk, ["walk"] = ActionType.AutoWalk,
                 ["n"] = ActionType.Go, ["s"] = ActionType.Go, ["e"] = ActionType.Go, ["w"] = ActionType.Go,
                 ["ne"] = ActionType.Go, ["nw"] = ActionType.Go, ["se"] = ActionType.Go, ["sw"] = ActionType.Go,
                 ["u"] = ActionType.Go, ["d"] = ActionType.Go, ["up"] = ActionType.Go, ["down"] = ActionType.Go,
@@ -159,12 +160,15 @@ namespace Game.Core
                 return cmd;
             }
 
-            if (v == "go")
+            if (v == "go" || v == "walk")
             {
                 if (TryDir(rest, cmd))
                 {
                     return cmd;
                 }
+                cmd.Type = ActionType.AutoWalk;
+                cmd.Argument = rest;
+                return cmd;
             }
 
             if (v == "look" || v == "l" || v == "examine" || v == "ex")

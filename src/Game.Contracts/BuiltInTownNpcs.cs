@@ -142,15 +142,15 @@ namespace Game.Core
                 t.Talk.Add(new BilingualText { En = "Every road has a song. I am still looking for the last verse.", Zh = "每條路都有自己的歌，我還在尋找最後一段歌詞。" });
                 t.Talk.Add(new BilingualText { En = "I crossed three valleys to hear the bard here. Worth every blister.", Zh = "我翻過三座山谷，就是為了聽這裡的吟遊詩人唱歌，腳上的水泡都值得。" });
             }
-            pack.Placements.Add(new NpcPlacement { Id = "ambient-barkeep", TemplateId = "barkeep", MapId = "town", X = 1, Y = 1 });
-            pack.Placements.Add(new NpcPlacement { Id = "ambient-scout", TemplateId = "scout", MapId = "town", X = 1, Y = 1 });
-            pack.Placements.Add(new NpcPlacement { Id = "ambient-merchant", TemplateId = "merchant", MapId = "town", X = 1, Y = 3 });
-            pack.Placements.Add(new NpcPlacement { Id = "ambient-adventurer", TemplateId = "adventurer", MapId = "town", X = 1, Y = 3 });
-            pack.Placements.Add(new NpcPlacement { Id = "ambient-pigeons", TemplateId = "pigeons", MapId = "town", X = 1, Y = 3 });
-            pack.Placements.Add(new NpcPlacement { Id = "ambient-spectator", TemplateId = "spectator", MapId = "arena", X = 2, Y = 2 });
-            pack.Placements.Add(new NpcPlacement { Id = "ambient-duelist", TemplateId = "duelist", MapId = "arena", X = 2, Y = 2 });
-            pack.Placements.Add(new NpcPlacement { Id = "ambient-shadow-figure", TemplateId = "shadow-figure", MapId = "town", X = 1, Y = 4 });
-            pack.Placements.Add(new NpcPlacement { Id = "ambient-traveler", TemplateId = "traveler", MapId = "town", X = 5, Y = 1 });
+            pack.Placements.Add(new NpcPlacement { Id = "ambient-barkeep", TemplateId = "barkeep", MapId = "town:tavern", X = 3, Y = 1 });
+            pack.Placements.Add(new NpcPlacement { Id = "ambient-scout", TemplateId = "scout", MapId = "town:tavern", X = 4, Y = 2 });
+            pack.Placements.Add(new NpcPlacement { Id = "ambient-merchant", TemplateId = "merchant", MapId = "town", X = 10, Y = 11 });
+            pack.Placements.Add(new NpcPlacement { Id = "ambient-adventurer", TemplateId = "adventurer", MapId = "town", X = 10, Y = 11 });
+            pack.Placements.Add(new NpcPlacement { Id = "ambient-pigeons", TemplateId = "pigeons", MapId = "town", X = 10, Y = 11 });
+            pack.Placements.Add(new NpcPlacement { Id = "ambient-spectator", TemplateId = "spectator", MapId = "arena", X = 1, Y = 2 });
+            pack.Placements.Add(new NpcPlacement { Id = "ambient-duelist", TemplateId = "duelist", MapId = "arena", X = 3, Y = 2 });
+            pack.Placements.Add(new NpcPlacement { Id = "ambient-shadow-figure", TemplateId = "shadow-figure", MapId = "town", X = 3, Y = 19 });
+            pack.Placements.Add(new NpcPlacement { Id = "ambient-traveler", TemplateId = "traveler", MapId = "town:stage", X = 1, Y = 2 });
         }
     }
 }

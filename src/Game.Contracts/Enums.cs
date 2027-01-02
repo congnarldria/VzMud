@@ -123,7 +123,8 @@ namespace Game.Core
         Consider,
         Track,
         Feed,
-        TurnAround
+        TurnAround,
+        AutoWalk
     }
 
     public enum AreaKind

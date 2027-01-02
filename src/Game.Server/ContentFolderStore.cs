@@ -160,6 +160,7 @@ namespace Game.Server
             pack.Help = ReadHelp();
             pack.Colors = ReadColors();
             pack.World = ReadWorld();
+            pack.TownGrid = ReadCatalog("town-grid.json", TownGridData.CreateDefault);
             pack.Modifiers = ReadCatalog("modifiers.json", ModifierCatalog.CreateDefault);
             pack.Enchantments = ReadCatalog("enchantments.json", EnchantmentCatalog.CreateDefault);
             pack.Gems = ReadCatalog("gems.json", GemCatalog.CreateDefault);
