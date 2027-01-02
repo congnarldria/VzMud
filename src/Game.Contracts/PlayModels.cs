@@ -38,7 +38,30 @@ namespace Game.Core
         public List<PlayAction> Actions { get; set; } = new List<PlayAction>();
     }
 
+    public sealed class PlayBuildingAction
+    {
+        public string Id { get; set; } = "";
+        public string En { get; set; } = "";
+        public string Zh { get; set; } = "";
+        public string Command { get; set; } = "";
+        public string Usage { get; set; } = "";
+        public string Panel { get; set; } = "";
+        public string DetailEn { get; set; } = "";
+        public string DetailZh { get; set; } = "";
+        public List<PlayBuildingAction> Choices { get; set; } = new List<PlayBuildingAction>();
+    }
+
+    public sealed class PlayBuilding
+    {
+        public string Id { get; set; } = "";
+        public string Room { get; set; } = "";
+        public string Name { get; set; } = "";
+        public List<PlayBuildingAction> Actions { get; set; } = new List<PlayBuildingAction>();
+        public PlayBuildingAction? Leave { get; set; }
+    }
+
     public sealed class PlayExit
+
     {
         public string Dir { get; set; } = "";
         public string Label { get; set; } = "";
@@ -97,6 +120,7 @@ namespace Game.Core
         public List<PlayTrainer> Trainers { get; set; } = new List<PlayTrainer>();
         public List<CustomButton> Buttons { get; set; } = new List<CustomButton>();
         public List<string> Phrases { get; set; } = new List<string>();
+        public PlayBuilding? Building { get; set; }
         public List<PlayItem> GearTargets { get; set; } = new List<PlayItem>();
         public List<PlayEntity> People { get; set; } = new List<PlayEntity>();
         public List<WebEntity> ContextEntities { get; set; } = new List<WebEntity>();

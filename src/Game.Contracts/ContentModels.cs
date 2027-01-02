@@ -165,6 +165,8 @@ namespace Game.Core
         public string? ZhDescription { get; set; }
         public string? ZhExits { get; set; }
         public bool Custom { get; set; }
+        /// <summary>Building id. Rooms sharing an id form one building; empty means outdoors. Null uses the default.</summary>
+        public string? Building { get; set; }
     }
 
     public sealed class ShopEntry

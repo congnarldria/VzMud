@@ -27,7 +27,7 @@ namespace Game.Core
                 ["right"] = ActionType.TurnRight, ["turnright"] = ActionType.TurnRight,
                 ["turnaround"] = ActionType.TurnAround, ["aboutface"] = ActionType.TurnAround,
                 ["enter"] = ActionType.EnterDungeon, ["dungeon"] = ActionType.EnterDungeon,
-                ["leave"] = ActionType.LeaveDungeon, ["town"] = ActionType.LeaveDungeon,
+                ["leave"] = ActionType.LeaveDungeon, ["out"] = ActionType.LeaveDungeon, ["town"] = ActionType.LeaveDungeon,
                 ["open"] = ActionType.OpenChest,
                 ["unlock"] = ActionType.UnlockChest,
                 ["cast"] = ActionType.Cast,

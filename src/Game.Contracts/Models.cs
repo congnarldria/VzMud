@@ -227,6 +227,9 @@ namespace Game.Core
         public Item? Armor { get; set; }
         public AreaKind Area { get; set; } = AreaKind.Town;
         public TownRoom TownRoom { get; set; } = TownRoom.Square;
+        public TownRoom? BuildingEntrance { get; set; }
+        public TownRoom? BuildingEnteredFrom { get; set; }
+        public List<BuildingVisit> BuildingHistory { get; set; } = new List<BuildingVisit>();
         /// <summary>Last map id, for example town, arena, or dungeon:1.</summary>
         public string MapId { get; set; } = "";
         public int X { get; set; } = 1;
@@ -641,5 +644,10 @@ namespace Game.Core
         public List<string> VisibleExits { get; set; } = new List<string>();
         public BattleState? Battle { get; set; }
         public string? BattleUnitId { get; set; }
+    }
+    public sealed class BuildingVisit
+    {
+        public TownRoom Entrance { get; set; }
+        public TownRoom EnteredFrom { get; set; }
     }
 }

@@ -668,6 +668,7 @@ namespace Game.Core
                     continue;
                 }
 
+                RecordBuildingMove(follower.Character, next);
                 follower.Character.TownRoom = next;
                 SyncMapPosition(follower);
                 Reveal(follower);

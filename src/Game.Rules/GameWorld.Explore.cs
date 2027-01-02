@@ -309,6 +309,7 @@ namespace Game.Core
             var members = PartyMembers(player).Where(p => p.Online).ToList();
             foreach (var m in members)
             {
+                RecordBuildingMove(m.Character, next);
                 m.Character.TownRoom = next;
                 m.Character.Facing = direction;
                 SyncMapPosition(m);

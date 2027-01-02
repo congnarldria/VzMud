@@ -39,6 +39,7 @@ namespace Game.Core
                 AddInventory(ctx, player);
                 AddShop(ctx, player);
                 AddTrainers(ctx, player);
+                AddBuilding(ctx, player);
                 return ctx;
             }
         }

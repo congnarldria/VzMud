@@ -21,6 +21,7 @@ namespace Game.Core
             }
 
             var key = "help." + topic.Trim().ToLowerInvariant();
+            if (key == "help.out") key = "help.leave";
             var text = Loc.T(lang, key);
             if (text == key)
             {

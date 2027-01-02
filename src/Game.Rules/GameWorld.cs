@@ -677,7 +677,12 @@ namespace Game.Core
                     EnterDungeon(result, player);
                     break;
                 case ActionType.LeaveDungeon:
-                    LeaveDungeon(result, player);
+                    var leaveVerb = (command.Raw ?? string.Empty).Trim().Split(' ')[0];
+                    if (player.Character.Area == AreaKind.Town &&
+                        !string.Equals(leaveVerb, "town", StringComparison.OrdinalIgnoreCase))
+                        LeaveBuilding(result, player);
+                    else
+                        LeaveDungeon(result, player);
                     break;
                 case ActionType.OpenChest:
                     OpenChest(result, player, command.Argument);
