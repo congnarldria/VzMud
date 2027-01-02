@@ -183,7 +183,7 @@ namespace Game.Core
         public static string TagsForCreatureStatuses(List<ActiveStatus>? statuses, string lang)
         {
             if (statuses == null || statuses.Count == 0) return "";
-            return TagsForStatuses(statuses.Where(s => s != null && !EffectRuntime.IsFoodStatus(s)).ToList(), lang);
+            return TagsForStatuses(statuses.Where(s => s != null && (!EffectRuntime.IsFoodStatus(s) || EffectRuntime.IsEarnedNpcFood(s))).ToList(), lang);
         }
 
         public static string TagsForStatuses(List<ActiveStatus>? statuses, string lang)
@@ -212,8 +212,9 @@ namespace Game.Core
             foreach (var status in nonFood)
             {
                 var defn = EffectCatalog.Enchantments.FindStatus(status.Id);
-                var name = defn == null ? status.Id : (Loc.IsChinese(lang) ? defn.Zh : defn.En);
-                var colour = defn != null && defn.Negative ? "negative" : "positive";
+                var allergic = status.Id == "allergic" && defn == null;
+                var name = allergic ? (Loc.IsChinese(lang) ? "過敏" : "Allergic") : defn == null ? status.Id : (Loc.IsChinese(lang) ? defn.Zh : defn.En);
+                var colour = allergic || (defn != null && defn.Negative) ? "negative" : "positive";
                 sb.Append(ColorMarkup.Wrap(colour, "(" + name + ")"));
             }
 
@@ -522,7 +523,12 @@ namespace Game.Core
 
             foreach (var status in statuses)
             {
+                if (status == null) continue;
+                if (EffectRuntime.IsFoodStatus(status) && !status.EarnedFromFeeding) continue;
+                if (status.EarnedFromFeeding && EffectRuntime.IsFoodStatus(status)) continue; // Described separately by the NPC feeding view.
                 var defn = EffectCatalog.Enchantments.FindStatus(status.Id);
+                if (defn == null && status.Id == "allergic")
+                    defn = new StatusDef { Id = "allergic", En = "Allergic", Zh = "過敏", DescriptionEn = "Sneezing and itching after an unlucky snack.", DescriptionZh = "吃了不合體質的食物，又打噴嚏又發癢。", Negative = true };
                 if (defn == null)
                 {
                     continue;
@@ -535,7 +541,11 @@ namespace Game.Core
                 if (status.ExpiresAtMs > 0)
                 {
                     var remain = Math.Max(0, (status.ExpiresAtMs - now + 999) / 1000);
-                    line += Loc.IsChinese(lang) ? " 剩餘 " + remain + " 秒" : " " + remain + "s left";
+                    if (status.EarnedFromFeeding)
+                        line += Loc.IsChinese(lang) ? "（" + FormatRemainingTimeQualitative(status.ExpiresAtMs - now, lang) + "）"
+                                                   : " (" + FormatRemainingTimeQualitative(status.ExpiresAtMs - now, lang) + ")";
+                    else
+                        line += Loc.IsChinese(lang) ? " 剩餘 " + remain + " 秒" : " " + remain + "s left";
                 }
 
                 sb.AppendLine(line);

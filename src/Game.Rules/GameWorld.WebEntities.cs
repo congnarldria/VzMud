@@ -81,6 +81,30 @@ namespace Game.Core
             n.View.Actions.Add(WA(id, en, zh, (verb + " " + target + suffix).Trim(), target));
         }
 
+        private void AddFeedAction(PlayerState p, WebNode n, MonsterSpawn m)
+        {
+            var list = FeedableNpcs(p);
+            if (!list.Contains(m)) return;
+            var npcArg = WebTarget(list, m, EntityLabel.CreatureId(m), TargetResolver.MonsterIds);
+            var foods = p.Character.Inventory.Where(i => FeedFood(i) != null).ToList();
+            if (foods.Count == 0)
+            {
+                n.View.Actions.Add(WA("feed", "Feed", "請吃", "feed " + npcArg, npcArg));
+                return;
+            }
+            var feed = WA("feed", "Feed…", "請吃…", "", npcArg);
+            foreach (var item in foods)
+            {
+                var food = FeedFood(item)!;
+                var itemArg = WebTarget(p.Character.Inventory, item, EntityLabel.ItemId(item), FeedItemIds);
+                feed.Choices.Add(WA("feed:" + WebRef(item),
+                    food.En + " (" + EntityLabel.ItemId(item) + ")",
+                    food.Zh + " (" + EntityLabel.ItemId(item) + ")",
+                    "feed " + npcArg + " " + itemArg, npcArg));
+            }
+            n.View.Actions.Add(feed);
+        }
+
         private string WebLocation(PlayerState p)
         {
             var c = p.Character;
@@ -292,6 +316,20 @@ namespace Game.Core
                 if (!concealed) state += " · HP " + hp + "/" + maxHp;
                 if (unit != null) state += L(" · in combat", "・戰鬥中");
                 var statuses = CleanWeb(EffectText.TagsForCreatureStatuses(m.Statuses, lang));
+                if (kind == "npc" && m.Statuses != null)
+                {
+                    foreach (var fed in m.Statuses.Where(x => x != null && EffectRuntime.IsEarnedNpcFood(x)))
+                    {
+                        var fedFood = EffectCatalog.Foods.Find(fed.Id);
+                        var fedName = fedFood == null ? fed.Id.Substring(5) : (zh ? fedFood.Zh : fedFood.En);
+                        var fedTag = "(" + fedName + ")";
+                        var at = statuses.IndexOf(fedTag, StringComparison.Ordinal);
+                        if (at >= 0)
+                            statuses = statuses.Substring(0, at) + "(" + fedName + " — " +
+                                EffectText.FormatRemainingTimeQualitative(fed.ExpiresAtMs - _state.Clock.NowMs, lang) + ")" +
+                                statuses.Substring(at + fedTag.Length);
+                    }
+                }
                 if (statuses.Length > 0) state += " · " + statuses;
                 var n = NewWebNode(m, kind, id, display, state, "room");
                 n.Unit = unit;
@@ -325,6 +363,7 @@ namespace Game.Core
                         {
                             AddWA(n, "talk", "Talk", "交談", "talk", WebTarget(NpcsHere(p), m, id, TargetResolver.MonsterIds));
                         }
+                        AddFeedAction(p, n, m);
                         if (tavern && shopNpc.Contains(m))
                         {
                             n.View.Actions.Add(WA("list", "List goods", "查看商品", "list"));

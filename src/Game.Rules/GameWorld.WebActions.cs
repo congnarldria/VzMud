@@ -55,6 +55,29 @@ namespace Game.Core
                     else command = command + " " + input;
                 }
 
+                if (action == "feed" && node.Source is MonsterSpawn feedNpc)
+                {
+                    Item? offered = null;
+                    if (!string.IsNullOrEmpty(choice) && choice.StartsWith("feed:", StringComparison.Ordinal))
+                    {
+                        var itemRef = choice.Substring(5);
+                        offered = p.Character.Inventory.FirstOrDefault(i => WebRef(i) == itemRef);
+                        if (offered == null) return WebUnavailable(p);
+                    }
+                    var oldFeed = PinnedFeeding;
+                    PinnedFeeding = Tuple.Create(feedNpc, offered);
+                    try
+                    {
+                        Dispatch(result, p, CommandParser.Parse(command));
+                    }
+                    finally
+                    {
+                        PinnedFeeding = oldFeed;
+                    }
+                    result.ExecutedCommand = command;
+                    return result;
+                }
+
                 var pins = new List<TargetResolver.Pin>();
                 void Pin(string argument, WebNode? n)
                 {

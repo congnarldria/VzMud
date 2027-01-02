@@ -45,7 +45,7 @@ namespace Game.Core
                 var template = Content.FindTemplate(creature.TemplateId);
                 var npc = string.Equals(creature.Kind, "npc", StringComparison.OrdinalIgnoreCase) ||
                           (template != null && !template.IsMonster);
-                var preserved = oldStatuses.Where(s => s != null && !IsLegacySpawnStatus(s) && !EffectRuntime.IsFoodStatus(s)).ToList();
+                var preserved = oldStatuses.Where(s => s != null && !IsLegacySpawnStatus(s) && (!EffectRuntime.IsFoodStatus(s) || EffectRuntime.IsEarnedNpcFood(s))).ToList();
 
                 RollSpawn(creature);
                 creature.Statuses!.AddRange(preserved.Where(s => !creature.Statuses.Any(n => string.Equals(n.Id, s.Id, StringComparison.OrdinalIgnoreCase))));
@@ -69,7 +69,7 @@ namespace Game.Core
                     if (!ReferenceEquals(unit.Statuses, oldStatuses))
                     {
                         var unitEvents = (unit.Statuses ?? new List<ActiveStatus>())
-                            .Where(s => s != null && !IsLegacySpawnStatus(s) && !EffectRuntime.IsFoodStatus(s)).ToList();
+                            .Where(s => s != null && !IsLegacySpawnStatus(s) && (!EffectRuntime.IsFoodStatus(s) || EffectRuntime.IsEarnedNpcFood(s))).ToList();
                         unit.Statuses = new List<ActiveStatus>(npc ? new List<ActiveStatus>() :
                             oldStatuses.Where(IsLegacySpawnStatus));
                         unit.Statuses.AddRange(unitEvents);
@@ -87,7 +87,7 @@ namespace Game.Core
                 foreach (var unit in battle.Units)
                 {
                     if (!unit.IsMonster) continue;
-                    unit.Statuses?.RemoveAll(EffectRuntime.IsFoodStatus);
+                    unit.Statuses?.RemoveAll(s => EffectRuntime.IsFoodStatus(s) && !EffectRuntime.IsEarnedNpcFood(s));
                 }
             }
 
@@ -95,7 +95,7 @@ namespace Game.Core
 
         private static bool IsLegacySpawnStatus(ActiveStatus status)
         {
-            if (EffectRuntime.IsFoodStatus(status)) return true;
+            if (EffectRuntime.IsFoodStatus(status)) return !EffectRuntime.IsEarnedNpcFood(status);
             if (status.ExpiresAtMs > 0) return false;
             var def = EffectCatalog.Enchantments.FindStatus(status.Id);
             return def != null && def.Innate;

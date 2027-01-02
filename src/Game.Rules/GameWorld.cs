@@ -827,6 +827,9 @@ namespace Game.Core
                 case ActionType.Prompt:
                     HandlePrompt(result, player, command.Argument);
                     break;
+                case ActionType.Feed:
+                    HandleFeed(result, player, command.Argument);
+                    break;
                 case ActionType.Eat:
                     EatFood(result, player, command.Argument);
                     break;

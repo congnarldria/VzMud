@@ -29,6 +29,11 @@ namespace Game.Core
 
         public const int CurrentSpawnVersion = 1;
 
+        public static bool IsEarnedNpcFood(ActiveStatus? status)
+        {
+            return status != null && status.EarnedFromFeeding && status.ExpiresAtMs > 0 && IsFoodStatus(status);
+        }
+
         public static bool IsFoodStatus(ActiveStatus? status)
         {
             return status != null && status.Id != null && status.Id.StartsWith("food:", StringComparison.OrdinalIgnoreCase);
@@ -984,7 +989,14 @@ namespace Game.Core
 
             foreach (var status in unit.Statuses)
             {
-                var defn = EffectCatalog.Enchantments.FindStatus(status.Id);
+                if (status != null && status.EarnedFromFeeding)
+                {
+                    if (unit.IsMonster && status.FeedingBuff != null)
+                        mul *= SafeMul(attack ? status.FeedingBuff.AtkMul : status.FeedingBuff.DefMul);
+                    continue;
+                }
+
+                var defn = EffectCatalog.Enchantments.FindStatus(status!.Id);
                 if (defn == null)
                 {
                     continue;
@@ -1010,7 +1022,13 @@ namespace Game.Core
 
             foreach (var status in unit.Statuses)
             {
-                var defn = EffectCatalog.Enchantments.FindStatus(status.Id);
+                if (status != null && IsEarnedNpcFood(status))
+                {
+                    if (unit.IsMonster && status.FeedingBuff != null)
+                        mul *= SafeMul(status.FeedingBuff.SpdMul);
+                    continue;
+                }
+                var defn = EffectCatalog.Enchantments.FindStatus(status!.Id);
                 if (defn != null)
                 {
                     mul *= SafeMul(defn.SpdMul);

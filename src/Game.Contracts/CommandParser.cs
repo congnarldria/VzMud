@@ -40,6 +40,7 @@ namespace Game.Core
                 ["button"] = ActionType.Button, ["buttons"] = ActionType.Button,
                 ["prompt"] = ActionType.Prompt,
                 ["eat"] = ActionType.Eat,
+                ["feed"] = ActionType.Feed, ["offer"] = ActionType.Feed, ["請吃"] = ActionType.Feed,
                 ["get"] = ActionType.Pickup, ["pickup"] = ActionType.Pickup, ["take"] = ActionType.Pickup,
                 ["drop"] = ActionType.Drop,
                 ["rest"] = ActionType.Rest,
@@ -579,6 +580,13 @@ namespace Game.Core
             if (v == "prompt")
             {
                 cmd.Type = ActionType.Prompt;
+                cmd.Argument = rest;
+                return cmd;
+            }
+
+            if (v == "feed" || v == "offer" || v == "請吃")
+            {
+                cmd.Type = ActionType.Feed;
                 cmd.Argument = rest;
                 return cmd;
             }

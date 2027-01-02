@@ -178,5 +178,772 @@
       "descriptionZh": "吸取造成傷害的 3% 轉為生命。",
       "shopPrice": 20
     }
-  ]
+  ],
+  "feeding": {
+    "baseAcceptance": 0.6,
+    "moodAcceptanceWeight": 0.55,
+    "likedAcceptance": 0.3,
+    "neutralAcceptance": 0,
+    "dislikedAcceptance": -0.4,
+    "fightingAcceptance": -0.25,
+    "minAcceptance": 0.02,
+    "maxAcceptance": 0.98,
+    "likedMood": 25,
+    "neutralMood": 8,
+    "dislikedMood": -5,
+    "attackMood": -45,
+    "hitMood": -10,
+    "hitMoodCooldownMs": 30000,
+    "allergyMood": -30,
+    "moodDriftIntervalMs": 60000,
+    "moodDrift": 8,
+    "moodRecovery": 0.1,
+    "randomAllergyChance": 0.02,
+    "knownAllergyRefusalChance": 0.85,
+    "allergyDurationMs": 90000,
+    "allergyAtkMul": 0.95,
+    "allergyDefMul": 0.95,
+    "timePeriods": [
+      {
+        "id": "morning",
+        "startHour": 6,
+        "endHour": 10,
+        "mood": -5
+      },
+      {
+        "id": "midday",
+        "startHour": 10,
+        "endHour": 14,
+        "mood": 10
+      },
+      {
+        "id": "afternoon",
+        "startHour": 14,
+        "endHour": 18,
+        "mood": 0
+      },
+      {
+        "id": "evening",
+        "startHour": 18,
+        "endHour": 22,
+        "mood": 5
+      },
+      {
+        "id": "night",
+        "startHour": 22,
+        "endHour": 6,
+        "mood": -15
+      }
+    ],
+    "defaultTaste": {
+      "baselineMood": 0,
+      "liked": [
+        "banana"
+      ],
+      "disliked": [
+        "bitter-melon"
+      ],
+      "neutral": [
+        "pineapple",
+        "guava",
+        "mango",
+        "lychee",
+        "papaya",
+        "water-spinach",
+        "cabbage",
+        "sweet-potato",
+        "bok-choy",
+        "eggplant",
+        "dragon-fruit",
+        "taro",
+        "pomelo",
+        "bamboo-shoot"
+      ],
+      "allergies": [],
+      "timeOfDayMood": {}
+    },
+    "npcs": {
+      "person": {
+        "baselineMood": 0,
+        "liked": [
+          "banana"
+        ],
+        "disliked": [
+          "bitter-melon"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "mango",
+          "lychee",
+          "papaya",
+          "water-spinach",
+          "cabbage",
+          "sweet-potato",
+          "bok-choy",
+          "eggplant",
+          "dragon-fruit",
+          "taro",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {}
+      },
+      "guildmaster": {
+        "baselineMood": 5,
+        "liked": [
+          "sweet-potato",
+          "taro"
+        ],
+        "disliked": [
+          "dragon-fruit"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "mango",
+          "lychee",
+          "papaya",
+          "banana",
+          "water-spinach",
+          "cabbage",
+          "bitter-melon",
+          "bok-choy",
+          "eggplant",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {}
+      },
+      "archmage": {
+        "baselineMood": 0,
+        "liked": [
+          "lychee",
+          "pomelo"
+        ],
+        "disliked": [
+          "cabbage"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "mango",
+          "papaya",
+          "banana",
+          "water-spinach",
+          "bitter-melon",
+          "sweet-potato",
+          "bok-choy",
+          "eggplant",
+          "dragon-fruit",
+          "taro",
+          "bamboo-shoot"
+        ],
+        "allergies": [
+          "mango"
+        ],
+        "timeOfDayMood": {
+          "morning": -15
+        }
+      },
+      "roguemaster": {
+        "baselineMood": -5,
+        "liked": [
+          "mango",
+          "papaya"
+        ],
+        "disliked": [
+          "bitter-melon"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "lychee",
+          "banana",
+          "water-spinach",
+          "cabbage",
+          "sweet-potato",
+          "bok-choy",
+          "eggplant",
+          "dragon-fruit",
+          "taro",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {}
+      },
+      "highpriest": {
+        "baselineMood": 5,
+        "liked": [
+          "guava",
+          "water-spinach"
+        ],
+        "disliked": [
+          "eggplant"
+        ],
+        "neutral": [
+          "pineapple",
+          "mango",
+          "lychee",
+          "papaya",
+          "banana",
+          "cabbage",
+          "bitter-melon",
+          "sweet-potato",
+          "bok-choy",
+          "dragon-fruit",
+          "taro",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {}
+      },
+      "rangermaster": {
+        "baselineMood": 0,
+        "liked": [
+          "bamboo-shoot",
+          "taro"
+        ],
+        "disliked": [
+          "lychee"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "mango",
+          "papaya",
+          "banana",
+          "water-spinach",
+          "cabbage",
+          "bitter-melon",
+          "sweet-potato",
+          "bok-choy",
+          "eggplant",
+          "dragon-fruit",
+          "pomelo"
+        ],
+        "allergies": [
+          "pineapple"
+        ],
+        "timeOfDayMood": {}
+      },
+      "bardmaster": {
+        "baselineMood": 10,
+        "liked": [
+          "pineapple",
+          "dragon-fruit"
+        ],
+        "disliked": [
+          "bok-choy"
+        ],
+        "neutral": [
+          "guava",
+          "mango",
+          "lychee",
+          "papaya",
+          "banana",
+          "water-spinach",
+          "cabbage",
+          "bitter-melon",
+          "sweet-potato",
+          "eggplant",
+          "taro",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {}
+      },
+      "barkeep": {
+        "baselineMood": 5,
+        "liked": [
+          "mango",
+          "sweet-potato"
+        ],
+        "disliked": [
+          "pomelo"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "lychee",
+          "papaya",
+          "banana",
+          "water-spinach",
+          "cabbage",
+          "bitter-melon",
+          "bok-choy",
+          "eggplant",
+          "dragon-fruit",
+          "taro",
+          "bamboo-shoot"
+        ],
+        "allergies": [
+          "guava"
+        ],
+        "timeOfDayMood": {
+          "evening": 15
+        }
+      },
+      "scout": {
+        "baselineMood": 0,
+        "liked": [
+          "banana",
+          "guava"
+        ],
+        "disliked": [
+          "papaya"
+        ],
+        "neutral": [
+          "pineapple",
+          "mango",
+          "lychee",
+          "water-spinach",
+          "cabbage",
+          "bitter-melon",
+          "sweet-potato",
+          "bok-choy",
+          "eggplant",
+          "dragon-fruit",
+          "taro",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {}
+      },
+      "merchant": {
+        "baselineMood": 0,
+        "liked": [
+          "dragon-fruit",
+          "lychee"
+        ],
+        "disliked": [
+          "taro"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "mango",
+          "papaya",
+          "banana",
+          "water-spinach",
+          "cabbage",
+          "bitter-melon",
+          "sweet-potato",
+          "bok-choy",
+          "eggplant",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {}
+      },
+      "adventurer": {
+        "baselineMood": 5,
+        "liked": [
+          "taro",
+          "cabbage"
+        ],
+        "disliked": [
+          "eggplant"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "mango",
+          "lychee",
+          "papaya",
+          "banana",
+          "water-spinach",
+          "bitter-melon",
+          "sweet-potato",
+          "bok-choy",
+          "dragon-fruit",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [
+          "bamboo-shoot"
+        ],
+        "timeOfDayMood": {}
+      },
+      "pigeons": {
+        "baselineMood": 0,
+        "liked": [
+          "sweet-potato",
+          "banana"
+        ],
+        "disliked": [
+          "bitter-melon"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "mango",
+          "lychee",
+          "papaya",
+          "water-spinach",
+          "cabbage",
+          "bok-choy",
+          "eggplant",
+          "dragon-fruit",
+          "taro",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {}
+      },
+      "spectator": {
+        "baselineMood": 0,
+        "liked": [
+          "pineapple",
+          "banana"
+        ],
+        "disliked": [
+          "water-spinach"
+        ],
+        "neutral": [
+          "guava",
+          "mango",
+          "lychee",
+          "papaya",
+          "cabbage",
+          "bitter-melon",
+          "sweet-potato",
+          "bok-choy",
+          "eggplant",
+          "dragon-fruit",
+          "taro",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {}
+      },
+      "duelist": {
+        "baselineMood": -5,
+        "liked": [
+          "guava",
+          "mango"
+        ],
+        "disliked": [
+          "papaya"
+        ],
+        "neutral": [
+          "pineapple",
+          "lychee",
+          "banana",
+          "water-spinach",
+          "cabbage",
+          "bitter-melon",
+          "sweet-potato",
+          "bok-choy",
+          "eggplant",
+          "dragon-fruit",
+          "taro",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [
+          "lychee"
+        ],
+        "timeOfDayMood": {}
+      },
+      "shadow-figure": {
+        "baselineMood": -10,
+        "liked": [
+          "bitter-melon",
+          "eggplant"
+        ],
+        "disliked": [
+          "dragon-fruit"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "mango",
+          "lychee",
+          "papaya",
+          "banana",
+          "water-spinach",
+          "cabbage",
+          "sweet-potato",
+          "bok-choy",
+          "taro",
+          "pomelo",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {
+          "night": 20,
+          "morning": -10
+        }
+      },
+      "traveler": {
+        "baselineMood": 0,
+        "liked": [
+          "papaya",
+          "pomelo"
+        ],
+        "disliked": [
+          "cabbage"
+        ],
+        "neutral": [
+          "pineapple",
+          "guava",
+          "mango",
+          "lychee",
+          "banana",
+          "water-spinach",
+          "bitter-melon",
+          "sweet-potato",
+          "bok-choy",
+          "eggplant",
+          "dragon-fruit",
+          "taro",
+          "bamboo-shoot"
+        ],
+        "allergies": [],
+        "timeOfDayMood": {}
+      }
+    },
+    "buffs": {
+      "pineapple": {
+        "atkMul": 1,
+        "defMul": 1,
+        "spdMul": 1.05,
+        "regenPerTick": 0,
+        "descriptionEn": "Moves and attacks a little faster.",
+        "descriptionZh": "行動和攻擊稍微變快。"
+      },
+      "guava": {
+        "atkMul": 1,
+        "defMul": 1.02,
+        "spdMul": 1,
+        "regenPerTick": 1,
+        "descriptionEn": "Feels refreshed and recovers a little strength.",
+        "descriptionZh": "感到神清氣爽，體力慢慢恢復。"
+      },
+      "mango": {
+        "atkMul": 1.05,
+        "defMul": 1,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly stronger in a fight.",
+        "descriptionZh": "打架時稍微更有力氣。"
+      },
+      "lychee": {
+        "atkMul": 1,
+        "defMul": 1.05,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly sturdier.",
+        "descriptionZh": "感覺稍微更耐打。"
+      },
+      "papaya": {
+        "atkMul": 1,
+        "defMul": 1.02,
+        "spdMul": 1,
+        "regenPerTick": 1,
+        "descriptionEn": "Feels refreshed and recovers a little strength.",
+        "descriptionZh": "感到神清氣爽，體力慢慢恢復。"
+      },
+      "banana": {
+        "atkMul": 1,
+        "defMul": 1,
+        "spdMul": 1.05,
+        "regenPerTick": 0,
+        "descriptionEn": "Moves and attacks a little faster.",
+        "descriptionZh": "行動和攻擊稍微變快。"
+      },
+      "water-spinach": {
+        "atkMul": 1,
+        "defMul": 1.02,
+        "spdMul": 1,
+        "regenPerTick": 1,
+        "descriptionEn": "Feels refreshed and recovers a little strength.",
+        "descriptionZh": "感到神清氣爽，體力慢慢恢復。"
+      },
+      "cabbage": {
+        "atkMul": 1,
+        "defMul": 1.05,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly sturdier.",
+        "descriptionZh": "感覺稍微更耐打。"
+      },
+      "bitter-melon": {
+        "atkMul": 1,
+        "defMul": 1.05,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly sturdier.",
+        "descriptionZh": "感覺稍微更耐打。"
+      },
+      "sweet-potato": {
+        "atkMul": 1.05,
+        "defMul": 1,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly stronger in a fight.",
+        "descriptionZh": "打架時稍微更有力氣。"
+      },
+      "bok-choy": {
+        "atkMul": 1,
+        "defMul": 1.05,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly sturdier.",
+        "descriptionZh": "感覺稍微更耐打。"
+      },
+      "eggplant": {
+        "atkMul": 1,
+        "defMul": 1.05,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly sturdier.",
+        "descriptionZh": "感覺稍微更耐打。"
+      },
+      "dragon-fruit": {
+        "atkMul": 1,
+        "defMul": 1.05,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly sturdier.",
+        "descriptionZh": "感覺稍微更耐打。"
+      },
+      "taro": {
+        "atkMul": 1,
+        "defMul": 1.05,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly sturdier.",
+        "descriptionZh": "感覺稍微更耐打。"
+      },
+      "pomelo": {
+        "atkMul": 1,
+        "defMul": 1.05,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly sturdier.",
+        "descriptionZh": "感覺稍微更耐打。"
+      },
+      "bamboo-shoot": {
+        "atkMul": 1.05,
+        "defMul": 1,
+        "spdMul": 1,
+        "regenPerTick": 0,
+        "descriptionEn": "Feels slightly stronger in a fight.",
+        "descriptionZh": "打架時稍微更有力氣。"
+      }
+    },
+    "messages": {
+      "acceptedLiked": {
+        "feederEn": "You offer {food} to {npc}. {npc} beams and happily eats it.",
+        "feederZh": "你把{food}遞給{npc}。{npc}眉開眼笑，開心地吃了下去。",
+        "roomEn": "{player} offers {food} to {npc}, who beams and happily eats it.",
+        "roomZh": "{player}把{food}遞給{npc}，{npc}眉開眼笑地吃了下去。",
+        "targetEn": "{player} offers you {food}. You beam and happily eat it.",
+        "targetZh": "{player}把{food}遞給你。你眉開眼笑，開心地吃了下去。"
+      },
+      "acceptedNeutral": {
+        "feederEn": "You offer {food} to {npc}. {npc} nods gratefully and eats it.",
+        "feederZh": "你把{food}遞給{npc}。{npc}感激地點點頭，把食物吃了。",
+        "roomEn": "{player} offers {food} to {npc}, who nods gratefully and eats it.",
+        "roomZh": "{player}把{food}遞給{npc}，{npc}感激地點頭並吃了下去。",
+        "targetEn": "{player} offers you {food}. You nod gratefully and eat it.",
+        "targetZh": "{player}把{food}遞給你。你感激地點頭，把食物吃了。"
+      },
+      "acceptedDisliked": {
+        "feederEn": "You offer {food} to {npc}. {npc} wrinkles up their face but politely eats it.",
+        "feederZh": "你把{food}遞給{npc}。{npc}皺起臉，還是客客氣氣地吃了。",
+        "roomEn": "{player} offers {food} to {npc}, who eats it with a rather pained expression.",
+        "roomZh": "{player}把{food}遞給{npc}，{npc}一臉勉強地吃了下去。",
+        "targetEn": "{player} offers you {food}. It is not to your liking, but you politely eat it.",
+        "targetZh": "{player}把{food}遞給你。這不合你的口味，但你還是客氣地吃了。"
+      },
+      "refused": {
+        "feederEn": "You offer {food} to {npc}, but {npc} shakes their head. You keep the food.",
+        "feederZh": "你把{food}遞給{npc}，但{npc}搖了搖頭。食物仍留在你的背包裡。",
+        "roomEn": "{player} offers {food} to {npc}, who shakes their head and sends {player} away with it.",
+        "roomZh": "{player}把{food}遞給{npc}，{npc}搖頭拒絕，{player}只好收回食物。",
+        "targetEn": "{player} offers you {food}. You shake your head and decline.",
+        "targetZh": "{player}把{food}遞給你。你搖搖頭婉拒了。"
+      },
+      "refusedDisliked": {
+        "feederEn": "You offer {food} to {npc}. {npc} backs away from it. You keep the food.",
+        "feederZh": "你把{food}遞給{npc}。{npc}一見到就往後退。食物仍留在你的背包裡。",
+        "roomEn": "{player} offers {food} to {npc}, who backs away from the offered snack.",
+        "roomZh": "{player}把{food}遞給{npc}，{npc}見了轉身就躲。",
+        "targetEn": "{player} offers you {food}. You back away; you cannot stand that food.",
+        "targetZh": "{player}把{food}遞給你。你往後一躲，你實在受不了這種食物。"
+      },
+      "refusedGrumpy": {
+        "feederEn": "You offer {food} to {npc}, who glowers and waves you off. You keep the food.",
+        "feederZh": "你把{food}遞給{npc}，{npc}板著臉揮手要你走開。食物仍留在你的背包裡。",
+        "roomEn": "{player} offers {food} to {npc}, who glowers and waves {player} off.",
+        "roomZh": "{player}把{food}遞給{npc}，{npc}板著臉把{player}趕走了。",
+        "targetEn": "{player} offers you {food}. Still fuming, you wave {player} off.",
+        "targetZh": "{player}把{food}遞給你。你還在生氣，揮手要{player}走開。"
+      },
+      "refusedAllergy": {
+        "feederEn": "You offer {food} to {npc}. {npc} jumps back in alarm and refuses it. You keep the food.",
+        "feederZh": "你把{food}遞給{npc}。{npc}驚慌地跳開並拒絕了。食物仍留在你的背包裡。",
+        "roomEn": "{player} offers {food} to {npc}, who remembers the last reaction and jumps back in alarm.",
+        "roomZh": "{player}把{food}遞給{npc}，{npc}想起上次的慘狀，驚慌地跳開。",
+        "targetEn": "{player} offers you {food}. Remembering your allergic reaction, you jump back and refuse.",
+        "targetZh": "{player}把{food}遞給你。你想起上次過敏的慘狀，立刻跳開拒絕。"
+      }
+    },
+    "allergyReactions": [
+      {
+        "feeder": {
+          "en": "{npc} lets out a string of mighty sneezes and demands to know who brought this offending snack!",
+          "zh": "{npc}接連打了好幾個驚天動地的噴嚏，氣呼呼地追問是誰拿來這種點心！"
+        },
+        "room": {
+          "en": "{npc} sneezes so hard that {player} takes a careful step back.",
+          "zh": "{npc}的噴嚏打得震天響，{player}小心翼翼地退了一步。"
+        },
+        "target": {
+          "en": "You sneeze again and again. You are allergic to {food}, and you glare at {player}.",
+          "zh": "你不停地打噴嚏。原來你對{food}過敏，於是你瞪了{player}一眼。"
+        }
+      },
+      {
+        "feeder": {
+          "en": "Pink spots spread across {npc}'s cheeks. {npc} scratches furiously and complains about {food}.",
+          "zh": "{npc}臉頰上冒出一片粉紅斑點。{npc}拼命抓癢，埋怨起{food}來。"
+        },
+        "room": {
+          "en": "{npc} breaks out in a rash and scratches while muttering about the food from {player}.",
+          "zh": "{npc}全身出疹，一邊抓癢一邊嘀咕{player}給的食物。"
+        },
+        "target": {
+          "en": "An itchy rash spreads over your skin. {food} has given you an allergic reaction.",
+          "zh": "你的皮膚冒出一片癢疹。你對{player}給的{food}過敏了。"
+        }
+      },
+      {
+        "feeder": {
+          "en": "{npc}'s lips puff up, and {npc} pouts at you like an offended balloon.",
+          "zh": "{npc}的嘴唇腫了起來，像顆受了委屈的氣球一樣嘟著嘴看你。"
+        },
+        "room": {
+          "en": "{npc}'s lips swell up dramatically after eating the snack from {player}. Everyone tries not to laugh.",
+          "zh": "{npc}吃下{player}給的東西後嘴唇腫得老高，大家努力憋住笑。"
+        },
+        "target": {
+          "en": "Your lips swell up like a balloon. You give {player} a most unimpressed look.",
+          "zh": "你的嘴唇腫得像氣球。你很不滿地看著{player}。"
+        }
+      }
+    ]
+  }
 }

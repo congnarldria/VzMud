@@ -12,6 +12,7 @@ namespace Game.Core
         public WorldState(int seed = 20261231, IGameClock? clock = null, int combatIntervalMs = GameConstants.DefaultCombatIntervalMs, bool aggro = false)
         {
             Rng = new Random(seed);
+            FeedingRng = new Random(unchecked(seed * 31 + 17));
             Clock = clock ?? new SystemGameClock();
             CombatIntervalMs = combatIntervalMs < 200 ? 200 : combatIntervalMs;
             AggroEnabled = aggro;
@@ -28,6 +29,9 @@ namespace Game.Core
         public object Sync { get; } = new object();
         public Random Rng { get; }
         public IGameClock Clock { get; }
+        public Random FeedingRng { get; }
+        public Dictionary<string, List<string>> NpcAllergyMemory { get; } =
+            new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, PlayerState> Players { get; } =
             new Dictionary<string, PlayerState>(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, Party> Parties { get; } = new Dictionary<string, Party>();

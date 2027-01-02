@@ -121,7 +121,8 @@ namespace Game.Core
         DumpPlacements,
         Stabilize,
         Consider,
-        Track
+        Track,
+        Feed
     }
 
     public enum AreaKind

@@ -13,6 +13,7 @@ namespace Game.Core
             DecayCorpsesUnlocked(now);
             RespawnDueUnlocked(now, result);
             RefillChestsUnlocked(now, result);
+            TickNpcFeeding(now);
             foreach (var player in _state.Players.Values)
             {
                 if (player.Online)

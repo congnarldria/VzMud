@@ -14,6 +14,9 @@ namespace Game.Core
         public string Id { get; set; } = "";
         public int Stacks { get; set; } = 1;
         public long ExpiresAtMs { get; set; }
+        /// <summary>True only when an NPC accepted and ate food offered by a player.</summary>
+        public bool EarnedFromFeeding { get; set; }
+        public NpcFoodBuff? FeedingBuff { get; set; }
     }
 
     public sealed class EnchantmentDef

@@ -172,11 +172,13 @@ namespace Game.Core
                 if (!string.IsNullOrWhiteSpace(description)) text = description + Environment.NewLine + text;
             }
 
-            var extra = EffectText.DescribeCreature(spawn, lang, 0);
+            var extra = EffectText.DescribeCreature(spawn, lang, _state.Clock.NowMs);
             if (string.Equals(spawn.Kind, "npc", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(extra))
             {
                 text += Environment.NewLine + extra;
             }
+            if (string.Equals(spawn.Kind, "npc", StringComparison.OrdinalIgnoreCase))
+                text += Environment.NewLine + DescribeNpcFeeding(player, spawn);
 
             return text;
         }

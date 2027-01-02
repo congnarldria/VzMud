@@ -42,6 +42,7 @@ namespace Game.Core
             if (provoked != null)
             {
                 battle.ProvokedNpcPlacementId = provoked.PlacementId;
+                NpcAttackedMood(provoked, true);
                 foreach (var npcUnit in battle.Units.Where(u => u.IsMonster))
                 {
                     npcUnit.ConcealedNpc = true;
@@ -561,6 +562,7 @@ namespace Game.Core
                 return;
             }
 
+            BattleHitNpcMood(attacker, defender);
             var before = defender.Hp;
             var defenderGod = IsGodUnit(defender);
             BattleEngine.ResolveAttack(battle, attacker, defender, "en", defenderGod, out var dealt);

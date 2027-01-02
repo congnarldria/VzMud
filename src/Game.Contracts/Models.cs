@@ -325,6 +325,7 @@ namespace Game.Core
         public bool Aggressive { get; set; } = true;
         public bool Elite { get; set; }
         public int SpawnRollVersion { get; set; }
+        public FeedingState? Feeding { get; set; }
         public List<AppliedModifier> Modifiers { get; set; } = new List<AppliedModifier>();
         public List<ActiveStatus> Statuses { get; set; } = new List<ActiveStatus>();
         public List<string> Aliases { get; set; } = new List<string>();

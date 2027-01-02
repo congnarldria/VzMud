@@ -20,10 +20,11 @@ namespace Game.Core
     /// <summary>Catalog of fruits and vegetables loaded from content/foods.json.</summary>
     public sealed class FoodCatalog
     {
-        // Legacy settings retained for content compatibility. Food buffs only come from players eating.
+        // Legacy settings retained for content compatibility. Food buffs only come from actually eating food.
         public double MonsterFoodChance { get; set; } = 0;
         public int MonsterMaxFoods { get; set; } = 0;
         public List<FoodDef> Foods { get; set; } = new List<FoodDef>();
+        public FeedingConfig? Feeding { get; set; }
 
         public FoodDef? Find(string id)
         {
@@ -58,7 +59,7 @@ namespace Game.Core
                 if (f.DurationMs <= 0)
                     return "Food " + f.Id + " needs positive durationMs.";
             }
-            return null;
+            return Feeding?.Validate(Foods);
         }
 
         public static FoodCatalog CreateDefault()
